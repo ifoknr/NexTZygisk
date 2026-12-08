@@ -25,7 +25,7 @@ ZYGISKD_DONE = $(OBJ_DIR)/zygiskd/.done
 MODULE_DONE = $(BUILD_DIR)/module-$(BUILD_TYPE).done
 
 LOADER_INPUTS = common.mk loader/Makefile \
-        $(shell find loader/src -type f | sort)
+        $(shell find loader/src loader/patches -type f | sort)
 
 ZYGISKD_INPUTS = common.mk zygiskd/Makefile \
         $(shell find zygiskd/src -type f | sort)
