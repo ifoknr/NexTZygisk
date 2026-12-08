@@ -2,6 +2,18 @@
 
 <!-- Each "## vX.Y.Z" section is the release notes and the Telegram post: the Arabic bullets, then a line "**English**" and the same bullets in English. Keep it short (about 760 characters). Commits show IFOKNR only. -->
 
+## v1.0.11
+- تحديثات من ReZygisk: دعم Android 18 (تجريبي)، وتحديث PLTI وCSOLoader.
+- أمان: الذاكرة اللي تحررها أو تعيد تخصيصها مكتبة NextZygisk نفسها (ومعها PLTI وCSOLoader) تُصفَّر عند free وrealloc، فتقل البيانات القديمة اللي ممكن تنكشف. تحريرات libc الداخلية ما تشملها.
+- تحويلات أنواع صريحة في الكود لتقليل الأخطاء الخفية.
+- فحص يومي ينبهك لما ينزل تحديث جديد في ReZygisk.
+
+**English**
+- From ReZygisk: Android 18 (beta) support, PLTI and CSOLoader updates.
+- Security: memory that NextZygisk's own library (including PLTI and CSOLoader) frees or reallocates is zeroed first, leaving less stale data to detect. libc-internal frees are not covered.
+- Explicit type conversions to avoid silent bugs.
+- A daily check flags new ReZygisk changes.
+
 ## v1.0.10
 - تحديثات من ReZygisk: إصلاح حرج، دالة تجميع المكتبات كانت تتوقف بدري بسبب EACCES لو انسحب الروت فتفشل كل الـPLT hooks.
 - تحسين إخفاء الكشف: تخصيص الذاكرة في العناوين العالية (PLTI وCSOLoader) وتجميع المكتبات من CSOLoader والـlinker وReZygisk نفسه بدل قراءة maps.

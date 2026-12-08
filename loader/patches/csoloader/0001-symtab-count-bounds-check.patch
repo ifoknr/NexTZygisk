@@ -1,0 +1,42 @@
+CSOLoader: count only the .symtab entries load_symtabs actually fills
+
+calculate_valid_symtabs_amount did not bounds-check st_name against the
+.symtab string table, while load_symtabs skips such symbols when filling
+the array. The array then kept trailing NULL slots that the linear
+lookups (linear_symbol_lookup_by_prefix, csoloader_elf_get_symbol)
+dereference.
+Apply the same check in the counting pass so both passes agree and the
+munmap size in csoloader_elf_destroy still matches the allocation.
+
+Applied by loader/Makefile to a copy of the submodule sources in the
+build directory; the submodule checkout itself is never modified. Drop
+this patch once upstream CSOLoader carries an equivalent fix.
+
+--- a/src/elf_util.c
++++ b/src/elf_util.c
+@@ -127,17 +127,19 @@
+     return 0;
+   }
+ 
+-  char *symtab_strings = offsetOf_char(img->header, img->symstr_offset_for_symtab);
++  /* INFO: Must accept exactly the symbols load_symtabs fills, including its name bounds
++             check, otherwise the array keeps NULL slots that the linear lookups read. */
++  ElfW(Shdr) *symtab_str_shdr = img->section_header + img->symtab->sh_link;
+ 
+   for (ElfW(Off) i = 0; i < img->symtab_count; i++) {
+-    const char *sym_name = symtab_strings + img->symtab_start[i].st_name;
+-    if (!sym_name)
+-      continue;
+-
+     unsigned int st_type = ELF_ST_TYPE(img->symtab_start[i].st_info);
+ 
+-    if ((st_type == STT_FUNC || st_type == STT_OBJECT) && img->symtab_start[i].st_size > 0 && img->symtab_start[i].st_name != 0)
++    if ((st_type == STT_FUNC || st_type == STT_OBJECT) && img->symtab_start[i].st_size > 0 && img->symtab_start[i].st_name != 0) {
++      if (img->symtab_start[i].st_name >= symtab_str_shdr->sh_size)
++        continue;
++
+       count++;
++    }
+   }
+ 
+   return count;

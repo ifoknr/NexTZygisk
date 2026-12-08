@@ -28,7 +28,7 @@ COMMON_LDFLAGS = -static-libstdc++ -Wl,--build-id=sha1 -Wl,--no-rosegment       
 
 COMMON_SRCS = src/common/daemon.c src/common/elf_util.c   \
 			  src/common/misc.c src/common/socket_utils.c
-INJECTOR_SRCS = src/injector/cpp_strings.c src/injector/entry.c \
+INJECTOR_SRCS = src/injector/alloc.c src/injector/cpp_strings.c src/injector/entry.c \
 				src/injector/hook.c src/injector/ptrace_clear.c
 PTRACER_SRCS = src/ptracer/main.c src/ptracer/monitor.c src/ptracer/ptracer.c \
 			   src/ptracer/remote_csoloader.c src/ptracer/utils.c
@@ -48,6 +48,11 @@ LIBPTRACE_STRIPPED = $(OBJ_DIR)/stripped/libzygisk_ptrace.so
 
 PLTI_DIR = src/external/plti
 CSOLOADER_DIR = src/external/csoloader
+CSOLOADER_SRC = $(abspath $(BUILD_DIR)/obj/$(BUILD_TYPE)/csoloader-src/$(ARCH))
+CSOLOADER_PATCHES = $(sort $(wildcard patches/csoloader/*.patch))
+# INFO: The ceiling keeps git from using an enclosing repository (the build directory can
+#         sit inside this checkout), so patch paths resolve against the copy's root.
+CSOLOADER_GIT_APPLY = GIT_CEILING_DIRECTORIES=$(dir $(CSOLOADER_SRC)) git -C $(CSOLOADER_SRC) apply
 
 COMMON_INCLUDES = -Isrc/include
 INJECTOR_INCLUDES = -Isrc/include -I$(PLTI_DIR)/src -I$(CSOLOADER_DIR)/include
@@ -56,7 +61,7 @@ INJECTOR_INCLUDES = -Isrc/include -I$(PLTI_DIR)/src -I$(CSOLOADER_DIR)/include
 
 all:
 	@for arch in $(ARCHS); do                                                                                  \
-		$(MAKE) BUILD_TYPE=$(BUILD_TYPE) BUILD_DIR=$(BUILD_DIR) ARCH=$$arch ZKSU_VERSION=$(ZKSU_VERSION) arch; \
+		$(MAKE) BUILD_TYPE=$(BUILD_TYPE) BUILD_DIR=$(BUILD_DIR) ARCH=$$arch ZKSU_VERSION=$(ZKSU_VERSION) arch || exit 1; \
 	done
 
 	@mkdir -p $(OBJ_ROOT)
@@ -68,6 +73,7 @@ clean:
 	rm -rf $(BUILD_DIR)/obj/$(BUILD_TYPE)/loader
 	rm -rf $(BUILD_DIR)/obj/$(BUILD_TYPE)/plti
 	rm -rf $(BUILD_DIR)/obj/$(BUILD_TYPE)/csoloader
+	rm -rf $(BUILD_DIR)/obj/$(BUILD_TYPE)/csoloader-src
 
 $(PLTI_LIB):
 	@mkdir -p $(dir $@)
@@ -75,11 +81,29 @@ $(PLTI_LIB):
 		NDK_PATH=$(NDK_PATH) API_LEVEL=$(API_LEVEL)              \
 		out=$(BUILD_DIR)/obj/$(BUILD_TYPE)/plti/$(ARCH)
 
-$(CSOLOADER_LIB):
-	@mkdir -p $(dir $@)
-	$(MAKE) -C $(CSOLOADER_DIR) BUILD_TYPE=$(BUILD_TYPE) ARCH=$(ARCH) \
+# INFO: CSOLoader is built from a copy of the submodule sources in the build directory,
+#         with the local fixes in patches/csoloader applied to that copy. The submodule
+#         checkout itself is never modified. A patch that upstream already carries is
+#         skipped; one that neither applies nor is already present fails the build.
+$(CSOLOADER_LIB): $(CSOLOADER_PATCHES)
+	@rm -rf $(CSOLOADER_SRC)
+	@mkdir -p $(CSOLOADER_SRC) $(dir $@)
+	@cp -R $(CSOLOADER_DIR)/Makefile $(CSOLOADER_DIR)/include $(CSOLOADER_DIR)/src $(CSOLOADER_SRC)/
+	@set -e; for p in $(abspath $(CSOLOADER_PATCHES)); do                                \
+		if $(CSOLOADER_GIT_APPLY) --check $$p 2>/dev/null; then                          \
+			echo "Applying CSOLoader patch $$(basename $$p)";                            \
+			$(CSOLOADER_GIT_APPLY) $$p;                                                  \
+		elif $(CSOLOADER_GIT_APPLY) --reverse --check $$p 2>/dev/null; then              \
+			echo "CSOLoader patch $$(basename $$p) is already upstream, skipping";       \
+		else                                                                             \
+			echo "CSOLoader patch $$(basename $$p) does not apply, update or drop it" >&2; \
+			$(CSOLOADER_GIT_APPLY) --check $$p;                                          \
+			exit 1;                                                                      \
+		fi;                                                                              \
+	done
+	$(MAKE) -C $(CSOLOADER_SRC) BUILD_TYPE=$(BUILD_TYPE) ARCH=$(ARCH) \
 		NDK_PATH=$(NDK_PATH) API_LEVEL=$(API_LEVEL)                   \
-		out=$(BUILD_DIR)/obj/$(BUILD_TYPE)/csoloader/$(ARCH)
+		out=$(abspath $(dir $@))
 
 $(OBJ_DIR)/common/%.o: src/common/%.c
 	@mkdir -p $(dir $@)
@@ -102,9 +126,9 @@ $(LIBCOMMON): $(COMMON_OBJS)
 
 $(LIBZYGISK): $(INJECTOR_OBJS) $(LIBCOMMON) $(PLTI_LIB) $(CSOLOADER_LIB)
 	@mkdir -p $(dir $@)
-	$(CC_ARCH) -fPIC -shared -Wl,-soname,libzygisk.so              \
-		$(COMMON_LDFLAGS) $(TYPE_LDFLAGS) -nostartfiles            \
-		$(INJECTOR_OBJS) $(LIBCOMMON) $(PLTI_LIB) $(CSOLOADER_LIB) \
+	$(CC_ARCH) -fPIC -shared -Wl,-soname,libzygisk.so                            \
+		$(COMMON_LDFLAGS) $(TYPE_LDFLAGS) -Wl,--wrap=free -Wl,--wrap=realloc     \
+		-nostartfiles $(INJECTOR_OBJS) $(LIBCOMMON) $(PLTI_LIB) $(CSOLOADER_LIB) \
 		-llog -lm -o $@
 
 $(LIBPTRACE): $(PTRACER_OBJS) $(LIBCOMMON)
