@@ -4,13 +4,13 @@
 
 ## v1.0.11
 - تحديثات من ReZygisk: دعم Android 18 (تجريبي)، وتحديث PLTI وCSOLoader.
-- أمان: تصفير الذاكرة عند realloc وfree، فما تبقى بيانات قديمة يمكن كشفها.
+- أمان: الذاكرة اللي تحررها أو تعيد تخصيصها مكتبة NextZygisk نفسها (ومعها PLTI وCSOLoader) تُصفَّر عند free وrealloc، فتقل البيانات القديمة اللي ممكن تنكشف. تحريرات libc الداخلية ما تشملها.
 - تحويلات أنواع صريحة في الكود لتقليل الأخطاء الخفية.
 - فحص يومي ينبهك لما ينزل تحديث جديد في ReZygisk.
 
 **English**
 - From ReZygisk: Android 18 (beta) support, PLTI and CSOLoader updates.
-- Security: memory is zeroed on realloc and free, so no stale data is left to detect.
+- Security: memory that NextZygisk's own library (including PLTI and CSOLoader) frees or reallocates is zeroed first, leaving less stale data to detect. libc-internal frees are not covered.
 - Explicit type conversions to avoid silent bugs.
 - A daily check flags new ReZygisk changes.
 
