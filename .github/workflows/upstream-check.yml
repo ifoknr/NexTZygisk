@@ -52,10 +52,19 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          up=$(jq -r '.repo' upstream.json)
-          track=$(jq -r '.track' upstream.json)
+          up=$(jq -r '.repo // ""' upstream.json)
+          track=$(jq -r '.track // ""' upstream.json)
           branch=$(jq -r '.branch // "main"' upstream.json)
-          synced=$(jq -r '.synced' upstream.json)
+          synced=$(jq -r '.synced // ""' upstream.json)
+
+          # Reject a broken upstream.json before any API call, so it can never
+          # turn into a misleading issue.
+          bad() { echo "::error::upstream.json: $1"; exit 1; }
+          [[ "$up" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || bad "\"repo\" must be owner/name, got '$up'"
+          [ "$track" = commits ] || [ "$track" = tags ] || bad "\"track\" must be \"commits\" or \"tags\", got '$track'"
+          [ -n "$synced" ] || bad "\"synced\" is missing or empty"
+          [ "$track" = tags ] || [ -n "$branch" ] || bad "\"branch\" is empty"
+
           url="https://github.com/$up"
           missing=0
           count=0
