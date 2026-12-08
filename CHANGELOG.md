@@ -2,6 +2,18 @@
 
 <!-- Each "## vX.Y.Z" section is the release notes and the Telegram post: the Arabic bullets, then a line "**English**" and the same bullets in English. Keep it short (about 760 characters). Commits show IFOKNR only. -->
 
+## v1.0.11
+- تحديثات من ReZygisk: دعم Android 18 (تجريبي)، وتحديث PLTI وCSOLoader.
+- أمان: تصفير الذاكرة عند realloc وfree، فما تبقى بيانات قديمة يمكن كشفها.
+- تحويلات أنواع صريحة في الكود لتقليل الأخطاء الخفية.
+- فحص يومي ينبهك لما ينزل تحديث جديد في ReZygisk.
+
+**English**
+- From ReZygisk: Android 18 (beta) support, PLTI and CSOLoader updates.
+- Security: memory is zeroed on realloc and free, so no stale data is left to detect.
+- Explicit type conversions to avoid silent bugs.
+- A daily check flags new ReZygisk changes.
+
 ## v1.0.10
 - تحديثات من ReZygisk: إصلاح حرج، دالة تجميع المكتبات كانت تتوقف بدري بسبب EACCES لو انسحب الروت فتفشل كل الـPLT hooks.
 - تحسين إخفاء الكشف: تخصيص الذاكرة في العناوين العالية (PLTI وCSOLoader) وتجميع المكتبات من CSOLoader والـlinker وReZygisk نفسه بدل قراءة maps.

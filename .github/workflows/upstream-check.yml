@@ -1,0 +1,91 @@
+name: Upstream check
+
+# Daily check of the upstream project in upstream.json. When upstream is ahead
+# of the "synced" point, one issue labelled "upstream-sync" is opened (or the
+# open one is updated). After porting, update "synced" in upstream.json and
+# close the issue.
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: upstream-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Compare with upstream
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          up=$(jq -r '.repo' upstream.json)
+          track=$(jq -r '.track' upstream.json)
+          branch=$(jq -r '.branch // "main"' upstream.json)
+          synced=$(jq -r '.synced' upstream.json)
+          url="https://github.com/$up"
+          : > body.md
+
+          if [ "$track" = "tags" ]; then
+            git ls-remote --tags --refs "$url.git" | sed 's#.*refs/tags/##' | sort -V > tags.txt
+            if ! grep -qxF "$synced" tags.txt; then
+              echo "::error::synced tag $synced is not an upstream tag"; exit 1
+            fi
+            sed -n "/^$(printf '%s' "$synced" | sed 's/[][\.*^$/]/\\&/g')\$/,\$p" tags.txt | tail -n +2 > new.txt
+            count=$(wc -l < new.txt)
+            latest=$(tail -n1 tags.txt)
+            {
+              echo "Upstream [$up]($url) has $count release(s) after \`$synced\`:"
+              echo
+              while read -r t; do echo "- [$t]($url/releases/tag/$t)"; done < new.txt
+              echo
+              echo "Diff: $url/compare/$synced...$latest"
+            } >> body.md
+          else
+            gh api "repos/$up/compare/$synced...$branch" > cmp.json
+            count=$(jq -r '.ahead_by' cmp.json)
+            latest=$(jq -r '.commits[-1].sha // empty' cmp.json | cut -c1-7)
+            {
+              echo "Upstream [$up]($url) \`$branch\` is $count commit(s) ahead of \`${synced:0:7}\`:"
+              echo
+              jq -r --arg url "$url" '.commits[] | "- [`\(.sha[0:7])`](\($url)/commit/\(.sha)) \(.commit.message | split("\n")[0])"' cmp.json
+              echo
+              echo "Diff: $url/compare/$synced...$branch"
+            } >> body.md
+          fi
+
+          {
+            echo
+            echo "After porting, set \`synced\` in \`upstream.json\` to the new point and close this issue."
+          } >> body.md
+
+          existing=$(gh api "repos/$REPO/issues?state=open&labels=upstream-sync&per_page=1" --jq '.[0].number // empty')
+
+          if [ "$count" -eq 0 ]; then
+            echo "Up to date with $up ($synced)."
+            exit 0
+          fi
+
+          title="Upstream: $up has $count new $([ "$track" = tags ] && echo release || echo commit)(s) (latest $latest)"
+          gh api -X POST "repos/$REPO/labels" -f name=upstream-sync -f color=34d399 \
+            -f description="New changes in the upstream project" >/dev/null 2>&1 || true
+          jq -n --arg title "$title" --rawfile body body.md '{title:$title, body:$body, labels:["upstream-sync"]}' > issue.json
+
+          if [ -n "$existing" ]; then
+            gh api -X PATCH "repos/$REPO/issues/$existing" --input issue.json >/dev/null
+            echo "Updated issue #$existing: $title"
+          else
+            gh api -X POST "repos/$REPO/issues" --input issue.json --jq '"Opened issue #\(.number): \(.title)"'
+          fi
