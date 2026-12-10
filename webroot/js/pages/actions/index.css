@@ -1,6 +1,2 @@
 /* INFO: Must not be empty, the page loader toggles this <style> per page. */
-#daemon_output.nz_mono {
-  white-space: pre-wrap;
-  color: var(--font);
-  user-select: text;
-}
+#daemon_output { max-height: 320px; }

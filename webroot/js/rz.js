@@ -1,6 +1,7 @@
 /* INFO: Shared data layer for every NextZygisk WebUI page. Batches shell calls,
            de-duplicates in-flight requests and keeps all untrusted strings escaped. */
 import { exec, toast } from './kernelsu.js'
+import { kitConfirm, kitHaptic } from '../kit/kit.js'
 
 export const MODDIR = '/data/adb/modules/rezygisk'
 export const STATE_DIR = '/data/adb/rezygisk'
@@ -304,9 +305,7 @@ export async function copyText(text, successMessage = 'Copied') {
 
 /* INFO: Light haptic tick where supported. */
 export function haptic(ms = 8) {
-  try {
-    if (navigator.vibrate) navigator.vibrate(ms)
-  } catch {}
+  kitHaptic(ms)
 }
 
 export function getConfig() {
@@ -366,36 +365,9 @@ export function startPolling(task, isActive, interval = getRefreshInterval()) {
   }
 }
 
-/* INFO: Material-ish confirm dialog. Resolves to true/false. */
-export function confirmDialog({ title, message, confirm = 'OK', cancel = 'Cancel', danger = false }) {
-  return new Promise((resolve) => {
-    const scrim = document.createElement('div')
-    scrim.className = 'nz nz_scrim'
-    scrim.innerHTML = `
-      <div class="nz_dialog" role="dialog" aria-modal="true">
-        <div class="nz_dialog_title">${escapeHTML(title)}</div>
-        <div class="nz_dialog_body">${escapeHTML(message)}</div>
-        <div class="nz_dialog_actions">
-          <button class="nz_btn nz_btn_text" data-act="cancel">${escapeHTML(cancel)}</button>
-          <button class="nz_btn ${danger ? 'nz_btn_danger' : 'nz_btn_filled'}" data-act="ok">${escapeHTML(confirm)}</button>
-        </div>
-      </div>
-    `
-
-    const close = (value) => {
-      scrim.classList.add('nz_scrim_out')
-      setTimeout(() => scrim.remove(), 180)
-      resolve(value)
-    }
-
-    scrim.addEventListener('click', (event) => {
-      const act = event.target.closest('[data-act]')?.getAttribute('data-act')
-      if (act === 'ok') return close(true)
-      if (act === 'cancel' || event.target === scrim) return close(false)
-    })
-
-    document.body.appendChild(scrim)
-  })
+/* INFO: Confirm dialog from the shared design kit. Resolves to true/false. */
+export function confirmDialog({ title, message, confirm = 'OK', cancel = 'Cancel', danger = false, icon }) {
+  return kitConfirm({ title, message, confirm, cancel, danger, icon })
 }
 
 let ptracerPath = null

@@ -1,8 +1,8 @@
 import { whichCurrentPage } from '../navbar.js'
 import { getStrings, loadPage } from '../pageLoader.js'
 import utils from '../utils.js'
-import { icon } from '../../icons.js'
-import { runTool, toolsHTML } from '../../tools.js'
+import { kitDialog, kitIcon } from '../../../kit/kit.js'
+import { queryDaemonInfo, runTool, toolsHTML } from '../../tools.js'
 import {
   MONITOR_STATE,
   copyText,
@@ -21,8 +21,6 @@ import {
   summarizeState,
   timeAgo
 } from '../../rz.js'
-
-const RING_LENGTH = 2 * Math.PI * 42
 
 let lastUpdate = 0
 let lastDevice = {}
@@ -56,15 +54,23 @@ function monitorLabel(state, strings) {
   }
 }
 
-function tile({ label, value, hint, tone, iconName, action }) {
+const TONE_CLASS = { ok: '', warn: 'is-warn', err: 'is-err', muted: 'is-mute', '': 'is-mute' }
+
+/* INFO: One list row: icon box, title, description and a status badge. Rows with an
+           action are buttons and show a chevron. */
+function tile({ label, value, hint, tone, iconName, action, isolate = false }) {
+  const tag = action ? 'button type="button"' : 'div'
+  const iconTone = tone === 'err' ? 'is-err' : (tone === 'ok' || tone === 'warn') ? '' : 'is-mute'
+
   return `
-    <${action ? 'button type="button"' : 'div'} class="nz_tile ${action ? 'nz_card_tap' : ''}" ${action ? `data-action="${action}"` : ''}>
-      <div class="nz_tile_label">${iconName ? icon(iconName) : ''}<span>${escapeHTML(label)}</span></div>
-      <div class="nz_tile_value" style="display: flex; align-items: center; gap: 8px;">
-        <span class="nz_dot ${tone ? `nz_dot_${tone}` : ''}"></span>
-        <span style="overflow: hidden; text-overflow: ellipsis;">${escapeHTML(value)}</span>
-      </div>
-      ${hint ? `<div class="nz_tile_hint">${escapeHTML(hint)}</div>` : ''}
+    <${tag} class="kit-row" ${action ? `data-action="${action}"` : ''}>
+      <span class="kit-ibox ${iconTone}">${iconName ? kitIcon(iconName) : ''}</span>
+      <span class="kit-row-body">
+        <span class="kit-row-title">${isolate ? `<bdi>${escapeHTML(label)}</bdi>` : escapeHTML(label)}</span>
+        ${hint ? `<span class="kit-row-desc">${escapeHTML(hint)}</span>` : ''}
+      </span>
+      ${value ? `<span class="kit-badge ${TONE_CLASS[tone || '']}" dir="${/^[\d\s/.,·:+-]+$/.test(value) ? 'ltr' : 'auto'}">${escapeHTML(value)}</span>` : ''}
+      ${action ? kitIcon('chevron-right', 18, 'kit-chev') : ''}
     </${action ? 'button' : 'div'}>
   `
 }
@@ -81,17 +87,9 @@ function renderHero(summary, status, strings) {
     down: strings.status.notWorking,
     unknown: strings.unknown
   }
-  const icons = { ok: 'check', partial: 'warn', down: 'error', unknown: 'help' }
-
+  const icons = { ok: 'circle-check', partial: 'alert', down: 'circle-x', unknown: 'circle-question' }
   const title = document.getElementById('home_status_title')
-  title.classList.remove('nz_skeleton')
-  title.style.width = ''
-  title.textContent = titles[status]
-
-  document.getElementById('home_ring_icon').innerHTML = icon(icons[status])
-
-  const ratio = summary.expected ? summary.working / summary.expected : 0
-  document.getElementById('home_ring_value').style.strokeDashoffset = String(RING_LENGTH * (1 - ratio))
+  title.innerHTML = `${kitIcon(icons[status], 22)}<span>${escapeHTML(titles[status])}</span>`
 
   const sub = document.getElementById('home_status_sub')
   if (!summary.known) {
@@ -101,9 +99,9 @@ function renderHero(summary, status, strings) {
   }
 
   const pills = []
-  if (lastVersion) pills.push(`<span class="nz_pill">${escapeHTML(lastVersion.split(' ')[0])}</span>`)
-  if (summary.root) pills.push(`<span class="nz_pill nz_pill_muted">${escapeHTML(summary.root === 'Multiple' ? strings.rootImpls.multiple : summary.root)}</span>`)
-  if (summary.known) pills.push(`<span class="nz_pill nz_pill_muted">${escapeHTML(modulesText(summary.modules.length, strings))}</span>`)
+  if (summary.known) pills.push(`<span class="kit-hero-chip">${escapeHTML(modulesText(summary.modules.length, strings))}</span>`)
+  if (summary.root) pills.push(`<span class="kit-hero-chip" translate="no">${escapeHTML(summary.root === 'Multiple' ? strings.rootImpls.multiple : summary.root)}</span>`)
+  /* INFO: The version is shown in the page header next to the update time. */
 
   document.getElementById('home_status_pills').innerHTML = pills.join('')
 }
@@ -146,10 +144,7 @@ function renderHeroStats(summary, strings) {
   ].filter(([ , value ]) => value)
 
   container.innerHTML = stats.map(([ label, value ]) => `
-    <div class="nz_hero_stat">
-      <div class="nz_hero_stat_value" dir="ltr">${escapeHTML(value)}</div>
-      <div class="nz_hero_stat_label">${escapeHTML(label)}</div>
-    </div>
+    <span class="kit-hero-chip"><span>${escapeHTML(label)}</span><b dir="ltr" class="kit-num">${escapeHTML(value)}</b></span>
   `).join('')
 }
 
@@ -159,10 +154,7 @@ function renderModulesOverview(modStrings) {
 
   if (zygiskModules.length === 0) {
     container.innerHTML = `
-      <div class="nz_home_module_empty">
-        <div class="nz_module_name">${escapeHTML(modStrings.notAvaliable)}</div>
-        <div class="nz_module_meta" style="white-space: normal;">${escapeHTML(modStrings.emptyHint)}</div>
-      </div>
+      <div class="kit-empty"><b>${escapeHTML(modStrings.notAvaliable)}</b><span>${escapeHTML(modStrings.emptyHint)}</span></div>
     `
 
     return
@@ -173,13 +165,13 @@ function renderModulesOverview(modStrings) {
     const faded = mod.status === 'disabled' || mod.status === 'removal'
 
     return `
-      <button type="button" class="nz_home_module" data-action="modules">
-        <div class="nz_avatar" style="--hue: ${hueOf(mod.id)};${faded ? ' filter: grayscale(1); opacity: 0.6;' : ''}">${escapeHTML(mod.name.trim().charAt(0).toUpperCase() || '?')}</div>
-        <div class="nz_module_body">
-          <div class="nz_module_name">${escapeHTML(mod.name)}</div>
-          <div class="nz_module_meta nz_mono"><bdi>${escapeHTML(mod.id)}</bdi></div>
-        </div>
-        <span class="nz_pill nz_pill_${tone}" style="flex-shrink: 0;"><span class="nz_dot ${tone === 'muted' ? '' : `nz_dot_${tone}`}"></span>${escapeHTML(modStrings.status[mod.status] || mod.status)}</span>
+      <button type="button" class="kit-row" data-action="modules">
+        <span class="kit-ibox ${faded ? 'is-mute' : TONE_CLASS[tone]}">${kitIcon('puzzle')}</span>
+        <span class="kit-row-body">
+          <span class="kit-row-title"><bdi>${escapeHTML(mod.name)}</bdi></span>
+          <span class="kit-row-desc kit-mono"><bdi>${escapeHTML(mod.id)}</bdi></span>
+        </span>
+        <span class="kit-badge ${TONE_CLASS[tone]}">${escapeHTML(modStrings.status[mod.status] || mod.status)}</span>
       </button>
     `
   }).join('')
@@ -221,15 +213,16 @@ function renderIssues(summary, strings) {
     issues.push({
       tone: 'warn',
       title: fill(strings.issues.modules, { count: broken.length }),
-      body: broken.map((mod) => mod.name).join(', '),
+      bodyHTML: broken.map((mod) => `<bdi>${escapeHTML(mod.name)}</bdi>`).join(', '),
       action: 'modules'
     })
   }
 
   container.innerHTML = issues.map((issue) => `
-    <${issue.action ? 'button type="button"' : 'div'} class="nz_banner ${issue.tone === 'warn' ? 'nz_banner_warn' : ''} ${issue.action ? 'nz_card_tap' : ''}" ${issue.action ? `data-action="${issue.action}"` : ''}>
-      <div style="flex-shrink: 0; width: 22px; height: 22px; fill: ${issue.tone === 'warn' ? 'var(--warn)' : 'var(--err)'};">${icon(issue.tone === 'warn' ? 'warn' : 'error')}</div>
-      <div><b>${escapeHTML(issue.title)}</b>${escapeHTML(issue.body)}</div>
+    <${issue.action ? 'button type="button"' : 'div'} class="kit-banner kit-rim ${issue.tone === 'warn' ? 'is-warn' : ''}" ${issue.action ? `data-action="${issue.action}"` : ''}>
+      ${kitIcon(issue.tone === 'warn' ? 'alert' : 'circle-x', 20)}
+      <span style="flex: 1; min-width: 0;"><b>${escapeHTML(issue.title)}</b>${issue.bodyHTML || escapeHTML(issue.body)}</span>
+      ${issue.action ? kitIcon('chevron-right', 18, 'kit-chev') : ''}
     </${issue.action ? 'button' : 'div'}>
   `).join('')
 }
@@ -238,18 +231,19 @@ function renderComponents(summary, strings) {
   const container = document.getElementById('home_components')
   if (!container) return
 
+  const section = document.getElementById('home_components_section')
   if (!summary.known) {
-    document.getElementById('home_components_title').style.display = 'none'
+    if (section) section.style.display = 'none'
     container.innerHTML = ''
 
     return
   }
 
-  document.getElementById('home_components_title').style.display = ''
+  if (section) section.style.display = ''
 
   const monitor = monitorLabel(summary.monitor.state, strings)
   const tiles = [
-    tile({ label: strings.components.monitor, value: monitor.text, tone: monitor.tone, iconName: 'speed', action: 'actions' })
+    tile({ label: strings.components.monitor, value: monitor.text, tone: monitor.tone, iconName: 'activity', action: 'actions' })
   ]
 
   summary.daemons.forEach((daemon) => {
@@ -258,7 +252,7 @@ function renderComponents(summary, strings) {
       value: daemon.running ? strings.components.running : strings.components.notRunning,
       hint: daemon.running ? modulesText(daemon.modules.length, strings) : daemon.reason,
       tone: daemon.running ? 'ok' : 'err',
-      iconName: 'chip'
+      iconName: 'cpu'
     }))
   })
 
@@ -281,7 +275,7 @@ function renderComponents(summary, strings) {
     value: installed ? `${workingCount} / ${installed.length}` : String(summary.modules.length),
     hint: installed ? fill(strings.components.modulesWorking, { count: workingCount }) : strings.components.viewAll,
     tone: hasIssues ? 'warn' : (workingCount ? 'ok' : ''),
-    iconName: 'modules',
+    iconName: 'puzzle',
     action: 'modules'
   }))
 
@@ -296,12 +290,7 @@ function renderHiding(summary, strings) {
   const found = detectHidingModules(installedModules, loadedIds)
 
   if (found.length === 0) {
-    container.innerHTML = `
-      <div class="nz_tile nz_tile_wide">
-        <div class="nz_tile_label">${icon('shield')}<span>${escapeHTML(strings.hiding.none)}</span></div>
-        <div class="nz_tile_hint" style="white-space: normal;">${escapeHTML(strings.hiding.noneHint)}</div>
-      </div>
-    `
+    container.innerHTML = tile({ label: strings.hiding.none, hint: strings.hiding.noneHint, iconName: 'shield' })
 
     return
   }
@@ -334,6 +323,7 @@ function renderHiding(summary, strings) {
 
     return tile({
       label: mod.name || mod.label,
+      isolate: true,
       value,
       hint,
       tone,
@@ -374,19 +364,29 @@ function renderDevice(strings) {
   if (!container) return
 
   const rows = deviceRows(strings)
+  /* INFO: One aligned line per value; a tap copies the full value. */
   container.innerHTML = rows.map(([ label, value ]) => `
-    <div class="nz_row">
-      <div class="nz_row_label">${escapeHTML(label)}</div>
-      <div class="nz_row_value" data-copy="${escapeHTML(value)}"><bdi>${escapeHTML(value)}</bdi></div>
-    </div>
-  `).join('') || `<div class="nz_row"><div class="nz_row_label">${escapeHTML(strings.unknown)}</div></div>`
+    <button type="button" class="kit-kv-row" data-copy="${escapeHTML(value)}" title="${escapeHTML(value)}">
+      <span class="kit-kv-k">${escapeHTML(label)}</span>
+      <span class="kit-kv-v" dir="ltr" translate="no">${escapeHTML(value)}</span>
+    </button>
+  `).join('') || `<div class="kit-kv-row"><span class="kit-kv-k">${escapeHTML(strings.unknown)}</span></div>`
 }
 
 function renderUpdated(strings) {
   const el = document.getElementById('home_updated')
   if (!el || !lastUpdate) return
 
-  el.textContent = fill(strings.updated, { time: timeAgo(lastUpdate, strings) })
+  const updated = fill(strings.updated, { time: timeAgo(lastUpdate, strings) })
+  el.textContent = ''
+  if (lastVersion) {
+    /* INFO: The version is isolated so it stays in place before the RTL text. */
+    const version = document.createElement('bdi')
+    version.textContent = lastVersion.split(' ')[0]
+    el.append(version, ` · ${updated}`)
+  } else {
+    el.textContent = updated
+  }
 }
 
 async function refresh({ full = false } = {}) {
@@ -394,7 +394,7 @@ async function refresh({ full = false } = {}) {
   refreshing = true
 
   const button = document.getElementById('home_refresh')
-  if (button) button.classList.add('nz_spin')
+  if (button) button.classList.add('kit-spin')
 
   try {
     const [ state, strings, modStrings ] = await Promise.all([
@@ -429,7 +429,7 @@ async function refresh({ full = false } = {}) {
     refreshing = false
 
     const btn = document.getElementById('home_refresh')
-    if (btn) setTimeout(() => btn.classList.remove('nz_spin'), 300)
+    if (btn) setTimeout(() => btn.classList.remove('kit-spin'), 300)
   }
 }
 
@@ -452,7 +452,7 @@ export async function load() {
   const strings = await getStrings('home')
 
   const refreshButton = document.getElementById('home_refresh')
-  refreshButton.innerHTML = icon('refresh')
+  refreshButton.innerHTML = kitIcon('refresh-ccw', 20)
   utils.addListener(refreshButton, 'click', () => {
     haptic()
     refresh({ full: true })
@@ -495,6 +495,32 @@ export async function load() {
 
   /* INFO: Quick tools, only visible on wide screens. */
   const actionStrings = await getStrings('actions')
+  /* INFO: Hero buttons: ask the daemon for its info, and open the live logs. */
+  utils.addListener(document.getElementById('home_query'), 'click', async () => {
+    haptic()
+
+    const output = await queryDaemonInfo()
+    if (!actionStrings) return
+
+    const copy = await kitDialog({
+      title: strings.hero.query,
+      message: output || actionStrings.daemon.notRunning,
+      icon: 'cpu',
+      mono: !!output,
+      wide: true,
+      actions: [
+        ...(output ? [ { label: strings.copy, value: 'copy', kind: 'neutral' } ] : []),
+        { label: strings.close, value: false, kind: 'filled', eyes: 'happy' }
+      ]
+    })
+
+    if (copy === 'copy') copyText(output, strings.copied)
+  })
+
+  utils.addListener(document.getElementById('home_logs'), 'click', () => {
+    if (actionStrings) runTool('logs', actionStrings)
+  })
+
   if (actionStrings) {
     document.getElementById('home_tools_title').textContent = actionStrings.tools.title
     document.getElementById('home_tools').innerHTML = toolsHTML(actionStrings, [ 'logs', 'export', 'copyState', 'restart' ])

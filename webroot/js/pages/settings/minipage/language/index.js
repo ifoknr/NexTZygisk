@@ -1,6 +1,6 @@
 import { exec, toast } from '../../../../kernelsu.js'
 import { escapeHTML } from '../../../../rz.js'
-import { icon } from '../../../../icons.js'
+import { kitIcon } from '../../../../../kit/kit.js'
 
 import { loadPage, setLanguage, reloadPage } from '../../../pageLoader.js'
 
@@ -68,18 +68,18 @@ export async function loadOnceView() {
       const code = langCode.replace('.json', '')
 
       return `
-        <div lang-data="${escapeHTML(langCode)}" class="nz_option" role="radio" aria-checked="false" style="animation-delay: ${Math.min(i, 12) * 25}ms;">
-          <div class="nz_lang_badge">${escapeHTML(code.split('_')[0].toUpperCase())}</div>
-          <div class="nz_option_body">
-            <div class="nz_option_title">${escapeHTML(langData.langName)}</div>
-            <div class="nz_option_code"><bdi>${escapeHTML(code)}</bdi></div>
-          </div>
-          <div class="nz_radio">${icon('done')}</div>
+        <div lang-data="${escapeHTML(langCode)}" class="nz_option kit-row" role="radio" tabindex="0" aria-checked="false">
+          <span class="nz_lang_badge" translate="no">${escapeHTML(code.split('_')[0].toUpperCase())}</span>
+          <span class="kit-row-body">
+            <span class="kit-row-title" translate="no"><bdi>${escapeHTML(langData.langName)}</bdi></span>
+            <span class="kit-row-desc kit-mono"><bdi>${escapeHTML(code)}</bdi></span>
+          </span>
+          <span class="nz_radio">${kitIcon('check', 14)}</span>
         </div>
       `
     })
 
-  document.getElementById('lang_list').innerHTML = `<div class="nz" style="padding-top: 4px;">${lang_list_buf.join('')}</div>`
+  document.getElementById('lang_list').innerHTML = `<div class="kit-list kit-rim" role="radiogroup" style="background: var(--k-bg);">${lang_list_buf.join('')}</div>`
 
   /* INFO: The page loader does not await this function, so load() may run before
              the list exists. Mark the current language here too. */

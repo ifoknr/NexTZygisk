@@ -1,21 +1,22 @@
-<div class="nz">
+<div class="nz_log_sheet">
+  <span id="logs_live" class="kit-badge"><span id="logs_live_text">{{live}}</span></span>
+
   <div class="nz_log_toolbar">
-    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-      <span id="logs_live" class="nz_log_live"><span class="nz_dot nz_dot_ok"></span><span id="logs_live_text">{{live}}</span></span>
-      <div style="display: flex; gap: 6px;">
-        <button id="logs_pause" class="nz_icon_btn" aria-label="{{pause}}"></button>
-        <button id="logs_clear" class="nz_icon_btn" aria-label="{{clear}}"></button>
-        <button id="logs_copy" class="nz_icon_btn" aria-label="{{copy}}"></button>
-        <button id="logs_save" class="nz_icon_btn" aria-label="{{save}}"></button>
-      </div>
+    <div id="logs_levels" class="kit-chips" role="group" aria-label="{{search}}"></div>
+    <div class="nz_log_bar">
+      <label class="kit-search">
+        <span id="logs_search_icon" style="display: contents;"></span>
+        <input id="logs_search" type="search" autocomplete="off" spellcheck="false" placeholder="{{search}}">
+      </label>
+      <button type="button" id="logs_clear" class="kit-iconbtn" aria-label="{{clear}}"></button>
+      <button type="button" id="logs_copy" class="kit-iconbtn" aria-label="{{copy}}"></button>
     </div>
-    <div id="logs_levels" class="nz_log_levels"></div>
-    <label class="nz_search" style="margin: 0;">
-      <span id="logs_search_icon" style="display: contents;"></span>
-      <input id="logs_search" type="search" autocomplete="off" spellcheck="false" placeholder="{{search}}">
-    </label>
   </div>
 
-  <div id="logs_list" class="nz_log_list"></div>
-  <div style="height: 40px;"></div>
+  <div id="logs_list" class="nz_log_list" dir="ltr" translate="no"></div>
+
+  <div class="nz_log_foot">
+    <button type="button" id="logs_pause" class="kit-btn kit-btn--outline kit-btn--block kit-lift"></button>
+    <button type="button" id="logs_save" class="kit-btn kit-btn--filled kit-btn--block kit-lift" data-kit-eyes="happy"><span>{{save}}</span></button>
+  </div>
 </div>

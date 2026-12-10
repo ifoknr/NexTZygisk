@@ -1,19 +1,16 @@
 import { exec, fullScreen } from './kernelsu.js'
-import { setDark } from './themes/dark.js'
-import { setThemeData, themeList } from './themes/main.js'
-import { setLight } from './themes/light.js'
-import { applyAccent } from './themes/accent.js'
-
-/* INFO: This sets the default theme to system if not set */
-let sys_theme = localStorage.getItem('/ReZygisk/theme')
-if (!sys_theme || !themeList[sys_theme]) sys_theme = setThemeData('system')
-themeList[sys_theme](true)
+import { kitInit } from '../kit/kit.js'
+import tool from '../tool.js'
 
 /* INFO: Restore text direction for RTL languages on startup, not only on language change. */
 const savedLanguage = localStorage.getItem('/TreatWheel/language') || 'en_US'
 document.getElementById('main_html').setAttribute('dir', /^(ar|fa|he|ur)_/.test(savedLanguage) ? 'rtl' : 'ltr')
 document.getElementById('main_html').setAttribute('data-font', /^vi_/.test(savedLanguage) ? 'roboto' : '')
 document.getElementById('main_html').setAttribute('lang', savedLanguage.replace('_', '-'))
+
+/* INFO: Theme (13 palettes x light/dark/AMOLED/system), background, stickers and icons
+           all come from the shared design kit. */
+kitInit(tool)
 
 let ConfigState = {}
 try {
@@ -30,7 +27,7 @@ if (ConfigState.enableSystemFont) {
   headTag.appendChild(styleTag)
   styleTag.innerHTML = `
     :root {
-      --font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif
+      --kit-font: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif
     }`
 }
 
@@ -45,14 +42,3 @@ document.addEventListener('click', async (event) => {
 
   if (ptrace64Cmd.errno !== 0) return window.open(`https://${getLink}`, "_blank", 'toolbar=0,location=0,menubar=0')
 }, false)
-
-window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (event) => {
-  /* INFO: Read it again, the user may have switched theme since startup. */
-  if (localStorage.getItem('/ReZygisk/theme') !== 'system') return
-
-  const newColorScheme = event.matches ? 'dark' : 'light'
-  if (newColorScheme === 'dark') setDark()
-  else if (newColorScheme === 'light') setLight()
-
-  applyAccent()
-})

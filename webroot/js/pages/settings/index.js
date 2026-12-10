@@ -1,16 +1,16 @@
 import { loadPage } from '../pageLoader.js'
+import { getStrings } from '../pageLoader.js'
 import utils from '../utils.js'
 import { fullScreen } from '../../kernelsu.js'
-import { accentList, getAccent, isLightTheme, setAccent } from '../../themes/accent.js'
+import { kitGetMode, kitSetMode, kitThemePicker } from '../../../kit/kit.js'
 import { getRefreshInterval, haptic, setConfig } from '../../rz.js'
 
-function _renderAccents() {
-  const current = getAccent()
+function _renderMode() {
+  const current = kitGetMode()
 
-  document.getElementById('rz_accent_swatches').innerHTML = Object.keys(accentList).map((accent) => `
-    <button class="nz_swatch" data-accent="${accent}" aria-label="${accent}" aria-pressed="${accent === current}"
-      style="--swatch: ${isLightTheme() ? accentList[accent].light : accentList[accent].dark};"></button>
-  `).join('')
+  document.querySelectorAll('#rz_mode [data-mode]').forEach((button) => {
+    button.setAttribute('aria-pressed', button.getAttribute('data-mode') === current ? 'true' : 'false')
+  })
 }
 
 function _renderRefreshInterval() {
@@ -19,6 +19,21 @@ function _renderRefreshInterval() {
   document.querySelectorAll('#rz_refresh_interval [data-interval]').forEach((button) => {
     button.setAttribute('aria-pressed', button.getAttribute('data-interval') === current ? 'true' : 'false')
   })
+}
+
+/* INFO: Shows the name of the current language on its row. */
+async function _renderLanguageName() {
+  const el = document.getElementById('rz_lang_name')
+  if (!el) return
+
+  const langId = localStorage.getItem('/TreatWheel/language') || 'en_US'
+
+  try {
+    const data = await fetch(`lang/${langId}.json`).then((response) => response.json())
+    el.textContent = data.langName || langId
+  } catch {
+    el.textContent = langId
+  }
 }
 
 function _writeState(ConfigState) {
@@ -51,15 +66,26 @@ export async function load() {
     ConfigState = JSON.parse(webui_config)
   }
 
-  _renderAccents()
-  utils.addListener(document.getElementById('rz_accent_swatches'), 'click', (event) => {
-    const accent = event.target.closest('[data-accent]')?.getAttribute('data-accent')
-    if (!accent) return
+  const strings = await getStrings('settings')
+
+  /* INFO: Mode (light, dark, AMOLED, system) and the 13 color themes, both applied at once
+             and remembered. */
+  _renderMode()
+  utils.addListener(document.getElementById('rz_mode'), 'click', (event) => {
+    const mode = event.target.closest('[data-mode]')?.getAttribute('data-mode')
+    if (!mode) return
 
     haptic()
-    setAccent(accent)
-    _renderAccents()
+    kitSetMode(mode)
+    _renderMode()
   })
+
+  /* INFO: The header toggle changes the mode too, keep the segmented control in sync. */
+  utils.addListener(window, 'kit:theme', () => _renderMode())
+
+  if (strings) kitThemePicker(document.getElementById('rz_theme_picker'), strings.colors)
+
+  _renderLanguageName()
 
   _renderRefreshInterval()
   utils.addListener(document.getElementById('rz_refresh_interval'), 'click', (event) => {
@@ -73,20 +99,18 @@ export async function load() {
   })
 
   utils.addListener(document.getElementById('lang_page_toggle'), 'click', () => {
+    haptic()
     loadPage('mini_settings_language')
-  })
-
-  utils.addListener(document.getElementById('theme_page_toggle'), 'click', () => {
-    loadPage('mini_settings_theme')
   })
 
   const rz_webui_fullscreen_switch = document.getElementById('rz_webui_fullscreen_switch')
   /* INFO: The saved setting decides, in both directions */
   rz_webui_fullscreen_switch.checked = !!ConfigState.disableFullscreen
 
-  utils.addListener(rz_webui_fullscreen_switch, 'click', () => {
+  utils.addListener(rz_webui_fullscreen_switch, 'change', () => {
+    haptic()
     /* INFO: This is swapped, as it meant to disable the fullscreen */
-    ConfigState.disableFullscreen = !ConfigState.disableFullscreen
+    ConfigState.disableFullscreen = rz_webui_fullscreen_switch.checked
     _writeState(ConfigState)
 
     fullScreen(!ConfigState.disableFullscreen)
@@ -95,9 +119,9 @@ export async function load() {
   const rz_webui_font_switch = document.getElementById('rz_webui_font_switch')
   rz_webui_font_switch.checked = !!ConfigState.enableSystemFont
 
-  utils.addListener(rz_webui_font_switch, 'click', () => {
-    /* INFO: This is swapped, as it meant to enable the system font */
-    ConfigState.enableSystemFont = !ConfigState.enableSystemFont
+  utils.addListener(rz_webui_font_switch, 'change', () => {
+    haptic()
+    ConfigState.enableSystemFont = rz_webui_font_switch.checked
 
     if (ConfigState.enableSystemFont) {
       const headTag = document.getElementsByTagName('head')[0]
@@ -107,7 +131,7 @@ export async function load() {
       headTag.appendChild(styleTag)
       styleTag.innerHTML = `
         :root {
-          --font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif
+          --kit-font: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif
         }`
     } else {
       const fontTag = document.getElementById('font-tag')

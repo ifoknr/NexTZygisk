@@ -1,10 +1,66 @@
-/* INFO: Log viewer mini page */
+/* INFO: Log viewer, shown in a bottom sheet */
+.nz_log_toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 10px;
+  background: var(--k-sc);
+  transition: var(--k-tc);
+}
+
+.nz_log_bar { display: flex; align-items: center; gap: 6px; }
+.nz_log_bar .kit-search { flex: 1; min-width: 0; background: var(--k-sh); }
+
+.nz_log_foot {
+  position: sticky;
+  bottom: calc(-16px - var(--k-safe-b));
+  z-index: 2;
+  display: flex;
+  gap: 8px;
+  margin: 0 -12px;
+  padding: 12px 12px calc(16px + var(--k-safe-b));
+  background: var(--k-sc);
+  transition: var(--k-tc);
+}
+
+.nz_log_sheet .kit-sheet-extra:empty { display: none; }
+
+.nz_log_list {
+  border-radius: 12px;
+  background: var(--k-bg);
+  padding: 10px;
+  font-family: var(--kit-mono);
+  font-size: 12px;
+  line-height: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  user-select: text;
+  min-height: 160px;
+  transition: var(--k-tc);
+}
+
+.nz_log_line { display: flex; gap: 8px; color: var(--k-on); }
+.nz_log_time { color: var(--k-onv); flex: none; font-variant-numeric: tabular-nums; }
+.nz_log_lvl { flex: none; font-weight: 700; color: var(--k-onv); }
+.nz_log_I .nz_log_lvl { color: var(--k-p); }
+.nz_log_W .nz_log_lvl { color: var(--k-warn); }
+.nz_log_E .nz_log_lvl, .nz_log_F .nz_log_lvl { color: var(--k-e); }
+.nz_log_E .nz_log_msg, .nz_log_F .nz_log_msg { color: var(--k-e); }
+.nz_log_tag { color: var(--k-onv); font-weight: 600; }
+.nz_log_msg { min-width: 0; overflow-wrap: anywhere; }
+
 #logs_list:empty::before {
   content: attr(data-empty);
   display: block;
-  padding: 40px 16px;
+  padding: 32px 12px;
   text-align: center;
-  color: var(--desc);
-  font-family: var(--font-family);
+  color: var(--k-onv);
+  font-family: var(--kit-font);
   font-size: 13px;
+  line-height: 18px;
+  direction: auto;
 }

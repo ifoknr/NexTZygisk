@@ -1,7 +1,10 @@
 import { exec, toast } from '../kernelsu.js'
 
 import { loadNavbar, setNavbar, whichCurrentPage } from './navbar.js'
-import { runMainPageTransition, runMiniPageEnter, runMiniPageLeave } from './animator.js'
+import { runMainPageTransition, runMiniPageEnter, runMiniPageLeave, runPageEnter } from './animator.js'
+import { kitIcon } from '../../kit/kit.js'
+import { getModuleProp } from '../rz.js'
+import tool from '../../tool.js'
 
 /* INFO: Prototypes */
 import utils from './utils.js'
@@ -17,10 +20,10 @@ export const allMainPages = [
   'settings'
 ]
 
+/* INFO: Theme choice now lives on the Settings page itself (shared design kit picker). */
 export const allMiniPages = [
   'mini_actions_logs',
-  'mini_settings_language',
-  'mini_settings_theme'
+  'mini_settings_language'
 ]
 
 export const allPages = [ ...allMainPages, ...allMiniPages ]
@@ -217,6 +220,20 @@ async function initializePage(pageId, pageSpecificContent, shouldApplyHTMLChange
   }
 
   module.load()
+  fillAppSubtitle(pageSpecificContent)
+}
+
+/* INFO: Page headers show "NextZygisk <version>" under the page title. */
+let appSubtitle = tool.name
+const appSubtitleReady = getModuleProp().then((prop) => {
+  if (prop.version) appSubtitle = `${tool.name} ${prop.version.split(' ')[0]}`
+}).catch(() => {})
+
+function fillAppSubtitle(scope) {
+  const fill = () => scope.querySelectorAll('[data-app-sub]').forEach((el) => { el.textContent = appSubtitle })
+
+  fill()
+  appSubtitleReady.then(fill)
 }
 
 function unuseHTML(page, pageId, shouldRemoveListeners = true) {
@@ -409,7 +426,7 @@ export async function loadPage(pageId) {
 
     if (!currentPage) {
       await initializePage(pageId, pageSpecificContent, targetNeedsRevert)
-      pageSpecificContent.style.display = 'block'
+      runPageEnter(pageSpecificContent)
 
       return true
     }
@@ -419,10 +436,15 @@ export async function loadPage(pageId) {
       history.pushState(true, '', location.pathname)
 
       if (!loadedPageView.includes(pageId)) {
+        /* INFO: Mini pages are bottom sheets: handle, title and a close button. */
         const minipage_header = `
-          <div class="header" style="padding-left: 20px; display: flex; align-items: center; justify-content: initial;">
-            <div id="minipage_close" class="back_icon" style="width: 36px; height: 36px; margin-right: 6px;"></div>
-            <div id="minipage_title">{{title}}</div>
+          <div class="header kit-sheet-head">
+            <div class="kit-sheet-handle"></div>
+            <div class="kit-sheet-bar">
+              <h2 id="minipage_title" class="kit-sheet-title">{{title}}</h2>
+              <span class="kit-sheet-extra"></span>
+              <button type="button" id="minipage_close" class="back_icon kit-iconbtn" aria-label="{{close}}">${kitIcon('x', 18)}</button>
+            </div>
           </div>
         `
         pageSpecificContent.insertAdjacentHTML('afterbegin', minipage_header)
@@ -456,6 +478,15 @@ export async function loadPage(pageId) {
 
       minipage_back_icon.addEventListener('click', () => miniPageCloseListener(true), { once: true })
       window.onceTrueEvent('popstate', () => miniPageCloseListener(false))
+      /* INFO: Escape closes the sheet like the close button. */
+      window.onceTrueEvent('keydown', (event) => {
+        if (whichCurrentPage() !== pageId) return true
+        if (event.key !== 'Escape' || document.querySelector('.kit-dlg-scrim')) return false
+
+        minipage_back_icon.click()
+
+        return true
+      })
 
       await runMiniPageEnter(pageSpecificContent)
 
@@ -482,7 +513,7 @@ export async function loadPage(pageId) {
       if (targetIsMiniPage) {
         await runMiniPageEnter(pageSpecificContent)
       } else {
-        pageSpecificContent.style.display = 'block'
+        runPageEnter(pageSpecificContent)
       }
 
       return true

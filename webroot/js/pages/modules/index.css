@@ -1,3 +1,16 @@
-#modules_list .nz_card {
-  animation: nzRise 0.35s var(--ease) both;
-}
+/* INFO: Must not be empty, the page loader toggles this <style> per page. */
+.kit-mod { display: flex; flex-direction: column; }
+.kit-mod > .kit-row { cursor: pointer; }
+.kit-mod-extra { display: none; padding-block: 0 12px; padding-inline: calc(12px + 32px + 10px) 12px; }
+.kit-mod[data-open="true"] .kit-mod-extra { display: block; animation: kitRise 240ms var(--k-ease) both; }
+.kit-mod[data-open="true"] .kit-mod-caret { transform: rotate(180deg); }
+.kit-mod-caret { flex: none; color: var(--k-onv); transition: transform 260ms var(--k-ease); }
+.kit-mod-desc { font-size: 13px; line-height: 18px; color: var(--k-onv); margin-bottom: 8px; }
+.kit-mod-reason { font-size: 13px; line-height: 18px; font-weight: 600; margin-top: 2px; }
+.kit-mod-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 6px; }
+.kit-mod-tags .kit-tag { margin: 0; }
+.kit-mod .kit-kv { padding: 0; background: transparent; }
+.kit-mod .kit-kv-row { padding: 8px 0; }
+.kit-mod .kit-kv-k, .kit-mod .kit-kv-v { font-size: 13px; }
+.kit-mod .kit-btn { margin-top: 10px; height: 40px; }
+#modules_filter { width: 100%; }

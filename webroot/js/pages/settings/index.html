@@ -1,144 +1,125 @@
-<div class="panel nz_narrow">
-  <div class="nz">
-    <div class="nz_header">
-      <div class="nz_header_title">{{title}}</div>
+<div class="kit-page">
+  <header class="kit-header">
+    <div class="kit-brand"><img data-kit-sticker alt="" width="40" height="40"></div>
+    <div class="kit-htext">
+      <h1 class="kit-htitle">{{title}}</h1>
+      <div class="kit-hsub" data-app-sub translate="no">&nbsp;</div>
     </div>
-  </div>
-
-  <!-- INFO: Change language -->
-  <div id="lang_page_toggle" class="small_card dimc card_animation">
-    <div class="dimc" style="display: inline-block;">
-      <div class="dimc content" style="font-size: 1.1em; padding-left: 5px; padding-top: 6px; padding-bottom: 2px;">
-        {{language.title}}
-      </div>
-      <div class="dimc desc" style="font-size: 0.9em; padding-left: 5px; padding-bottom: 6px;">
-        {{language.description}}
-      </div>
+    <div class="kit-hactions">
+      <button type="button" class="kit-iconbtn" data-kit-mode-toggle aria-label="{{toggleMode}}"></button>
     </div>
-  </div>
+  </header>
 
-  <div id="theme_page_toggle" style="margin-top: 15px;" class="small_card dimc card_animation">
-    <div class="dimc" style="display: inline-block;">
-      <div class="dimc content" style="font-size: 1.1em; padding-left: 5px; padding-top: 6px; padding-bottom: 2px;">
-        {{theme.title}}
-      </div>
-      <div class="dimc desc" style="font-size: 0.9em; padding-left: 5px; padding-bottom: 6px;">
-        {{theme.description}}
-      </div>
+  <main class="kit-main">
+    <div class="kit-grid">
+      <!-- INFO: Appearance: mode, language and colors -->
+      <section class="kit-sec">
+        <h2 class="kit-sec-title">{{appearance}}</h2>
+        <div class="kit-card kit-setcard kit-rim">
+          <div class="kit-setrow">
+            <span class="kit-setrow-label">{{mode.title}}</span>
+            <div id="rz_mode" class="kit-seg" role="group" aria-label="{{mode.title}}">
+              <button type="button" data-mode="light">{{mode.light}}</button>
+              <button type="button" data-mode="dark">{{mode.dark}}</button>
+              <button type="button" data-mode="amoled">{{mode.amoled}}</button>
+              <button type="button" data-mode="system">{{mode.system}}</button>
+            </div>
+          </div>
+          <div class="kit-setrow">
+            <span class="kit-setrow-label">{{language.title}}</span>
+            <button type="button" id="lang_page_toggle" class="kit-valbtn" aria-label="{{language.title}}">
+              <span id="rz_lang_name">&nbsp;</span>
+              <span data-kit-icon="chevron-right" class="kit-chev" style="display: flex;"></span>
+            </button>
+          </div>
+          <div id="rz_theme_picker" class="kit-themes"></div>
+        </div>
+      </section>
+
+      <!-- INFO: General -->
+      <section class="kit-sec">
+        <h2 class="kit-sec-title">{{general}}</h2>
+        <div class="kit-list kit-rim">
+          <div class="kit-row nz_refresh_row">
+            <span class="kit-ibox" data-kit-icon="clock"></span>
+            <span class="kit-row-body">
+              <span class="kit-row-title">{{refresh.title}}</span>
+              <span class="kit-row-desc">{{refresh.description}}</span>
+            </span>
+            <div id="rz_refresh_interval" class="kit-seg kit-seg--fill" role="group" aria-label="{{refresh.title}}">
+              <button type="button" data-interval="0">{{refresh.off}}</button>
+              <button type="button" data-interval="3000" dir="ltr">3s</button>
+              <button type="button" data-interval="5000" dir="ltr">5s</button>
+              <button type="button" data-interval="10000" dir="ltr">10s</button>
+            </div>
+          </div>
+
+          <label class="kit-row">
+            <span class="kit-ibox" data-kit-icon="smartphone"></span>
+            <span class="kit-row-body">
+              <span class="kit-row-title">{{fullscreen.title}}</span>
+              <span class="kit-row-desc">{{fullscreen.description}}</span>
+            </span>
+            <span class="kit-switch">
+              <input id="rz_webui_fullscreen_switch" type="checkbox" role="switch">
+              <span class="kit-switch-track"><span class="kit-switch-thumb" data-kit-icon="check" data-kit-size="12"></span></span>
+            </span>
+          </label>
+
+          <label class="kit-row">
+            <span class="kit-ibox" data-kit-icon="type"></span>
+            <span class="kit-row-body">
+              <span class="kit-row-title">{{font.title}}</span>
+              <span class="kit-row-desc">{{font.description}}</span>
+            </span>
+            <span class="kit-switch">
+              <input id="rz_webui_font_switch" type="checkbox" role="switch">
+              <span class="kit-switch-track"><span class="kit-switch-thumb" data-kit-icon="check" data-kit-size="12"></span></span>
+            </span>
+          </label>
+        </div>
+      </section>
+
+      <!-- INFO: About and credits -->
+      <section class="kit-sec">
+        <h2 class="kit-sec-title">{{about}}</h2>
+        <div class="kit-kv kit-rim">
+          <div class="kit-kv-row">
+            <span class="kit-kv-k">{{version}}</span>
+            <span class="kit-kv-v" data-app-sub dir="ltr" translate="no">NextZygisk</span>
+          </div>
+          <div class="kit-kv-row">
+            <span class="kit-kv-k">{{developer}}</span>
+            <button type="button" credit-link="github.com/ifoknr" class="kit-link" translate="no">IFOKNR</button>
+          </div>
+          <div class="kit-kv-row">
+            <span class="kit-kv-k">{{basedOn}}</span>
+            <button type="button" credit-link="github.com/PerformanC/ReZygisk" class="kit-link" translate="no">ReZygisk</button>
+          </div>
+          <div class="kit-kv-row">
+            <span id="mcre_title" class="kit-kv-k">{{moduleDevelopers}}</span>
+            <button type="button" credit-link="github.com/PerformanC" class="kit-link" translate="no">The PerformanC Organization</button>
+          </div>
+          <div class="kit-kv-row">
+            <span id="omcre_title" class="kit-kv-k">{{orginalDevelopers}}</span>
+            <span class="kit-kv-v" dir="ltr" translate="no">
+              <button type="button" credit-link="github.com/Dr-TSNG" class="kit-link">Nullptr</button>,
+              <button type="button" credit-link="github.com/5ec1cff" class="kit-link">5ec1cff</button>
+            </span>
+          </div>
+          <div class="kit-kv-row">
+            <span id="webcre_title" class="kit-kv-k">{{WebUIDevelopers}}</span>
+            <span class="kit-kv-v" dir="ltr" translate="no">
+              <button type="button" credit-link="github.com/ThePedroo" class="kit-link">ThePedroo</button>,
+              <button type="button" credit-link="github.com/RainyXeon" class="kit-link">RainyXeon</button>
+            </span>
+          </div>
+          <div class="kit-kv-row">
+            <span id="mlic_title" class="kit-kv-k">{{moduleLicense}}</span>
+            <span class="kit-kv-v" translate="no">AGPL 3</span>
+          </div>
+        </div>
+      </section>
     </div>
-  </div>
-
-  <!-- INFO: Accent color + refresh interval -->
-  <div class="nz" style="margin-top: 15px;">
-    <div class="nz_card" style="margin-bottom: 15px; background: var(--dim); border-radius: 15px; border: none;">
-      <div class="nz_setting_title">{{accent.title}}</div>
-      <div class="nz_setting_desc">{{accent.description}}</div>
-      <div id="rz_accent_swatches" class="nz_swatches"></div>
-    </div>
-
-    <div class="nz_card" style="margin-bottom: 0; background: var(--dim); border-radius: 15px; border: none;">
-      <div class="nz_setting_title">{{refresh.title}}</div>
-      <div class="nz_setting_desc">{{refresh.description}}</div>
-      <div id="rz_refresh_interval" class="nz_segmented">
-        <button data-interval="0">{{refresh.off}}</button>
-        <button data-interval="3000">3s</button>
-        <button data-interval="5000">5s</button>
-        <button data-interval="10000">10s</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="small_card dimc" style="margin-top: 15px;">
-    <div class="action_card">
-      <div class="dimc content action_card_title">
-        {{fullscreen.title}}
-      </div>
-      <div class="dimc desc action_card_description">
-        {{fullscreen.description}}
-      </div>
-    </div>
-
-    <label class="switch dimc">
-      <input id="rz_webui_fullscreen_switch" type="checkbox">
-      <span class="slider"></span>
-    </label>
-  </div>
-
-  <div class="small_card dimc" style="margin-top: 15px;">
-    <div class="action_card">
-      <div class="dimc content action_card_title">
-        {{font.title}}
-      </div>
-      <div class="dimc desc action_card_description">
-        {{font.description}}
-      </div>
-    </div>
-
-    <label class="switch dimc">
-      <input id="rz_webui_font_switch" type="checkbox">
-      <span class="slider"></span>
-    </label>
-  </div>
-
-  <!-- INFO: Credit card -->
-  <div class="dim card" style="margin-top: 15px;">
-    <div class="dimc content" style="margin-bottom: 8px;">
-      <div class="dimc" style="font-size: 1.1em">NexTZygisk</div>
-      <button type="button" credit-link="github.com/ifoknr" class="dimc desc" style="display: block; margin-top: 5px; margin-left: 2px; cursor: pointer;">
-        <img src="assets/ifoknr.svg" alt="IFOKNR" style="height: 15px; width: auto; display: block;">
-      </button>
-    </div>
-
-    <div class="dimc content" style="margin-bottom: 6px;">
-      <div class="dimc" style="font-size: 1.1em">{{basedOn}}</div>
-      <div class="dimc" style="font-size: 0.9em; margin-top: 3px; align-items: center; display: flex;">
-        <button type="button" credit-link="github.com/PerformanC/ReZygisk" class="dimc desc" style="display: block; margin-left: 2px; cursor: pointer;">
-          ReZygisk
-        </button>
-      </div>
-    </div>
-
-    <div class="dimc content">
-      <div id="mcre_title" class="dimc" style="font-size: 1.1em">{{moduleDevelopers}}</div>
-      <div class="dimc" style="font-size: 0.9em; margin-top: 3px; align-items: center; display: flex;">
-        <button type="button" credit-link="github.com/PerformanC" class="dimc desc" style="display: block; margin-left: 2px; cursor: pointer;">
-          The PerformanC Organization
-        </button>
-      </div>
-    </div>
-
-    <div class="dimc content" style="margin-top: 6px;">
-      <div id="omcre_title" class="dimc" style="font-size: 1.1em">{{orginalDevelopers}}</div>
-      <div class="dimc" style="font-size: 0.9em; margin-top: 3px; align-items: center; display: flex;">
-        <button type="button" credit-link="github.com/Dr-TSNG" class="dimc desc" style="display: block; cursor: pointer;">
-          Nullptr
-        </button>
-        <div class="dimc desc">,</div>
-        <button type="button" credit-link="github.com/5ec1cff" class="dimc desc" style="display: block; margin-left: 2px; cursor: pointer;">
-          5ec1cff
-        </button>
-      </div>
-    </div>
-
-    <div class="dimc" style="margin-top: 6px;">
-      <div id="webcre_title" class="dimc" style="font-size: 1.1em">{{WebUIDevelopers}}</div>
-      <div class="dimc" style="font-size: 0.9em; margin-top: 3px; align-items: center; display: flex;">
-        <button type="button" credit-link="github.com/ThePedroo" class="dimc desc" style="display: block; cursor: pointer;">
-          ThePedroo
-        </button>
-        <div class="dimc desc">,</div>
-        <button type="button" credit-link="github.com/RainyXeon" class="dimc desc" style="display: block; margin-left: 2px; cursor: pointer;">
-          RainyXeon
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- INFO: License card -->
-  <div class="dim card" style="margin-top: 15px;">
-    <div class="dimc">
-      <div id="mlic_title" class="dimc" style="font-size: 1.1em">{{moduleLicense}}</div>
-      <div class="dimc desc" style="font-size: 0.9em; margin-top: 3px;">AGPL 3</div>
-    </div>
-  </div>
+  </main>
 </div>

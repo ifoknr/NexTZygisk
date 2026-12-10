@@ -1,9 +1,26 @@
-/* INFO: Code shared with settings page */
+/* INFO: Language picker, shown in a bottom sheet */
 .lang_loader_center {
-  position: absolute;
-  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  pointer-events: none;
+  padding: 40px 0;
 }
+
+.nz_lang_badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--k-sh);
+  color: var(--k-onv);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.nz_option[aria-checked="true"] .nz_lang_badge { background: var(--k-pc); color: var(--k-opc); }
+.nz_option .nz_radio { flex: none; width: 24px; height: 24px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: transparent; box-shadow: inset 0 0 0 2px var(--k-line); }
+.nz_option[aria-checked="true"] .nz_radio { background: var(--k-p); color: var(--k-op); box-shadow: none; }
+.nz_option { cursor: pointer; }

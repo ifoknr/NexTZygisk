@@ -1,0 +1,10 @@
+/* INFO: NextZygisk only styles. Everything shared (layout, components, motion, themes)
+           lives in kit/, which is identical across the Next tools. */
+
+#page_content > div:not(.page_loader_mini_layer) {
+  height: 100%;
+}
+
+#minipage_content:empty {
+  display: none;
+}

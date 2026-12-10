@@ -1,7 +1,7 @@
 import { whichCurrentPage } from '../navbar.js'
 import { getStrings } from '../pageLoader.js'
 import utils from '../utils.js'
-import { icon } from '../../icons.js'
+import { kitIcon } from '../../../kit/kit.js'
 import { copyText, escapeHTML, getState, getZygiskModules, haptic, startPolling, summarizeState } from '../../rz.js'
 
 const STATUS_TONE = {
@@ -43,55 +43,71 @@ function reasonText(mod, strings) {
     .replace('{bits}', mod.reason.bits || '')
 }
 
-function moduleCard(mod, strings, index) {
-  const initial = mod.name.trim().charAt(0).toUpperCase() || '?'
+/* INFO: ABI names and paths (arm64-v8a, zygisk/x86.so) never break across lines and keep
+           their left to right order inside Arabic text. */
+function keepTokens(text) {
+  const nobr = (part) => part.replace(/[A-Za-z0-9_./]+(?:[-,][A-Za-z0-9_./]+)+/g, (token) => `<span class="kit-nobr">${token}</span>`)
+
+  /* INFO: A Latin list such as "arm64-v8a, armeabi-v7a" keeps its left-to-right order inside RTL text. */
+  return escapeHTML(text).replace(/[A-Za-z0-9_./]+(?:-[A-Za-z0-9_./]+)*(?:, ?[A-Za-z0-9_./]+(?:-[A-Za-z0-9_./]+)*)*/g, (run) => /[-,]/.test(run) ? `<span dir="ltr">${nobr(run)}</span>` : run)
+}
+
+const TONE_CLASS = { ok: '', warn: 'is-warn', err: 'is-err', muted: 'is-mute' }
+
+/* INFO: One expandable row per module: name, id and status; a tap shows the details. */
+function moduleCard(mod, strings) {
   const tone = STATUS_TONE[mod.status] || 'muted'
   const reason = reasonText(mod, strings)
+  const faded = mod.status === 'disabled' || mod.status === 'removal'
+  const open = openCards.has(mod.id)
 
   const tags = []
   mod.targets.forEach((target) => {
     if (!target.hasLib) return
 
-    tags.push(`<span dir="ltr" class="nz_pill ${target.loaded ? 'nz_pill_ok' : 'nz_pill_muted'}">${escapeHTML(target.bits)}-bit${target.loaded ? ' ✓' : ''}</span>`)
+    tags.push(`<span dir="ltr" class="kit-tag ${target.loaded ? '' : 'is-mute'}">${escapeHTML(target.bits)}-bit${target.loaded ? ' ✓' : ''}</span>`)
   })
-  if (mod.updatePending) tags.push(`<span class="nz_pill nz_pill_warn">${escapeHTML(strings.updatePending)}</span>`)
-  if (mod.webui) tags.push('<span class="nz_pill nz_pill_muted">WebUI</span>')
-  if (mod.action) tags.push('<span class="nz_pill nz_pill_muted">Action</span>')
+  if (mod.updatePending) tags.push(`<span class="kit-tag is-err">${escapeHTML(strings.updatePending)}</span>`)
+  if (mod.webui) tags.push('<span class="kit-tag is-mute">WebUI</span>')
+  if (mod.action) tags.push('<span class="kit-tag is-mute">Action</span>')
 
-  const meta = [ mod.version, mod.author && `${strings.by} ${mod.author}` ].filter(Boolean).join(' · ')
+  /* INFO: Module-supplied text is isolated with <bdi> so its punctuation stays in place in RTL. */
+  const meta = [
+    mod.version && `<bdi dir="ltr">${escapeHTML(mod.version)}</bdi>`,
+    mod.author && `${escapeHTML(strings.by)} <bdi>${escapeHTML(mod.author)}</bdi>`
+  ].filter(Boolean).join(' · ')
 
-  const libRows = mod.targets.map((target) => `
-    <div class="nz_row">
-      <div class="nz_row_label nz_mono">zygisk/${escapeHTML(target.abi)}.so</div>
-      <div class="nz_row_value">${escapeHTML(!target.hasLib ? strings.lib.missing : target.loaded ? strings.lib.loaded : strings.lib.notLoaded)}</div>
+  const kv = (label, value, mono = false) => `
+    <div class="kit-kv-row">
+      <span class="kit-kv-k ${mono ? 'kit-mono' : ''}" ${mono ? 'dir="ltr"' : ''}>${escapeHTML(label)}</span>
+      <span class="kit-kv-v" dir="ltr">${escapeHTML(value)}</span>
     </div>
-  `).join('')
+  `
+
+  const libRows = mod.targets.map((target) => kv(`zygisk/${target.abi}.so`, !target.hasLib ? strings.lib.missing : target.loaded ? strings.lib.loaded : strings.lib.notLoaded, true)).join('')
 
   return `
-    <div class="nz_card nz_card_tap" role="button" tabindex="0" aria-expanded="${openCards.has(mod.id)}" data-module="${escapeHTML(mod.id)}" data-open="${openCards.has(mod.id)}" style="animation-delay: ${Math.min(index, 12) * 30}ms;">
-      <div class="nz_module">
-        <div class="nz_avatar" style="--hue: ${hueOf(mod.id)};${mod.status === 'disabled' || mod.status === 'removal' ? ' filter: grayscale(1); opacity: 0.6;' : ''}">${escapeHTML(initial)}</div>
-        <div class="nz_module_body">
-          <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;">
-            <div style="min-width: 0;">
-              <div class="nz_module_name">${escapeHTML(mod.name)}</div>
-              <div class="nz_module_meta nz_mono">${escapeHTML(mod.id)}</div>
-            </div>
-            <span class="nz_pill nz_pill_${tone}" style="flex-shrink: 0;"><span class="nz_dot ${tone === 'muted' ? '' : `nz_dot_${tone}`}"></span>${escapeHTML(strings.status[mod.status])}</span>
-          </div>
-          ${meta ? `<div class="nz_module_meta">${escapeHTML(meta)}</div>` : ''}
-          ${reason ? `<div class="nz_module_desc" style="color: var(--${tone === 'err' ? 'err' : 'warn'}); -webkit-line-clamp: unset;">${escapeHTML(reason)}</div>` : ''}
-          ${mod.description ? `<div class="nz_module_desc">${escapeHTML(mod.description)}</div>` : ''}
-          <div class="nz_module_tags">${tags.join('')}</div>
-          <div class="nz_module_extra">
-            ${libRows}
-            ${mod.versionCode ? `<div class="nz_row"><div class="nz_row_label">${escapeHTML(strings.versionCode)}</div><div class="nz_row_value nz_mono">${escapeHTML(mod.versionCode)}</div></div>` : ''}
-            <div class="nz_row"><div class="nz_row_label">${escapeHTML(strings.path)}</div><div class="nz_row_value nz_mono">/data/adb/modules/${escapeHTML(mod.id)}</div></div>
-            <div style="margin-top: 12px;">
-              <button class="nz_btn nz_btn_tonal" data-copy-id="${escapeHTML(mod.id)}">${icon('copy')}${escapeHTML(strings.copyId)}</button>
-            </div>
-          </div>
+    <div class="kit-mod" data-module="${escapeHTML(mod.id)}" data-open="${open}">
+      <div class="kit-row" role="button" tabindex="0" aria-expanded="${open}">
+        <span class="kit-ibox ${faded ? 'is-mute' : TONE_CLASS[tone]}">${kitIcon('puzzle')}</span>
+        <span class="kit-row-body">
+          <span class="kit-row-title"><bdi>${escapeHTML(mod.name)}</bdi></span>
+          <span class="kit-row-desc">${meta ? meta : `<bdi class="kit-mono">${escapeHTML(mod.id)}</bdi>`}</span>
+          ${reason ? `<span class="kit-mod-reason" style="color: var(--k-${tone === 'err' ? 'e' : 'warn'});">${keepTokens(reason)}</span>` : ''}
+        </span>
+        <span class="kit-badge ${TONE_CLASS[tone]}">${escapeHTML(strings.status[mod.status])}</span>
+        ${kitIcon('chevron-down', 18, 'kit-mod-caret')}
+      </div>
+      <div class="kit-mod-extra">
+        ${mod.description ? `<div class="kit-mod-desc"><bdi>${escapeHTML(mod.description)}</bdi></div>` : ''}
+        ${tags.length ? `<div class="kit-mod-tags">${tags.join('')}</div>` : ''}
+        <div class="kit-kv">
+          ${kv('ID', mod.id, false)}
+          ${libRows}
+          ${mod.versionCode ? kv(strings.versionCode, mod.versionCode) : ''}
+          ${kv(strings.path, `/data/adb/modules/${mod.id}`)}
         </div>
+        <button type="button" class="kit-btn kit-btn--tonal" data-copy-id="${escapeHTML(mod.id)}">${kitIcon('copy')}<span>${escapeHTML(strings.copyId)}</span></button>
       </div>
     </div>
   `
@@ -116,10 +132,10 @@ function render(strings) {
 
   if (modules.length === 0) {
     list.innerHTML = `
-      <div class="nz_empty">
-        ${icon('modules')}
-        <div style="font-size: 16px; color: var(--font);">${escapeHTML(strings.notAvaliable)}</div>
-        <div style="font-size: 13px;">${escapeHTML(strings.emptyHint)}</div>
+      <div class="kit-empty">
+        ${kitIcon('puzzle', 28)}
+        <b>${escapeHTML(strings.notAvaliable)}</b>
+        <span>${escapeHTML(strings.emptyHint)}</span>
       </div>
     `
 
@@ -132,12 +148,12 @@ function render(strings) {
     .filter((mod) => !q || [ mod.name, mod.id, mod.author, mod.description ].some((field) => field && field.toLowerCase().includes(q)))
 
   if (filtered.length === 0) {
-    list.innerHTML = `<div class="nz_empty">${icon('search')}<div>${escapeHTML(strings.noResults)}</div></div>`
+    list.innerHTML = `<div class="kit-empty">${kitIcon('search', 28)}<b>${escapeHTML(strings.noResults)}</b></div>`
 
     return
   }
 
-  list.innerHTML = filtered.map((mod, i) => moduleCard(mod, strings, i)).join('')
+  list.innerHTML = filtered.map((mod) => moduleCard(mod, strings)).join('')
 }
 
 async function refresh() {
@@ -145,7 +161,7 @@ async function refresh() {
   loading = true
 
   const button = document.getElementById('modules_refresh')
-  if (button) button.classList.add('nz_spin')
+  if (button) button.classList.add('kit-spin')
 
   try {
     const [ state, strings ] = await Promise.all([ getState(), getStrings('modules') ])
@@ -165,7 +181,7 @@ async function refresh() {
     loading = false
 
     const btn = document.getElementById('modules_refresh')
-    if (btn) setTimeout(() => btn.classList.remove('nz_spin'), 300)
+    if (btn) setTimeout(() => btn.classList.remove('kit-spin'), 300)
   }
 }
 
@@ -185,8 +201,8 @@ export async function load() {
   const strings = await getStrings('modules')
 
   const refreshButton = document.getElementById('modules_refresh')
-  refreshButton.innerHTML = icon('refresh')
-  document.getElementById('modules_search_icon').innerHTML = icon('search')
+  refreshButton.innerHTML = kitIcon('refresh-ccw', 20)
+  document.getElementById('modules_search_icon').innerHTML = kitIcon('search')
 
   utils.addListener(refreshButton, 'click', () => {
     haptic()
@@ -218,15 +234,17 @@ export async function load() {
       return
     }
 
-    const card = event.target.closest('[data-module]')
-    if (!card) return
+    /* INFO: Only the row toggles; taps inside the details (to select or copy) do not. */
+    const row = event.target.closest('[data-module] > .kit-row')
+    if (!row) return
+    const card = row.parentElement
 
     haptic()
 
     const id = card.getAttribute('data-module')
     const open = card.getAttribute('data-open') !== 'true'
     card.setAttribute('data-open', open ? 'true' : 'false')
-    card.setAttribute('aria-expanded', open ? 'true' : 'false')
+    row.setAttribute('aria-expanded', open ? 'true' : 'false')
 
     if (open) openCards.add(id)
     else openCards.delete(id)
@@ -235,7 +253,7 @@ export async function load() {
   /* INFO: The card holds a button of its own, so it cannot be a <button>; Enter and
              Space open it like a tap. */
   utils.addListener(document.getElementById('modules_list'), 'keydown', (event) => {
-    if ((event.key !== 'Enter' && event.key !== ' ') || !event.target.matches('[data-module]')) return
+    if ((event.key !== 'Enter' && event.key !== ' ') || !event.target.matches('[data-module] > .kit-row')) return
 
     event.preventDefault()
     event.target.click()
