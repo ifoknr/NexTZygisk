@@ -2,6 +2,18 @@
 
 <!-- Each "## vX.Y.Z" section is the release notes and the Telegram post: the Arabic bullets, then a line "**English**" and the same bullets in English. Keep it short (about 760 characters). Commits show IFOKNR only. -->
 
+## v1.0.12
+- شكل جديد (تصميم 8)، نفس الشكل في أدوات NEXT الثلاث: 13 لون هادي بالفاتح والداكن والأسود، خط ثمانية للعربي، قائمة عايمة، وحركة ناعمة. قوستي أبو البخاخ في الواجهة.
+- الصفحة الرئيسية تطلع أسرع: البيانات تتعبّى وهي ظاهرة، والملصقات صارت أخف بكثير.
+- السجل المباشر واستعلام الخدمة صاروا من الصفحة الرئيسية، واللغة والسجلات في نوافذ سفلية.
+- إصلاح: المسارات والأرقام الإنجليزية ما عادت تنقلب في الواجهة العربية.
+
+**English**
+- New look (design 8), the same across all three NEXT tools: 13 calm colours in light, dark and black, the Thmanyah font for Arabic, a floating nav and smooth motion. Spray-can Ghosty on the home screen.
+- Home opens faster: data fills in while it is shown, and the stickers are much lighter.
+- Live logs and the daemon query are on Home; language and logs open as bottom sheets.
+- Fix: English paths and numbers no longer flip in the Arabic UI.
+
 ## v1.0.11
 - تحديثات من ReZygisk: دعم Android 18 (تجريبي)، وتحديث PLTI وCSOLoader.
 - أمان: الذاكرة اللي تحررها أو تعيد تخصيصها مكتبة NextZygisk نفسها (ومعها PLTI وCSOLoader) تُصفَّر عند free وrealloc، فتقل البيانات القديمة اللي ممكن تنكشف. تحريرات libc الداخلية ما تشملها.

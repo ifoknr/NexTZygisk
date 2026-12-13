@@ -1,24 +1,32 @@
-<div class="panel nz">
-  <div class="nz_header">
-    <div>
-      <div class="nz_header_title">{{title}}</div>
-      <div id="modules_count" class="nz_header_sub">&nbsp;</div>
+<div class="kit-page">
+  <header class="kit-header">
+    <div class="kit-brand"><img data-kit-sticker alt="" width="40" height="40"></div>
+    <div class="kit-htext">
+      <h1 class="kit-htitle">{{title}}</h1>
+      <div id="modules_count" class="kit-hsub">&nbsp;</div>
     </div>
-    <button id="modules_refresh" class="nz_icon_btn" aria-label="Refresh"></button>
-  </div>
-
-  <label id="modules_search_box" class="nz_search" style="display: none;">
-    <span id="modules_search_icon" style="display: contents;"></span>
-    <input id="modules_search" type="search" autocomplete="off" spellcheck="false" placeholder="{{search}}">
-  </label>
-
-  <div class="nz" style="margin: 0 15px 12px;">
-    <div id="modules_filter" class="nz_segmented" style="display: none;">
-      <button data-filter="all" aria-pressed="true">{{filter.all}}</button>
-      <button data-filter="working">{{filter.working}}</button>
-      <button data-filter="issues">{{filter.issues}}</button>
+    <div class="kit-hactions">
+      <button type="button" id="modules_refresh" class="kit-iconbtn" aria-label="{{refreshNow}}"></button>
+      <button type="button" class="kit-iconbtn" data-kit-mode-toggle aria-label="{{toggleMode}}"></button>
     </div>
-  </div>
+  </header>
 
-  <div id="modules_list"></div>
+  <main class="kit-main">
+    <div class="kit-sec">
+      <label id="modules_search_box" class="kit-search kit-rim" style="display: none;">
+        <span id="modules_search_icon" style="display: contents;"></span>
+        <input id="modules_search" type="search" autocomplete="off" spellcheck="false" placeholder="{{search}}">
+      </label>
+
+      <div id="modules_filter" class="kit-seg" role="group" style="display: none;">
+        <button type="button" data-filter="all" aria-pressed="true">{{filter.all}}</button>
+        <button type="button" data-filter="working">{{filter.working}}</button>
+        <button type="button" data-filter="issues">{{filter.issues}}</button>
+      </div>
+    </div>
+
+    <section class="kit-sec">
+      <div id="modules_list" class="kit-list kit-rim"></div>
+    </section>
+  </main>
 </div>

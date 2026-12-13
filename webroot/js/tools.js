@@ -3,7 +3,7 @@
 import { loadPage } from './pages/pageLoader.js'
 import { whichCurrentPage } from './pages/navbar.js'
 import { toast } from './kernelsu.js'
-import { icon } from './icons.js'
+import { kitIcon } from '../kit/kit.js'
 import {
   LOG_TAGS,
   MODDIR,
@@ -18,26 +18,47 @@ import {
 } from './rz.js'
 
 const TOOLS = [
-  { id: 'logs', iconName: 'logs' },
+  { id: 'logs', iconName: 'terminal' },
   { id: 'export', iconName: 'download' },
   { id: 'copyState', iconName: 'copy' },
-  { id: 'restart', iconName: 'restart', danger: true },
+  { id: 'restart', iconName: 'rotate-ccw', danger: true },
   { id: 'reboot', iconName: 'power', danger: true }
 ]
 
-/* INFO: `strings` are the Actions page strings. */
+/* INFO: File names and paths inside translated text keep their left-to-right order in RTL. */
+function isolateLatin(text) {
+  return escapeHTML(text).replace(/[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)+|[A-Za-z0-9_-]+\.[A-Za-z0-9]+/g, (run) => `<bdi dir="ltr">${run}</bdi>`)
+}
+
+/* INFO: `strings` are the Actions page strings. Rows for a .kit-list. */
 export function toolsHTML(strings, only = null) {
   return TOOLS
     .filter((tool) => !only || only.includes(tool.id))
-    .map((tool, i) => `
-      <button class="nz_action ${tool.danger ? 'nz_action_danger' : ''}" data-tool="${tool.id}" style="animation-delay: ${i * 40}ms;">
-        <div class="nz_action_icon">${icon(tool.iconName)}</div>
-        <div>
-          <div class="nz_action_title">${escapeHTML(strings.tools[tool.id].title)}</div>
-          <div class="nz_action_desc">${escapeHTML(strings.tools[tool.id].desc)}</div>
-        </div>
+    .map((tool) => `
+      <button type="button" class="kit-row" data-tool="${tool.id}">
+        <span class="kit-ibox ${tool.danger ? 'is-err' : ''}">${kitIcon(tool.iconName)}</span>
+        <span class="kit-row-body">
+          <span class="kit-row-title">${escapeHTML(strings.tools[tool.id].title)}</span>
+          <span class="kit-row-desc">${isolateLatin(strings.tools[tool.id].desc)}</span>
+        </span>
+        ${kitIcon('chevron-right', 18, 'kit-chev')}
       </button>
     `).join('')
+}
+
+/* INFO: Asks every zygisk-ptrace binary for daemon info (PID, root, loaded modules). */
+export async function queryDaemonInfo() {
+  const ptracer = await getPtracer()
+  const binaries = [ ptracer ]
+  if (ptracer.endsWith('64')) binaries.push(ptracer.replace(/64$/, '32'))
+
+  const command = binaries.map((bin) =>
+    `if [ -x "${bin}" ]; then echo "# ${bin.split('/').pop()}"; "${bin}" info 2>&1 | tail -n +3; echo; fi`
+  ).join(' ; ')
+
+  const result = await run(command)
+
+  return result.stdout.trim()
 }
 
 export async function exportDiagnostics(strings) {

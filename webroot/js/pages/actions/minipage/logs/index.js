@@ -2,7 +2,7 @@ import { whichCurrentPage } from '../../../navbar.js'
 import { getStrings } from '../../../pageLoader.js'
 import utils from '../../../utils.js'
 import { toast } from '../../../../kernelsu.js'
-import { icon } from '../../../../icons.js'
+import { kitIcon } from '../../../../../kit/kit.js'
 import { LOG_TAGS, copyText, escapeHTML, haptic, run, shellQuote } from '../../../../rz.js'
 
 const PAGE_ID = 'mini_actions_logs'
@@ -110,14 +110,15 @@ function schedule() {
 
 function renderLevels(strings) {
   document.getElementById('logs_levels').innerHTML = LEVELS.map((level) => `
-    <button class="nz_level_chip" data-level="${level}" aria-pressed="${level === minLevel}">${level === 'V' ? escapeHTML(strings.all) : `${level}+`}</button>
+    <button type="button" class="kit-chip" data-level="${level}" aria-pressed="${level === minLevel}">${level === 'V' ? escapeHTML(strings.all) : `${level}+`}</button>
   `).join('')
 }
 
 function renderPause(strings) {
-  document.getElementById('logs_pause').innerHTML = icon(paused ? 'play' : 'pause')
+  const pause = document.getElementById('logs_pause')
+  pause.innerHTML = `${kitIcon(paused ? 'play' : 'pause', 16)}<span>${escapeHTML(paused ? strings.resume : strings.pause)}</span>`
   document.getElementById('logs_live_text').textContent = paused ? strings.paused : strings.live
-  document.querySelector('#logs_live .nz_dot').className = `nz_dot ${paused ? 'nz_dot_warn' : 'nz_dot_ok'}`
+  document.getElementById('logs_live').className = `kit-badge ${paused ? 'is-mute' : ''}`
 }
 
 export async function loadOnce() {
@@ -135,10 +136,9 @@ export async function onceViewAfterUpdate() {
 export async function load() {
   const strings = await getStrings(PAGE_ID)
 
-  document.getElementById('logs_clear').innerHTML = icon('trash')
-  document.getElementById('logs_copy').innerHTML = icon('copy')
-  document.getElementById('logs_save').innerHTML = icon('download')
-  document.getElementById('logs_search_icon').innerHTML = icon('search')
+  document.getElementById('logs_clear').innerHTML = kitIcon('bin', 18)
+  document.getElementById('logs_copy').innerHTML = kitIcon('copy', 18)
+  document.getElementById('logs_search_icon').innerHTML = kitIcon('search')
   document.getElementById('logs_list').setAttribute('data-empty', strings.empty)
 
   renderPause(strings)
@@ -148,6 +148,11 @@ export async function load() {
   const header = scrollContainer()?.querySelector('.header')
   const toolbar = document.querySelector('.nz_log_toolbar')
   if (header && toolbar) toolbar.style.top = `${header.offsetHeight}px`
+
+  /* INFO: The live badge sits in the sheet header, next to the title. */
+  const live = document.getElementById('logs_live')
+  const extra = scrollContainer()?.querySelector('.kit-sheet-extra')
+  if (live && extra && live.parentElement !== extra) extra.appendChild(live)
 
   const search = document.getElementById('logs_search')
   search.value = query

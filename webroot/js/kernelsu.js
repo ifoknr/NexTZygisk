@@ -1,5 +1,6 @@
 /* https://github.com/tiann/KernelSU/tree/main/js / https://www.npmjs.com/package/kernelsu */
 import { getDevelopmentExecResponse } from "./development_kit.js";
+import { kitToast } from "../kit/kit.js";
 
 let callbackCounter = 0;
 function getUniqueCallbackName(prefix) {
@@ -125,8 +126,8 @@ export function fullScreen(isFullScreen) {
   ksu.fullScreen(isFullScreen);
 }
 
+/* INFO: Messages show as the design kit toast (with Ghosty) inside the WebUI, on device
+           and on a computer alike. */
 export function toast(message) {
-  /* INFO: Assume this is a computer for ReZygisk testing */
-  if (typeof ksu === "undefined") alert(message);
-  else ksu.toast(message);
+  kitToast(message);
 }

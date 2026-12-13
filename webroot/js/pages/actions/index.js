@@ -2,17 +2,15 @@ import { whichCurrentPage } from '../navbar.js'
 import { getStrings } from '../pageLoader.js'
 import utils from '../utils.js'
 import { toast } from '../../kernelsu.js'
-import { icon } from '../../icons.js'
-import { runTool, toolsHTML } from '../../tools.js'
+import { kitIcon } from '../../../kit/kit.js'
+import { queryDaemonInfo, runTool, toolsHTML } from '../../tools.js'
 import {
   MONITOR_STATE,
   confirmDialog,
-  getPtracer,
   getState,
   haptic,
   isUmountDisabled,
   monitorControl,
-  run,
   setUmountDisabled,
   startPolling,
   summarizeState
@@ -42,8 +40,7 @@ function renderMonitor(summary, strings) {
   const [ label, tone ] = map[summary.monitor.state] || [ strings.monitor.status.unknown, 'muted' ]
 
   text.textContent = label
-  pill.className = `nz_pill nz_pill_${tone}`
-  pill.querySelector('.nz_dot').className = `nz_dot ${tone !== 'muted' ? `nz_dot_${tone}` : ''}`
+  pill.className = `kit-badge ${{ ok: '', warn: 'is-warn', err: 'is-err', muted: 'is-mute' }[tone]}`
 
   reason.textContent = summary.monitor.reason
     ? `${strings.monitor.reason}: ${summary.monitor.reason}`
@@ -93,21 +90,12 @@ async function sendMonitorCommand(command, expected) {
 
 async function runDaemonInfo(strings) {
   const output = document.getElementById('daemon_output')
-  output.classList.add('nz_mono')
   output.textContent = '…'
 
-  const ptracer = await getPtracer()
-  const binaries = [ ptracer ]
-  if (ptracer.endsWith('64')) binaries.push(ptracer.replace(/64$/, '32'))
-
-  const command = binaries.map((bin) =>
-    `if [ -x "${bin}" ]; then echo "# ${bin.split('/').pop()}"; "${bin}" info 2>&1 | tail -n +3; echo; fi`
-  ).join(' ; ')
-
-  const result = await run(command)
+  const text = await queryDaemonInfo()
   if (!isActive()) return
 
-  output.textContent = result.stdout.trim() || strings.daemon.notRunning
+  output.textContent = text || strings.daemon.notRunning
 }
 
 async function renderUmount(strings) {
@@ -120,7 +108,8 @@ async function renderUmount(strings) {
 
   toggle.checked = !disabled
   desc.textContent = disabled ? strings.umount.off : strings.umount.on
-  desc.style.color = disabled ? 'var(--warn)' : ''
+  desc.style.color = disabled ? 'var(--k-warn)' : ''
+  document.getElementById('umount_icon')?.classList.toggle('is-mute', disabled)
 }
 
 export async function loadOnce() {
@@ -138,10 +127,10 @@ export async function onceViewAfterUpdate() {
 export async function load() {
   const strings = await getStrings('actions')
 
-  document.getElementById('monitor_icon').innerHTML = icon('speed')
-  document.getElementById('monitor_start_icon').innerHTML = icon('play')
-  document.getElementById('monitor_pause_icon').innerHTML = icon('pause')
-  document.getElementById('monitor_stop_icon').innerHTML = icon('stop')
+  document.getElementById('monitor_icon').innerHTML = kitIcon('activity')
+  document.getElementById('monitor_start_icon').innerHTML = kitIcon('play', 16)
+  document.getElementById('monitor_pause_icon').innerHTML = kitIcon('pause', 16)
+  document.getElementById('monitor_stop_icon').innerHTML = kitIcon('square', 16)
 
   document.getElementById('actions_tools').innerHTML = toolsHTML(strings)
   renderUmount(strings)

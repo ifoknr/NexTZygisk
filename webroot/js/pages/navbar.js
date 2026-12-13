@@ -1,46 +1,38 @@
-import { loadPage, allPages, allMiniPages } from './pageLoader.js'
+import { loadPage, allMainPages, allMiniPages } from './pageLoader.js'
+import { kitHaptic, kitNavSync } from '../../kit/kit.js'
+
+/* INFO: The page currently shown, mini pages included. The navbar highlight stays on the
+           parent page while a mini page (sheet) is open. */
+let currentPage = null
 
 export function loadNavbar() {
-  document.getElementById('nibg_home').classList.add('show')
+  kitNavSync(document.getElementById('navbar'), false)
 }
 
 export function setNavbar(page) {
-  /* INFO: Page loader may return false if the page is mini */
-  if (allMiniPages.includes(page)) {
-    allPages.forEach((page) => {
-      document.getElementById(`n_${page}`).removeAttribute('checked')
-    })
-    document.getElementById(`n_${page}`).setAttribute('checked', '')
-    return
-  }
+  currentPage = page
 
-  allPages.forEach((page) => {
-    document.getElementById(`n_${page}`).removeAttribute('checked')
-    document.getElementById(`nibg_${page}`).classList.remove('show')
-    document.getElementById(`ni_${page}`).style.background = ''
+  /* INFO: Page loader may return false if the page is mini */
+  if (allMiniPages.includes(page)) return
+
+  allMainPages.forEach((main) => {
+    const button = document.getElementById(`n_${main}`)
+    if (main === page) button.setAttribute('aria-current', 'page')
+    else button.removeAttribute('aria-current')
   })
 
-  document.getElementById(`n_${page}`).setAttribute('checked', '')
-  document.getElementById(`nibg_${page}`).classList.add('show')
-  document.getElementById(`ni_${page}`).style.background = `url(./assets/${page}/filled.svg)`
+  kitNavSync(document.getElementById('navbar'))
 }
 
 export function whichCurrentPage() {
-  for (const page of allPages) {
-    if (document.getElementById(`n_${page}`).hasAttribute('checked')) return page
-  }
-
-  return null
+  return currentPage
 }
 
-document.querySelectorAll('[name=navbutton]').forEach((element) => {
-  element.addEventListener('click', async (event) => {
-    /* INFO: Keep radio state controlled by page loader to avoid UI desync under rapid taps. */
-    event.preventDefault()
-
-    const value = event.target.value
+document.querySelectorAll('#navbar [data-page]').forEach((element) => {
+  element.addEventListener('click', async () => {
+    kitHaptic()
 
     /* INFO: Wait for page loader so fast clicks cannot race navbar state updates. */
-    await loadPage(value)
+    await loadPage(element.getAttribute('data-page'))
   })
 })

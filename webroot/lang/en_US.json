@@ -28,7 +28,9 @@
         "module": "1 module",
         "modules": "{count} modules",
         "noState": "No state reported yet. The monitor may not be running.",
-        "zygotes": "Zygotes"
+        "zygotes": "Zygotes",
+        "query": "Query daemon",
+        "logs": "Live logs"
       },
       "issues": {
         "monitor": "Monitor is not tracing",
@@ -236,6 +238,23 @@
         "title": "Auto refresh",
         "description": "How often live pages re-read NextZygisk's state.",
         "off": "Off"
+      },
+      "appearance": "Appearance",
+      "general": "General",
+      "about": "About",
+      "version": "Version",
+      "developer": "Developer",
+      "mode": {
+        "title": "Mode",
+        "light": "Light",
+        "dark": "Dark",
+        "amoled": "AMOLED",
+        "system": "System"
+      },
+      "colors": {
+        "colors": "Colors",
+        "mine": "From your palettes",
+        "soft": "Soft"
       }
     },
     "mini_settings_language": {
@@ -268,7 +287,8 @@
       "all": "All",
       "empty": "No NextZygisk logs right now. Release builds log only when something happens (an app starts with a module, a warning, an error), and Android drops old log lines after a while. An empty list does not mean NextZygisk stopped: the Home page shows whether it works.",
       "saved": "Saved to {path}",
-      "saveFailed": "Failed to save logs"
+      "saveFailed": "Failed to save logs",
+      "resume": "Resume"
     }
   },
   "globals": {
@@ -278,6 +298,9 @@
     "cancel": "Cancel",
     "updated": "Updated {time}",
     "justNow": "just now",
-    "secondsAgo": "{n} ago"
+    "secondsAgo": "{n} ago",
+    "toggleMode": "Switch between light and dark",
+    "close": "Close",
+    "refreshNow": "Refresh"
   }
 }

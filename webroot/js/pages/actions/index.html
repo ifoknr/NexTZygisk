@@ -1,57 +1,79 @@
-<div class="panel nz">
-  <div class="nz_header">
-    <div class="nz_header_title">{{title}}</div>
-  </div>
-
-  <!-- INFO: Monitor control -->
-  <div class="nz_card">
-    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
-      <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
-        <div class="nz_action_icon" id="monitor_icon"></div>
-        <div style="min-width: 0;">
-          <div style="font-size: 17px; font-weight: 600;">{{monitor.title}}</div>
-          <div id="monitor_reason" class="nz_header_sub" style="margin-top: 2px;">{{monitor.description}}</div>
-        </div>
-      </div>
-      <span id="monitor_status" class="nz_pill nz_pill_muted"><span class="nz_dot"></span><span id="monitor_status_text">{{monitor.status.unknown}}</span></span>
+<div class="kit-page">
+  <header class="kit-header">
+    <div class="kit-brand"><img data-kit-sticker alt="" width="40" height="40"></div>
+    <div class="kit-htext">
+      <h1 class="kit-htitle">{{title}}</h1>
+      <div class="kit-hsub" data-app-sub translate="no">&nbsp;</div>
     </div>
-
-    <div class="nz_btn_row" style="margin-top: 18px;">
-      <button id="monitor_start_button" class="nz_btn nz_btn_tonal"><span id="monitor_start_icon" style="display: contents;"></span>{{monitor.button.start}}</button>
-      <button id="monitor_pause_button" class="nz_btn nz_btn_tonal"><span id="monitor_pause_icon" style="display: contents;"></span>{{monitor.button.pause}}</button>
-      <button id="monitor_stop_button" class="nz_btn nz_btn_outline"><span id="monitor_stop_icon" style="display: contents;"></span>{{monitor.button.stop}}</button>
+    <div class="kit-hactions">
+      <button type="button" class="kit-iconbtn" data-kit-mode-toggle aria-label="{{toggleMode}}"></button>
     </div>
-  </div>
+  </header>
 
-  <!-- INFO: One column on phones, two columns on tablets -->
-  <div class="nz_cols">
-    <div class="nz_col">
-      <!-- INFO: Root unmount -->
-      <div class="nz_section">{{umount.section}}</div>
-      <div class="nz_card">
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 14px;">
-          <div style="min-width: 0;">
-            <div style="font-size: 16px; font-weight: 600;">{{umount.title}}</div>
-            <div id="umount_desc" class="nz_header_sub" style="margin-top: 4px; line-height: 1.45;">{{umount.on}}</div>
+  <main class="kit-main">
+    <!-- INFO: One column on phones, two balanced columns on tablets -->
+    <div class="kit-grid">
+      <!-- INFO: Monitor control -->
+      <section class="kit-sec">
+        <h2 class="kit-sec-title">{{monitor.title}}</h2>
+        <div class="kit-card kit-rim">
+          <div class="kit-card-head">
+            <span class="kit-card-ibox" id="monitor_icon"></span>
+            <div style="flex: 1; min-width: 0;">
+              <div class="kit-card-title">{{monitor.title}}</div>
+              <div id="monitor_reason" class="kit-card-desc">{{monitor.description}}</div>
+            </div>
+            <span id="monitor_status" class="kit-badge is-mute"><span id="monitor_status_text">{{monitor.status.unknown}}</span></span>
           </div>
-          <label class="nz_switch"><input id="umount_switch" type="checkbox" checked><span></span></label>
+          <div class="kit-btns">
+            <button type="button" id="monitor_start_button" class="kit-btn kit-btn--filled kit-lift" data-kit-eyes="up"><span id="monitor_start_icon" style="display: contents;"></span><span>{{monitor.button.start}}</span></button>
+            <button type="button" id="monitor_pause_button" class="kit-btn kit-btn--filled kit-lift" data-kit-eyes="left"><span id="monitor_pause_icon" style="display: contents;"></span><span>{{monitor.button.pause}}</span></button>
+            <button type="button" id="monitor_stop_button" class="kit-btn kit-btn--outline kit-lift"><span id="monitor_stop_icon" style="display: contents;"></span><span>{{monitor.button.stop}}</span></button>
+          </div>
         </div>
-      </div>
+      </section>
 
       <!-- INFO: Daemon info -->
-      <div class="nz_section">
-        <span>{{daemon.title}}</span>
-        <button type="button" id="daemon_run" class="nz_section_action">{{daemon.run}}</button>
-      </div>
-      <div class="nz_card">
-        <div id="daemon_output" class="nz_header_sub" style="margin: 0;">{{daemon.description}}</div>
-      </div>
-    </div>
+      <section class="kit-sec">
+        <h2 class="kit-sec-title">{{daemon.title}}</h2>
+        <div class="kit-card kit-rim">
+          <div class="kit-card-head">
+            <span class="kit-card-ibox" data-kit-icon="cpu"></span>
+            <div style="flex: 1; min-width: 0;">
+              <div class="kit-card-title" translate="no">NextZygiskd</div>
+              <div class="kit-card-desc">{{daemon.description}}</div>
+            </div>
+          </div>
+          <div id="daemon_output" class="kit-pre" dir="ltr"></div>
+          <div class="kit-btns">
+            <button type="button" id="daemon_run" class="kit-btn kit-btn--filled kit-lift" data-kit-eyes="right"><span>{{daemon.run}}</span></button>
+          </div>
+        </div>
+      </section>
 
-    <div class="nz_col">
+      <!-- INFO: Root unmount -->
+      <section class="kit-sec">
+        <h2 class="kit-sec-title">{{umount.section}}</h2>
+        <div class="kit-list kit-rim">
+          <label class="kit-row">
+            <span id="umount_icon" class="kit-ibox" data-kit-icon="eye-off"></span>
+            <span class="kit-row-body">
+              <span class="kit-row-title">{{umount.title}}</span>
+              <span id="umount_desc" class="kit-row-desc">{{umount.on}}</span>
+            </span>
+            <span class="kit-switch">
+              <input id="umount_switch" type="checkbox" role="switch" checked>
+              <span class="kit-switch-track"><span class="kit-switch-thumb" data-kit-icon="check" data-kit-size="12"></span></span>
+            </span>
+          </label>
+        </div>
+      </section>
+
       <!-- INFO: Tools -->
-      <div class="nz_section">{{tools.title}}</div>
-      <div id="actions_tools" class="nz_grid"></div>
+      <section class="kit-sec">
+        <h2 class="kit-sec-title">{{tools.title}}</h2>
+        <div id="actions_tools" class="kit-list kit-rim"></div>
+      </section>
     </div>
-  </div>
+  </main>
 </div>

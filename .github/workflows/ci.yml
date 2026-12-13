@@ -15,6 +15,9 @@ jobs:
           submodules: "recursive"
           fetch-depth: 0
 
+      - name: Check shared design kit
+        run: sh .github/scripts/kit-check.sh webroot/kit
+
       - name: Setup NDK_PATH
         run: echo "NDK_PATH=$ANDROID_NDK_LATEST_HOME" >> $GITHUB_ENV
 
