@@ -153,12 +153,16 @@ fi
 SUPPORTS_32BIT=false
 SUPPORTS_64BIT=false
 
-if [[ "$CPU_ABIS" == *"x86"* && "$CPU_ABIS" != "x86_64" || "$CPU_ABIS" == *"armeabi"* ]]; then
+# INFO: Match whole list entries: "x86" is also a substring of "x86_64", which made a
+#         64-bit-only list such as "x86_64,arm64-v8a" look 32-bit capable.
+ABI_LIST=",$CPU_ABIS,"
+
+if [[ "$ABI_LIST" == *",x86,"* || "$ABI_LIST" == *",armeabi"* ]]; then
   SUPPORTS_32BIT=true
   ui_print "- Device supports 32-bit"
 fi
 
-if [[ "$CPU_ABIS" == *"x86_64"* || "$CPU_ABIS" == *"arm64-v8a"* ]]; then
+if [[ "$ABI_LIST" == *",x86_64,"* || "$ABI_LIST" == *",arm64-v8a,"* ]]; then
   SUPPORTS_64BIT=true
   ui_print "- Device supports 64-bit"
 fi
