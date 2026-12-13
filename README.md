@@ -64,7 +64,7 @@ More than a dozen bugs fixed in the daemon, the monitor and the code injected in
 - **Home**: live status (monitor, daemons, Zygotes) with the spray-can Ghosty, warnings with the real reason, your hiding modules, device information, and quick buttons for the daemon query and live logs.
 - **Modules**: **every** installed Zygisk module with its ID and its real status (working, partial, not working, disabled, reboot needed), plus *why* a module is not working.
 - **Actions**: monitor controls, the root-unmount switch, a daemon query, a live log viewer, diagnostics export, soft reboot.
-- **Settings**: mode (Light, Dark, Black or System), 13 colour themes, auto refresh, 15 languages including full Arabic (right to left).
+- **Settings**: mode (Light, Dark, Black or System), 13 colour themes, auto refresh, 15 languages: English and Arabic (right to left) are complete, the other 13 cover the basics and show the rest in English.
 
 ### 🎨 One look across the NEXT tools
 NextZygisk, [NextWheel](https://github.com/ifoknr/NextWheel) and [NextSUSFS](https://github.com/ifoknr/NextSUSFS) share the same design:

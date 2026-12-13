@@ -132,9 +132,15 @@ static bool magisk_cache_add_denylist(const char *value) {
   return true;
 }
 
-/* INFO: Returns true when the cache can be used. On any failure the callers fall
-           back to querying magisk directly, exactly like before. */
-static bool magisk_cache_refresh(void) {
+/* INFO: One GetProcessFlags request asks up to 3 questions. The database files are
+           checked once per request (magisk_new_request), not 3 times. */
+static bool magisk_cache_checked = false;
+
+void magisk_new_request(void) {
+  magisk_cache_checked = false;
+}
+
+static bool magisk_cache_reload(void) {
   struct file_stamp db, wal, journal;
   file_stamp_get(MAGISK_DB, &db);
   file_stamp_get(MAGISK_DB_WAL, &wal);
@@ -195,6 +201,18 @@ static bool magisk_cache_refresh(void) {
     magisk_cache_free();
 
     return false;
+}
+
+/* INFO: Returns true when the cache can be used. On any failure the callers fall
+           back to querying magisk directly, exactly like before. */
+static bool magisk_cache_refresh(void) {
+  if (!magisk_cache_checked) {
+    magisk_cache_checked = true;
+
+    magisk_cache_reload();
+  }
+
+  return magisk_cache.valid;
 }
 
 /* INFO: SQLite LIKE: ASCII case-insensitive, '%' matches any sequence, '_' any char. */
@@ -323,8 +341,13 @@ bool magisk_uid_is_manager(uid_t uid) {
       return false;
     }
 
-    if (output[0] != '\0')
+    /* INFO: Only a "value=<pkg>" row names the manager; anything else keeps the default. */
+    if (strncmp(output, "value=", strlen("value=")) == 0) {
+      char *end = strchr(output, '\n');
+      if (end) *end = '\0';
+
       snprintf(pkg, sizeof(pkg), "%s", output + strlen("value="));
+    }
   }
 
   uid_t manager_uid = uid_from_pkg(pkg);

@@ -60,12 +60,15 @@ else
   CPU_ABIS=$CPU_ABIS_PROP1
 fi
 
-if [[ "$CPU_ABIS" == *"arm64-v8a"* || "$CPU_ABIS" == *"x86_64"* ]]; then
-  ./bin/zygisk-ptrace64 monitor &
-else
-  # INFO: Device is 32-bit only
+case "$CPU_ABIS" in
+  *"arm64-v8a"*|*"x86_64"*)
+    ./bin/zygisk-ptrace64 monitor &
+    ;;
+  *)
+    # INFO: Device is 32-bit only
 
-  ./bin/zygisk-ptrace32 monitor &
-fi
+    ./bin/zygisk-ptrace32 monitor &
+    ;;
+esac
 
 exit 0

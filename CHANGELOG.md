@@ -2,6 +2,18 @@
 
 <!-- Each "## vX.Y.Z" section is the release notes and the Telegram post: the Arabic bullets, then a line "**English**" and the same bullets in English. Keep it short (about 760 characters). Commits show IFOKNR only. -->
 
+## v1.0.13
+- إصلاح: فشل موديول ما عاد يحذف موديول ثاني سليم.
+- الخدمة صار لها مهلة ما تعلّق فيها فتح التطبيقات، وترجع تشتغل لو طاحت.
+- إصلاح: فحص 32 بت في التثبيت، وملفات الواجهة صارت تتحقق بالبصمة.
+- إلغاء التثبيت يرجّع Zygisk Next لو المثبّت عطّله، والواجهة أخف وتحفظ اللغة صح.
+
+**English**
+- Fix: a failing module no longer removes a healthy one.
+- The daemon has deadlines so app launches never hang on it, and it restarts if it dies.
+- Fix: the 32-bit check at install; WebUI files are now hash-verified.
+- Uninstall re-enables Zygisk Next if the installer disabled it; lighter WebUI, language saved right.
+
 ## v1.0.12
 - شكل جديد (تصميم 8)، نفس الشكل في أدوات NEXT الثلاث: 13 لون هادي بالفاتح والداكن والأسود، خط ثمانية للعربي، قائمة عايمة، وحركة ناعمة. قوستي أبو البخاخ في الواجهة.
 - الصفحة الرئيسية تطلع أسرع: البيانات تتعبّى وهي ظاهرة، والملصقات صارت أخف بكثير.

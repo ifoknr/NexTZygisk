@@ -101,6 +101,14 @@ $(MODULE_DONE): $(LOADER_DONE) $(ZYGISKD_DONE) $(MODULE_INPUTS)
 
 	@echo "Copying webroot..."
 	@cp -r webroot $(MODULE_OUT)/webroot
+	@# INFO: The shared kit has a 400 px copy of every sticker, NextZygisk shows only its own
+	@#         (tool.js "sticker"). The others stay in the repository, so webroot/kit still
+	@#         matches the other tools, and are left out of the zip only.
+	@set -e; sticker=$$(sed -n "s/^ *sticker: '\(.*\)',$$/\1/p" webroot/tool.js);   \
+	if [ -n "$$sticker" ] && [ -f "webroot/kit/stickers/$$sticker.webp" ]; then           \
+		find $(MODULE_OUT)/webroot/kit/stickers -maxdepth 1 -name '*.webp'                 \
+		     ! -name "$$sticker.webp" -delete;                                             \
+	fi
 
 	@if [ -f module/private_key ]; then                                             \
 		echo "Signing module...";                                                   \

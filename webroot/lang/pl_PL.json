@@ -41,8 +41,7 @@
     },
     "modules": {
       "title": "Moduły",
-      "notAvaliable": "Brak modułów używających Zygisk.",
-      "arch": "Architektura: "
+      "notAvaliable": "Brak modułów używających Zygisk."
     },
     "settings": {
       "title": "Ustawienia",
@@ -65,8 +64,7 @@
       "moduleDevelopers": "Autorzy modułu",
       "WebUIDevelopers": "Autorzy WebUI",
       "orginalDevelopers": "Oryginalni autorzy modułu",
-      "moduleLicense": "Licencja modułu",
-      "WebUILicense": "Licencja WebUI"
+      "moduleLicense": "Licencja modułu"
     },
     "mini_settings_language": {
       "title": "Zmień język"

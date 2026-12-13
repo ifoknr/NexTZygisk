@@ -301,6 +301,10 @@
     "secondsAgo": "منذ {n}",
     "toggleMode": "التبديل بين الفاتح والداكن",
     "close": "إغلاق",
-    "refreshNow": "تحديث"
+    "refreshNow": "تحديث",
+    "errorLoadingPage": "تعذّر تحميل الصفحة",
+    "errorChangingPage": "تعذّر الانتقال إلى الصفحة.",
+    "errorSeeLog": "حدث خطأ. راجع ملف السجل.",
+    "errorLanguageList": "تعذّرت قراءة قائمة اللغات!"
   }
 }

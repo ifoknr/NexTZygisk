@@ -41,8 +41,7 @@
     },
     "modules": {
       "title": "Moduli",
-      "notAvaliable": "Nessun modulo che utilizza Zygisk qui.",
-      "arch": "Architettura "
+      "notAvaliable": "Nessun modulo che utilizza Zygisk qui."
     },
     "settings": {
       "title": "Impostazioni",

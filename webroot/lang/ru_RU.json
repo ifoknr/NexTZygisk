@@ -41,8 +41,7 @@
     },
     "modules": {
       "title": "Модули",
-      "notAvaliable": "Здесь нет модулей, использующих Zygisk.",
-      "arch": "Архитектура: "
+      "notAvaliable": "Здесь нет модулей, использующих Zygisk."
     },
     "settings": {
       "title": "Настройки",

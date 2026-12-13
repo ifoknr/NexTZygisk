@@ -41,8 +41,7 @@
     },
     "modules": {
       "title": "모듈",
-      "notAvaliable": "Zygisk를 사용하는 모듈이 없습니다.",
-      "arch": "아키텍처: "
+      "notAvaliable": "Zygisk를 사용하는 모듈이 없습니다."
     },
     "settings": {
       "title": "설정",

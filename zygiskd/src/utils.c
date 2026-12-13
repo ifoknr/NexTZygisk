@@ -5,10 +5,12 @@
 
 #include <fcntl.h>
 #include <poll.h>
+#include <signal.h>
 #include <sys/mount.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
 #include <sys/sysmacros.h>
+#include <sys/time.h>
 #include <sys/types.h>
 #include <sys/un.h>
 #include <sys/wait.h>
@@ -238,7 +240,10 @@ ssize_t write_fd(int fd, int sendfd) {
 
   memcpy(CMSG_DATA(cmsg), &sendfd, sizeof(int));
 
-  ssize_t ret = sendmsg(fd, &msg, 0);
+  ssize_t ret;
+  do {
+    ret = sendmsg(fd, &msg, 0);
+  } while (ret == -1 && errno == EINTR);
   if (ret == -1) {
     LOGE("sendmsg: %s", strerror(errno));
 
@@ -264,7 +269,10 @@ int read_fd(int fd) {
     .msg_controllen = sizeof(cmsgbuf)
   };
 
-  ssize_t ret = recvmsg(fd, &msg, MSG_WAITALL);
+  ssize_t ret;
+  do {
+    ret = recvmsg(fd, &msg, MSG_WAITALL);
+  } while (ret == -1 && errno == EINTR);
   if (ret == -1) {
     LOGE("recvmsg: %s", strerror(errno));
 
@@ -291,14 +299,57 @@ int read_fd(int fd) {
   return sendfd;
 }
 
-#define write_func(type)                    \
-  ssize_t write_## type(int fd, type val) { \
-    return write(fd, &val, sizeof(type));   \
+/* INFO: A single read or write can return early (EINTR, or fewer bytes than asked), and
+           a dropped GetProcessFlags request reads as "no flags" in the loader, so a
+           denylisted app would keep root mounts. These loops finish the transfer. Unlike
+           the loader's loops they don't retry EAGAIN: with SO_RCVTIMEO/SO_SNDTIMEO set it
+           means the deadline passed.
+
+           Returns the bytes moved (fewer than count only at end of file), or -1. */
+static ssize_t write_full(int fd, const void *buf, size_t count) {
+  size_t written = 0;
+  while (written < count) {
+    ssize_t ret = write(fd, (const char *)buf + written, count - written);
+    if (ret == -1) {
+      if (errno == EINTR) continue;
+
+      return -1;
+    }
+
+    if (ret == 0) break;
+
+    written += (size_t)ret;
   }
 
-#define read_func(type)                     \
-  ssize_t read_## type(int fd, type *val) { \
-    return read(fd, val, sizeof(type));     \
+  return (ssize_t)written;
+}
+
+static ssize_t read_full(int fd, void *buf, size_t count) {
+  size_t read_bytes = 0;
+  while (read_bytes < count) {
+    ssize_t ret = read(fd, (char *)buf + read_bytes, count - read_bytes);
+    if (ret == -1) {
+      if (errno == EINTR) continue;
+
+      return -1;
+    }
+
+    if (ret == 0) break;
+
+    read_bytes += (size_t)ret;
+  }
+
+  return (ssize_t)read_bytes;
+}
+
+#define write_func(type)                       \
+  ssize_t write_## type(int fd, type val) {    \
+    return write_full(fd, &val, sizeof(type)); \
+  }
+
+#define read_func(type)                        \
+  ssize_t read_## type(int fd, type *val) {    \
+    return read_full(fd, val, sizeof(type));   \
   }
 
 write_func(size_t)
@@ -312,14 +363,14 @@ read_func(uint8_t)
 
 ssize_t write_string(int fd, const char *restrict str) {
   size_t str_len = strlen(str);
-  ssize_t written_bytes = write(fd, &str_len, sizeof(size_t));
+  ssize_t written_bytes = write_full(fd, &str_len, sizeof(size_t));
   if (written_bytes != sizeof(size_t)) {
     LOGE("Failed to write string length: Not all bytes were written (%zd != %zu).", written_bytes, sizeof(size_t));
 
     return -1;
   }
 
-  written_bytes = write(fd, str, str_len);
+  written_bytes = write_full(fd, str, str_len);
   if ((size_t)written_bytes != str_len) {
     LOGE("Failed to write string: Not all bytes were written.");
 
@@ -331,7 +382,7 @@ ssize_t write_string(int fd, const char *restrict str) {
 
 ssize_t read_string(int fd, char *restrict buf, size_t buf_size) {
   size_t str_len = 0;
-  ssize_t read_bytes = read(fd, &str_len, sizeof(size_t));
+  ssize_t read_bytes = read_full(fd, &str_len, sizeof(size_t));
   if (read_bytes != (ssize_t)sizeof(size_t)) {
     LOGE("Failed to read string length: Not all bytes were read (%zd != %zu).", read_bytes, sizeof(size_t));
 
@@ -344,7 +395,7 @@ ssize_t read_string(int fd, char *restrict buf, size_t buf_size) {
     return -1;
   }
 
-  read_bytes = read(fd, buf, str_len);
+  read_bytes = read_full(fd, buf, str_len);
   if (read_bytes != (ssize_t)str_len) {
     LOGE("Failed to read string: Promised bytes doesn't exist (%zd != %zu).", read_bytes, str_len);
 
@@ -667,13 +718,16 @@ bool parse_mountinfo(const char *restrict pid, struct mountinfos *restrict mount
     return false;
   }
 
-  char line[PATH_MAX];
+  /* INFO: getline, as a line can be longer than PATH_MAX (long paths, overlay options);
+             a fixed buffer split it into bogus entries. */
+  char *line = NULL;
+  size_t line_cap = 0;
   size_t i = 0;
 
   mounts->mounts = NULL;
   mounts->length = 0;
 
-  while (fgets(line, sizeof(line), mountinfo) != NULL) {
+  while (getline(&line, &line_cap, mountinfo) != -1) {
     int root_start = 0, root_end = 0;
     int target_start = 0, target_end = 0;
     int vfs_option_start = 0, vfs_option_end = 0;
@@ -682,7 +736,7 @@ bool parse_mountinfo(const char *restrict pid, struct mountinfos *restrict mount
     int fs_option_start = 0, fs_option_end = 0;
     int optional_start = 0, optional_end = 0;
     unsigned int id, parent, maj, min;
-    sscanf(line,
+    int scanned = sscanf(line,
       "%u "           /* INFO: id */
       "%u "           /* INFO: parent id */
       "%u:%u "        /* INFO: maj:min */
@@ -697,6 +751,13 @@ bool parse_mountinfo(const char *restrict pid, struct mountinfos *restrict mount
       &target_end, &vfs_option_start, &vfs_option_end,
       &optional_start, &optional_end, &type_start, &type_end,
       &source_start, &source_end, &fs_option_start, &fs_option_end);
+
+    /* INFO: The last %n is only set when the whole line matched. */
+    if (scanned != 4 || fs_option_end == 0) {
+      LOGW("Skipping malformed mountinfo line");
+
+      continue;
+    }
 
     struct mountinfo *tmp_mounts = (struct mountinfo *)realloc(mounts->mounts, (i + 1) * sizeof(struct mountinfo));
     if (!tmp_mounts) {
@@ -779,6 +840,7 @@ bool parse_mountinfo(const char *restrict pid, struct mountinfos *restrict mount
     cleanup_root:
       free(mounts->mounts[i].root);
     cleanup_mount_allocs:
+      free(line);
       fclose(mountinfo);
 
       mounts->length = i;
@@ -787,6 +849,7 @@ bool parse_mountinfo(const char *restrict pid, struct mountinfos *restrict mount
       return false;
   }
 
+  free(line);
   fclose(mountinfo);
 
   mounts->length = i;
@@ -910,6 +973,20 @@ bool umount_root(struct root_impl impl) {
   return true;
 }
 
+/* INFO: ReZygiskd serves one client at a time, and the first app launch waits here while
+           the child parses mountinfo and unmounts. A child that hangs there must not stop
+           every later launch, so its answer has a deadline and the child is then killed. */
+#define MNS_CHILD_TIMEOUT_SEC 5
+
+static void reap_mns_child(pid_t child) {
+  kill(child, SIGKILL);
+
+  while (waitpid(child, NULL, 0) == -1 && errno == EINTR);
+}
+
+/* INFO: Each namespace is made once, from the first process that asks, and reused until
+           ReZygiskd restarts (as in ReZygisk). Mounts added later (a module mounted after
+           boot, for example) are not in the saved namespaces. */
 int save_mns_fd(int pid, enum MountNamespaceState mns_state, struct root_impl impl) {
   static int clean_namespace_fd = -1;
   static int mounted_namespace_fd = -1;
@@ -952,7 +1029,15 @@ int save_mns_fd(int pid, enum MountNamespaceState mns_state, struct root_impl im
     /* INFO: With unmount disabled by the user, the "clean" namespace is the app's own
                one, untouched: another module is expected to hide root mounts. */
     if (mns_state == Clean && !is_umount_disabled()) {
-      unshare(CLONE_NEWNS);
+      /* INFO: Without its own namespace, the unmounts below would hit the app's one. */
+      if (unshare(CLONE_NEWNS) == -1) {
+        LOGE("unshare: %s", strerror(errno));
+
+        if (write_uint8_t(socket_child, 0) == -1)
+          LOGE("Failed to write to socket_child: %s", strerror(errno));
+
+        goto finalize_mns_fork;
+      }
 
       if (!umount_root(impl)) {
         LOGE("Failed to umount root");
@@ -984,11 +1069,19 @@ int save_mns_fd(int pid, enum MountNamespaceState mns_state, struct root_impl im
 
   close(socket_child);
 
+  struct timeval tv = { .tv_sec = MNS_CHILD_TIMEOUT_SEC, .tv_usec = 0 };
+  if (setsockopt(socket_parent, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv)) == -1 ||
+      setsockopt(socket_parent, SOL_SOCKET, SO_SNDTIMEO, &tv, sizeof(tv)) == -1)
+    LOGW("Failed setting mount namespace socket timeout: %s", strerror(errno));
+
   uint8_t has_succeeded = 0;
-  if (read_uint8_t(socket_parent, &has_succeeded) == -1) {
-    LOGE("Failed to read from socket_parent: %s", strerror(errno));
+  ssize_t ret = read_uint8_t(socket_parent, &has_succeeded);
+  if (ret != sizeof(has_succeeded)) {
+    if (ret == -1) LOGE("Failed to read from socket_parent: %s", strerror(errno));
+    else LOGE("Mount namespace child exited without answering");
 
     close(socket_parent);
+    reap_mns_child(fork_pid);
 
     return -1;
   }
@@ -997,6 +1090,7 @@ int save_mns_fd(int pid, enum MountNamespaceState mns_state, struct root_impl im
     LOGE("Failed to umount root");
 
     close(socket_parent);
+    reap_mns_child(fork_pid);
 
     return -1;
   }
@@ -1009,6 +1103,7 @@ int save_mns_fd(int pid, enum MountNamespaceState mns_state, struct root_impl im
     LOGE("open: %s", strerror(errno));
 
     close(socket_parent);
+    reap_mns_child(fork_pid);
 
     return -1;
   }
@@ -1019,6 +1114,7 @@ int save_mns_fd(int pid, enum MountNamespaceState mns_state, struct root_impl im
 
     close(ns_fd);
     close(socket_parent);
+    reap_mns_child(fork_pid);
 
     return -1;
   }
@@ -1027,15 +1123,13 @@ int save_mns_fd(int pid, enum MountNamespaceState mns_state, struct root_impl im
     LOGE("Failed to close socket_parent: %s", strerror(errno));
 
     close(ns_fd);
+    reap_mns_child(fork_pid);
 
     return -1;
   }
 
-  if (waitpid(fork_pid, NULL, 0) == -1) {
-    LOGE("waitpid: %s", strerror(errno));
-
-    return -1;
-  }
+  /* INFO: The namespace is held by ns_fd now, the child has nothing left to do. */
+  reap_mns_child(fork_pid);
 
   if (mns_state == Clean) clean_namespace_fd = ns_fd;
   else if (mns_state == Mounted) mounted_namespace_fd = ns_fd;

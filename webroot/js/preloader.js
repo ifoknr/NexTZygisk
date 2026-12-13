@@ -1,9 +1,19 @@
 import { exec, fullScreen } from './kernelsu.js'
 import { kitInit } from '../kit/kit.js'
 import tool from '../tool.js'
+import { getLanguage } from './rz.js'
+
+/* INFO: KernelSU (and managers that copy its WebUI API) serve the window insets themselves at
+           this address. Elsewhere the request goes out to the network, so it is added here
+           instead of as a render-blocking <link>; until it loads, kit.css falls back to
+           env(safe-area-inset-*). */
+const insetsCSS = document.createElement('link')
+insetsCSS.rel = 'stylesheet'
+insetsCSS.href = 'https://mui.kernelsu.org/internal/insets.css'
+document.head.appendChild(insetsCSS)
 
 /* INFO: Restore text direction for RTL languages on startup, not only on language change. */
-const savedLanguage = localStorage.getItem('/TreatWheel/language') || 'en_US'
+const savedLanguage = getLanguage()
 document.getElementById('main_html').setAttribute('dir', /^(ar|fa|he|ur)_/.test(savedLanguage) ? 'rtl' : 'ltr')
 document.getElementById('main_html').setAttribute('data-font', /^vi_/.test(savedLanguage) ? 'roboto' : '')
 document.getElementById('main_html').setAttribute('lang', savedLanguage.replace('_', '-'))
@@ -36,9 +46,8 @@ document.addEventListener('click', async (event) => {
   const getLink = event.target.closest('[credit-link]')?.getAttribute('credit-link')
   if (!getLink || typeof getLink !== 'string') return;
 
-  const ptrace64Cmd = await exec(`am start -a android.intent.action.VIEW -d https://${getLink}`).catch(() => {
-    return window.open(`https://${getLink}`, "_blank", 'toolbar=0,location=0,menubar=0')
-  })
+  /* INFO: Without a working exec (or if am fails), open the link in the WebView instead. */
+  const openCmd = await exec(`am start -a android.intent.action.VIEW -d https://${getLink}`).catch(() => null)
 
-  if (ptrace64Cmd.errno !== 0) return window.open(`https://${getLink}`, "_blank", 'toolbar=0,location=0,menubar=0')
+  if (!openCmd || openCmd.errno !== 0) return window.open(`https://${getLink}`, "_blank", 'toolbar=0,location=0,menubar=0')
 }, false)

@@ -83,9 +83,12 @@ fi
 
 # INFO: Two Zygisk implementations at once conflict. Disable the known ones (the user
 #         can re-enable them from the root manager) and say so.
+#         A marker remembers it, so uninstalling NextZygisk turns them back on.
 for other in zygisksu; do
   if [ -d "/data/adb/modules/$other" ] && [ ! -f "/data/adb/modules/$other/disable" ]; then
     touch "/data/adb/modules/$other/disable"
+    mkdir -p /data/adb/nextzygisk
+    touch "/data/adb/nextzygisk/disabled_$other"
     ui_print "- Disabled \"$other\" (Zygisk Next): it conflicts with NextZygisk"
   fi
 done
@@ -138,6 +141,19 @@ mkdir "$MODPATH/webroot"
 ui_print "- Extracting webroot"
 unzip -o "$ZIPFILE" "webroot/*" -x "*.sha256" -d "$MODPATH"
 
+# INFO: The WebUI runs shell commands as root, so its files are checked like the others:
+#         every extracted file against its .sha256 in the zip, and none may lack one.
+unzip -o "$ZIPFILE" "webroot/*.sha256" -d "$TMPDIR_FOR_VERIFY" >&2
+find "$MODPATH/webroot" -type f > "$TMPDIR/webroot.files"
+while IFS= read -r file_path; do
+  rel=${file_path#"$MODPATH/"}
+  hash_path="$TMPDIR_FOR_VERIFY/$rel.sha256"
+
+  [ -f "$hash_path" ] || abort_verify "$rel.sha256 not exists"
+  (echo "$(cat "$hash_path")  $file_path" | sha256sum -c -s -) || abort_verify "Failed to verify $rel"
+done < "$TMPDIR/webroot.files"
+ui_print "- Verified webroot"
+
 # INFO: Utilize the one with the biggest output, as some devices with Tango have the full list
 #         in ro.product.cpu.abilist but others only have a subset there, and the full list in
 #         ro.system.product.cpu.abilist
@@ -153,15 +169,21 @@ fi
 SUPPORTS_32BIT=false
 SUPPORTS_64BIT=false
 
-if [[ "$CPU_ABIS" == *"x86"* && "$CPU_ABIS" != "x86_64" || "$CPU_ABIS" == *"armeabi"* ]]; then
-  SUPPORTS_32BIT=true
-  ui_print "- Device supports 32-bit"
-fi
+# INFO: Match whole list entries: "x86" is also a substring of "x86_64", which made a
+#         64-bit-only list such as "x86_64,arm64-v8a" look 32-bit capable.
+case ",$CPU_ABIS," in
+  *",x86,"*|*",armeabi"*)
+    SUPPORTS_32BIT=true
+    ui_print "- Device supports 32-bit"
+    ;;
+esac
 
-if [[ "$CPU_ABIS" == *"x86_64"* || "$CPU_ABIS" == *"arm64-v8a"* ]]; then
-  SUPPORTS_64BIT=true
-  ui_print "- Device supports 64-bit"
-fi
+case ",$CPU_ABIS," in
+  *",x86_64,"*|*",arm64-v8a,"*)
+    SUPPORTS_64BIT=true
+    ui_print "- Device supports 64-bit"
+    ;;
+esac
 
 if [ "$SUPPORTS_32BIT" = true ]; then
   mkdir "$MODPATH/lib"

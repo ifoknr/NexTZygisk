@@ -3,7 +3,7 @@ import { getStrings } from '../pageLoader.js'
 import utils from '../utils.js'
 import { fullScreen } from '../../kernelsu.js'
 import { kitGetMode, kitSetMode, kitThemePicker } from '../../../kit/kit.js'
-import { getRefreshInterval, haptic, setConfig } from '../../rz.js'
+import { getLanguage, getRefreshInterval, haptic, setConfig } from '../../rz.js'
 import { languageList } from './minipage/language/index.js'
 
 function _renderMode() {
@@ -27,7 +27,7 @@ async function _renderLanguageName() {
   const el = document.getElementById('rz_lang_name')
   if (!el) return
 
-  const langId = localStorage.getItem('/TreatWheel/language') || 'en_US'
+  const langId = getLanguage()
 
   try {
     const data = await fetch(`lang/${langId}.json`).then((response) => response.json())

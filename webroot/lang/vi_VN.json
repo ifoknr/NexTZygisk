@@ -41,8 +41,7 @@
     },
     "modules": {
       "title": "Mô Đun",
-      "notAvaliable": "Không có mô-đun nào sử dụng Zygisk ở đây!",
-      "arch": "Kiến trúc: "
+      "notAvaliable": "Không có mô-đun nào sử dụng Zygisk ở đây!"
     },
     "settings": {
       "title": "Cài đặt",

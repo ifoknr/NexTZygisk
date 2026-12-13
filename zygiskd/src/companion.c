@@ -82,6 +82,12 @@ void *entry_thread(void *arg) {
 
 /* WARNING: Dynamic memory based */
 void companion_entry(int fd) {
+  /* INFO: stdout is a pipe nobody reads once ReZygiskd's helper exits, so any output
+             (our logs, or a module's constructor printing during dlopen) would raise
+             SIGPIPE and kill the companion. Ignore it before anything can print. */
+  struct sigaction sa = { .sa_handler = SIG_IGN };
+  sigaction(SIGPIPE, &sa, NULL);
+
   LOGI("New companion entry.\n - Client fd: %d\n", fd);
 
   char name[256 + 1];
@@ -119,9 +125,6 @@ void companion_entry(int fd) {
     ret = write_uint8_t(fd, 1);
     ASSURE_SIZE_WRITE("ZygiskdCompanion", "module_entry", ret, sizeof(uint8_t), goto cleanup);
   }
-
-  struct sigaction sa = { .sa_handler = SIG_IGN };
-  sigaction(SIGPIPE, &sa, NULL);
 
   while (1) {
     if (!check_unix_socket(fd, true)) {

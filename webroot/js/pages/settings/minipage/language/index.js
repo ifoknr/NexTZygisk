@@ -1,8 +1,8 @@
-import { exec, toast } from '../../../../kernelsu.js'
-import { escapeHTML } from '../../../../rz.js'
+import { toast } from '../../../../kernelsu.js'
+import { escapeHTML, getLanguage } from '../../../../rz.js'
 import { kitIcon } from '../../../../../kit/kit.js'
 
-import { loadPage, setLanguage, reloadPage } from '../../../pageLoader.js'
+import { getStrings, loadPage, setLanguage, reloadPage } from '../../../pageLoader.js'
 
 // async function _setNewThemeIcon() {
 //   const back_icon = document.getElementById('sp_lang_close')
@@ -16,57 +16,41 @@ import { loadPage, setLanguage, reloadPage } from '../../../pageLoader.js'
 //   }
 // }
 
-async function _getLanguageData(lang_file) {
-  return fetch(`lang/${lang_file}`)
-    .then((response) => response.json())
-    .then((data) => {
-      return data
-    })
-    .catch(() => false)
-}
-
-/* INFO: One shared read of the language list and names ([ file, data ] pairs). Opening the
-           sheet waits for it, so the sheet never opens empty; a failed read shows a toast
-           and is tried again next time. */
+/* INFO: One shared read of the language list and names ([ file, data ] pairs), from the
+           static lang/index.json (one request instead of a root ls and a fetch per
+           language). Opening the sheet waits for it, so the sheet never opens empty; a
+           failed read shows a toast and is tried again next time. */
 let listPromise = null
+
+function _toastListError() {
+  getStrings('mini_settings_language')
+    .then((strings) => toast((strings && strings.errorLanguageList) || 'Error getting language list!'))
+    .catch(() => toast('Error getting language list!'))
+}
 
 export function languageList() {
   if (listPromise) return listPromise
 
-  listPromise = (async () => {
-    const langListCmd = await exec('/system/bin/ls /data/adb/modules/rezygisk/webroot/lang')
-    if (langListCmd.errno !== 0) {
-      toast('Error getting language list!')
+  listPromise = fetch('lang/index.json')
+    .then((response) => response.json())
+    .then((index) => {
+      const languages = Object.entries(index)
+        .filter(([ code, name ]) => /^[a-zA-Z_-]+$/.test(code) && typeof name === 'string')
+        .map(([ code, name ]) => [ `${code}.json`, { langName: name } ])
+      if (languages.length === 0) throw new Error('empty language index')
+
+      return languages
+    })
+    .catch(() => {
+      _toastListError()
 
       return null
-    }
+    })
+    .then((list) => {
+      if (!list) listPromise = null
 
-    const langList = langListCmd.stdout.split('\n').map((lang) => lang.trim()).filter((lang) => /^[a-zA-Z_-]+\.json$/.test(lang))
-    if (langList.length === 0) {
-      toast('No languages found!')
-
-      return null
-    }
-
-    /* INFO: Read the names too, so the sheet has every row the moment it opens. */
-    const languages = (await Promise.all(langList.map(async (langCode) => [ langCode, await _getLanguageData(langCode) ])))
-      .filter(([ , langData ]) => langData && typeof langData.langName === 'string')
-    if (languages.length === 0) {
-      toast('Error getting language list!')
-
-      return null
-    }
-
-    return languages
-  })().catch(() => {
-    toast('Error getting language list!')
-
-    return null
-  }).then((list) => {
-    if (!list) listPromise = null
-
-    return list
-  })
+      return list
+    })
 
   return listPromise
 }
@@ -76,7 +60,7 @@ export async function loadOnce() {
 }
 
 function currentLanguage() {
-  return localStorage.getItem('/TreatWheel/language') || 'en_US'
+  return getLanguage()
 }
 
 function markCurrent() {

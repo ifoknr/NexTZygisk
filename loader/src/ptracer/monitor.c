@@ -476,26 +476,62 @@ static bool ensure_daemon_created(bool is_64bit) {
   return true;
 }
 
-#define CHECK_DAEMON_EXIT(abi)                                    \
-  if (status##abi.supported && pid == status##abi.daemon_pid) {   \
-    char status_str[64];                                          \
-    parse_status(sigchld_status, status_str, sizeof(status_str)); \
-                                                                  \
-    LOGW("daemon" #abi " pid %d exited: %s", pid, status_str);    \
-    status##abi.daemon_running = false;                           \
-                                                                  \
-    if (!status##abi.daemon_error_info) {                         \
-      status##abi.daemon_error_info = strdup(status_str);         \
-      if (!status##abi.daemon_error_info) {                       \
-        LOGE("malloc daemon" #abi " error info failed");          \
-                                                                  \
-        return;                                                   \
-      }                                                           \
-    }                                                             \
-                                                                  \
-    update_status(NULL);                                          \
-                                                                  \
-    continue;                                                     \
+/* INFO: Without ReZygiskd every app launch loses Zygisk until reboot, so the monitor
+           starts it again. A daemon that keeps dying (e.g. unsupported root) is left
+           down after MAX_RETRY_COUNT exits within 30 seconds, like Zygote above. */
+#define CREATE_DAEMON_RESTART_COUNTER(abi)           \
+  struct timespec last_daemon##abi = {               \
+    .tv_sec = 0,                                     \
+    .tv_nsec = 0                                     \
+  };                                                 \
+                                                     \
+  int count_daemon ## abi = 0;                       \
+  bool should_stop_daemon ## abi() {                 \
+    struct timespec now = {};                        \
+    clock_gettime(CLOCK_MONOTONIC, &now);            \
+    if (now.tv_sec - last_daemon ## abi.tv_sec < 30) \
+      count_daemon ## abi++;                         \
+    else                                             \
+      count_daemon ## abi = 0;                       \
+                                                     \
+    last_daemon##abi = now;                          \
+                                                     \
+    return count_daemon##abi >= MAX_RETRY_COUNT;     \
+  }
+
+CREATE_DAEMON_RESTART_COUNTER(64)
+CREATE_DAEMON_RESTART_COUNTER(32)
+
+#define CHECK_DAEMON_EXIT(abi, is_64)                                \
+  if (status##abi.supported && pid == status##abi.daemon_pid) {      \
+    char status_str[64];                                             \
+    parse_status(sigchld_status, status_str, sizeof(status_str));    \
+                                                                     \
+    LOGW("daemon" #abi " pid %d exited: %s", pid, status_str);       \
+    status##abi.daemon_running = false;                              \
+    /* INFO: Lets ensure_daemon_created start a new one. */          \
+    status##abi.daemon_pid = -1;                                     \
+                                                                     \
+    if (!status##abi.daemon_error_info) {                            \
+      status##abi.daemon_error_info = strdup(status_str);            \
+      if (!status##abi.daemon_error_info) {                          \
+        LOGE("malloc daemon" #abi " error info failed");             \
+                                                                     \
+        return;                                                      \
+      }                                                              \
+    }                                                                \
+                                                                     \
+    if (tracing_state == EXITING) {                                  \
+      /* INFO: Shutting down, leave it down. */                      \
+    } else if (should_stop_daemon ## abi()) {                        \
+      LOGW("daemon" #abi " exited too many times, not restarting");  \
+    } else if (ensure_daemon_created(is_64)) {                       \
+      LOGI("daemon" #abi " restarted: pid %d", status##abi.daemon_pid); \
+    }                                                                \
+                                                                     \
+    update_status(NULL);                                             \
+                                                                     \
+    continue;                                                        \
   }
 
 #define APP_PROCESS "/system/bin/app_process"
@@ -673,8 +709,8 @@ void sigchld_listener_callback() {
         continue;
       }
 
-      CHECK_DAEMON_EXIT(64)
-      CHECK_DAEMON_EXIT(32)
+      CHECK_DAEMON_EXIT(64, true)
+      CHECK_DAEMON_EXIT(32, false)
 
       pid_t state = 0;
       for (size_t i = 0; i < sigchld_process_count; i++) {
@@ -891,20 +927,40 @@ static void write_json_daemon(FILE *json, const char *abi, struct rezygiskd_stat
 #define STATE_JSON_PATH "/data/adb/rezygisk/state.json"
 #define STATE_JSON_TMP_PATH STATE_JSON_PATH ".tmp"
 
-static bool update_status(const char *message) {
-  FILE *prop = fopen("/data/adb/modules/rezygisk/module.prop", "w");
+#define MODULE_PROP_PATH "/data/adb/modules/rezygisk/module.prop"
+#define MODULE_PROP_TMP_PATH MODULE_PROP_PATH ".tmp"
+
+/* INFO: Like state.json, written to a temporary file and renamed, so the root manager
+           never reads an empty or half-written module.prop. */
+static bool write_module_prop(const char *status) {
+  FILE *prop = fopen(MODULE_PROP_TMP_PATH, "w");
   if (prop == NULL) {
     PLOGE("failed to open prop");
 
     return false;
   }
 
-  if (message) {
-    fprintf(prop, "%s[%s] %s", pre_section, message, post_section);
-    fclose(prop);
+  fprintf(prop, "%s[%s] %s", pre_section, status, post_section);
 
-    return true;
+  if (fclose(prop) == EOF) {
+    PLOGE("failed to write prop");
+    unlink(MODULE_PROP_TMP_PATH);
+
+    return false;
   }
+
+  if (rename(MODULE_PROP_TMP_PATH, MODULE_PROP_PATH) == -1) {
+    PLOGE("failed to rename prop");
+    unlink(MODULE_PROP_TMP_PATH);
+
+    return false;
+  }
+
+  return true;
+}
+
+static bool update_status(const char *message) {
+  if (message) return write_module_prop(message);
 
   char status_text[512] = "Monitor: ";
   switch (tracing_state) {
@@ -929,8 +985,7 @@ static bool update_status(const char *message) {
   WRITE_STATUS_ABI(64)
   WRITE_STATUS_ABI(32)
 
-  fprintf(prop, "%s[%s] %s", pre_section, status_text, post_section);
-  fclose(prop);
+  if (!write_module_prop(status_text)) return false;
 
   if (environment_information64.root_impl || environment_information32.root_impl) {
     /* INFO: Write to a temporary file and rename it, so readers (WebUI) never
@@ -1014,7 +1069,7 @@ static bool update_status(const char *message) {
 }
 
 static bool prepare_environment() {
-  FILE *orig_prop = fopen("/data/adb/modules/rezygisk/module.prop", "r");
+  FILE *orig_prop = fopen(MODULE_PROP_PATH, "r");
   if (orig_prop == NULL) {
     PLOGE("failed to open orig prop");
 

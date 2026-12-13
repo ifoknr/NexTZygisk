@@ -3,13 +3,12 @@ import { exec, toast } from '../kernelsu.js'
 import { loadNavbar, setNavbar, whichCurrentPage } from './navbar.js'
 import { runMainPageTransition, runMiniPageEnter, runMiniPageLeave, runPageEnter } from './animator.js'
 import { kitIcon } from '../../kit/kit.js'
-import { getModuleProp, primeState } from '../rz.js'
+import { LANGUAGE_KEY, getLanguage, getModuleProp, primeState } from '../rz.js'
 import tool from '../../tool.js'
 
 /* INFO: Prototypes */
 import utils from './utils.js'
 
-const moduleName = 'TreatWheel'
 const head = document.getElementsByTagName('head')[0]
 const miniPageRegex = /mini_(.*)_(.*)/
 
@@ -113,34 +112,13 @@ async function solveStrings(html, pageId) {
       }
     })
   } catch (e) {
-    toast(`Failed to load ${localStorage.getItem(`/${moduleName}/language`) || 'en_US'} strings. Entering safe mode.`)
+    toast(`Failed to load ${getLanguage()} strings. Entering safe mode.`)
   }
 
   /* INFO: Perform navbar string replacement */
   allMainPages.forEach((page) => document.getElementById(`nav_${page}_title`).innerText = strings.navbar[page])
 
   return html
-}
-
-async function getPageScripts(pageId) {
-  if (miniPageRegex.test(pageId)) {
-    const miniPageIdData = miniPageRegex.exec(pageId)
-    const parentPage = miniPageIdData[1]
-    const miniPage = miniPageIdData[2]
-    return fetch(`js/pages/${parentPage}/minipage/${miniPage}/pageScripts`)
-      .then((response) => response.text())
-      .then((data) => {
-        return data
-      })
-      .catch(() => false)
-  } else {
-    return fetch(`js/pages/${pageId}/pageScripts`)
-      .then((response) => response.text())
-      .then((data) => {
-        return data
-      })
-      .catch(() => false)
-  }
 }
 
 async function getPageCSS(pageId) {
@@ -275,7 +253,7 @@ function unuseHTML(page, pageId, shouldRemoveListeners = true) {
           CSS for an extremely brief moment to a full page re-rendering. This is why every page
           is loaded up front and then we just switch between them. Home is loaded first and shown
           right away; the other pages load just after, and loadPage() waits for a page that is
-          not in yet. A page's HTML, scripts list, CSS and JS are fetched in parallel.
+          not in yet. A page's HTML, CSS and JS are fetched in parallel.
 */
 const pageLoaded = {}
 
@@ -283,15 +261,9 @@ async function loadOnePage(page) {
   /* INFO: The page module starts loading with its files; a failed import surfaces in initializePage. */
   const pageJS = importPageJS(page)
   pageJS.catch(() => {})
-  const [ pageHTML, pageJSScripts, cssData ] = await Promise.all([ loadHTML(page), getPageScripts(page), getPageCSS(page) ])
+  const [ pageHTML, cssData ] = await Promise.all([ loadHTML(page), getPageCSS(page) ])
   if (pageHTML === false) {
-    toast('Error loading page')
-
-    return false
-  }
-
-  if (pageJSScripts === false) {
-    toast(`Error while loading ${page} scripts`)
+    toastString('errorLoadingPage', 'Error loading page')
 
     return false
   }
@@ -315,24 +287,6 @@ async function loadOnePage(page) {
 
     head.appendChild(cssCode)
   }
-
-  pageJSScripts.split('\n').forEach((line) => {
-    if (line.length === 0) return;
-
-    const jsCode = document.createElement('script')
-    jsCode.src = line
-    jsCode.type = 'module'
-    jsCode.id = `${page}_js`
-
-    const first = document.getElementsByTagName('script')[0]
-    if (!first) {
-      head.appendChild(jsCode)
-
-      return;
-    }
-
-    first.parentNode.insertBefore(jsCode, first)
-  })
 
   pageJS.then((module) => module.loadOnce())
 
@@ -542,7 +496,7 @@ export async function loadPage(pageId) {
   } catch (error) {
     /* INFO: Keep transition errors visible without breaking future navigation attempts. */
     console.error('Page transition failed:', error)
-    toast('Error while changing page.')
+    toastString('errorChangingPage', 'Error while changing page.')
 
     return false
   } finally {
@@ -554,81 +508,6 @@ export async function loadPage(pageId) {
     else if (pageId !== 'home' && currentPage === 'home')
       history.pushState(true, '', location.pathname)
   }
-}
-
-function getMiniPage(miniPageId) {
-  return fetch(`js/pages/${whichCurrentPage()}/minipages/${miniPageId}.html`)
-    .then((response) => response.text())
-    .then((data) => {
-      return data
-    })
-    .catch(() => false)
-}
-
-export async function loadMiniPage(miniPageId, unloadCb) {
-  const minipage_html = await getMiniPage(miniPageId)
-  if (!minipage_html) {
-    toast('Error loading minipage')
-
-    return;
-  }
-
-  const page_content = document.getElementById('page_content')
-  const navbar = document.getElementById('navbar')
-  const navbar_support_div = document.getElementById('navbar_support_div')
-
-  page_content.style.transition = navbar.style.transition = 'filter 0.3s'
-  page_content.style.filter = navbar.style.filter = 'blur(10px)'
-  /* INFO: Not allow it to interact with the page, just click to close */
-  page_content.style.pointerEvents = navbar_support_div.style.pointerEvents = 'none'
-
-  function cleanup(isClick) {
-    if (utils.isDivOrInsideDiv(event.target, 'minipage_content')) return;
-
-    if (isClick) history.back()
-
-    const minipage_content = document.getElementById('minipage_content')
-    minipage_content.style.animation = 'fade-out 0.2s'
-
-    page_content.style.transition = navbar.style.transition = 'filter 0.2s'
-    page_content.style.filter = navbar.style.filter = null
-    page_content.style.pointerEvents = navbar_support_div.style.pointerEvents = null
-
-    setTimeout(() => {
-      minipage_content.style.cssText = null
-      minipage_content.innerHTML = null
-
-      page_content.style.transition = navbar.style.transition = null
-    }, 200)
-
-    unloadCb()
-
-    return true
-  }
-
-  window.onceTrueEvent('click', (event) => cleanup(true))
-  window.onceTrueEvent('popstate', () => cleanup(false))
-
-  const minipage_content = document.getElementById('minipage_content')
-  minipage_content.style.cssText = `
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    z-index: 1;
-    background: none;
-    animation: fade-in 0.3s;
-  `
-
-  minipage_content.innerHTML = `
-    <div class="dim" style="padding: 20px; border-radius: 10px; width: 80vw;">
-      <div class="dim" style="border-radius: 10px;">
-        ${minipage_html}
-      </div>
-    </div>
-  `
-
-  history.pushState(true, '', location.pathname)
 }
 
 export async function reloadPage() {
@@ -674,8 +553,15 @@ function deepMerge(base, override) {
   return out
 }
 
+/* INFO: A toast in the user's language, or the English text if the strings can't load. */
+function toastString(key, fallback) {
+  getStrings('home')
+    .then((strings) => toast((strings && strings[key]) || fallback))
+    .catch(() => toast(fallback))
+}
+
 export async function getStrings(pageId, forceDefault = false) {
-  const langId = forceDefault ? 'en_US' : (localStorage.getItem(`/${moduleName}/language`) || 'en_US')
+  const langId = forceDefault ? 'en_US' : getLanguage()
 
   try {
     const defaults = await fetchLanguage('en_US')
@@ -701,7 +587,7 @@ export async function getStrings(pageId, forceDefault = false) {
 }
 
 export function setLanguage(langId) {
-  localStorage.setItem(`/${moduleName}/language`, langId)
+  localStorage.setItem(LANGUAGE_KEY, langId)
 
   sufferedUpdate.length = 0
 }
@@ -709,7 +595,7 @@ export function setLanguage(langId) {
 (async () => {
   /* INFO: Start the reads Home needs right away, in parallel with loading its code. */
   primeState()
-  const bootLang = localStorage.getItem(`/${moduleName}/language`) || 'en_US'
+  const bootLang = getLanguage()
   fetchLanguage('en_US').catch(() => {})
   if (bootLang !== 'en_US') fetchLanguage(bootLang).catch(() => {})
 
@@ -732,7 +618,7 @@ export function setLanguage(langId) {
 
 /* INFO: Global error handling to catch any unhandled errors and log them to a file for debugging purposes. */
 window.addEventListener('error', function (event) {
-  toast('An error occurred. See log file.')
+  toastString('errorSeeLog', 'An error occurred. See log file.')
 
   console.error('Unhandled error:', event.error)
 
@@ -740,7 +626,7 @@ window.addEventListener('error', function (event) {
 })
 
 window.addEventListener('unhandledrejection', function (event) {
-  toast('An error occurred. See log file.')
+  toastString('errorSeeLog', 'An error occurred. See log file.')
 
   console.error('Unhandled promise rejection:', event.reason)
 
