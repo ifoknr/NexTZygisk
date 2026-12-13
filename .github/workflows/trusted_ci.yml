@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           submodules: "recursive"
           fetch-depth: 0
@@ -26,21 +26,28 @@ jobs:
             echo "$public_key" | base64 -d > module/public_key
           fi
 
-      - name: Setup NDK_PATH
-        run: echo "NDK_PATH=$ANDROID_NDK_LATEST_HOME" >> $GITHUB_ENV
+      # INFO: Build with the NDK pinned in common.mk, not whatever the runner has as latest,
+      #         so a release can be rebuilt with the same compiler.
+      - name: Setup NDK
+        run: |
+          NDK_VERSION=$(sed -n 's/^NDK_VERSION ?= //p' common.mk)
+          if [ ! -d "$ANDROID_HOME/ndk/$NDK_VERSION" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$NDK_VERSION" > /dev/null
+          fi
+          echo "NDK_PATH=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
 
       - name: Build
         run: |
           make all -j$(nproc)
 
       - name: Upload release
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           path: "build/out/NextZygisk-v*-release.zip"
           archive: false
 
       - name: Upload debug
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           path: "build/out/NextZygisk-v*-debug.zip"
           archive: false
