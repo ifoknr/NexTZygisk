@@ -595,6 +595,8 @@ export async function load() {
   clearInterval(tickerTimer)
   tickerTimer = setInterval(() => {
     if (!isActive()) return clearInterval(tickerTimer)
+    /* INFO: Nothing to redraw while the WebUI is in the background. */
+    if (document.hidden) return
 
     renderUpdated(strings)
   }, 1000)
