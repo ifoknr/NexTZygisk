@@ -240,7 +240,10 @@ ssize_t write_fd(int fd, int sendfd) {
 
   memcpy(CMSG_DATA(cmsg), &sendfd, sizeof(int));
 
-  ssize_t ret = TEMP_FAILURE_RETRY(sendmsg(fd, &msg, 0));
+  ssize_t ret;
+  do {
+    ret = sendmsg(fd, &msg, 0);
+  } while (ret == -1 && errno == EINTR);
   if (ret == -1) {
     LOGE("sendmsg: %s", strerror(errno));
 
@@ -266,7 +269,10 @@ int read_fd(int fd) {
     .msg_controllen = sizeof(cmsgbuf)
   };
 
-  ssize_t ret = TEMP_FAILURE_RETRY(recvmsg(fd, &msg, MSG_WAITALL));
+  ssize_t ret;
+  do {
+    ret = recvmsg(fd, &msg, MSG_WAITALL);
+  } while (ret == -1 && errno == EINTR);
   if (ret == -1) {
     LOGE("recvmsg: %s", strerror(errno));
 
