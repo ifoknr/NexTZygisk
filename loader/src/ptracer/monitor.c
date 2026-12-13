@@ -476,26 +476,62 @@ static bool ensure_daemon_created(bool is_64bit) {
   return true;
 }
 
-#define CHECK_DAEMON_EXIT(abi)                                    \
-  if (status##abi.supported && pid == status##abi.daemon_pid) {   \
-    char status_str[64];                                          \
-    parse_status(sigchld_status, status_str, sizeof(status_str)); \
-                                                                  \
-    LOGW("daemon" #abi " pid %d exited: %s", pid, status_str);    \
-    status##abi.daemon_running = false;                           \
-                                                                  \
-    if (!status##abi.daemon_error_info) {                         \
-      status##abi.daemon_error_info = strdup(status_str);         \
-      if (!status##abi.daemon_error_info) {                       \
-        LOGE("malloc daemon" #abi " error info failed");          \
-                                                                  \
-        return;                                                   \
-      }                                                           \
-    }                                                             \
-                                                                  \
-    update_status(NULL);                                          \
-                                                                  \
-    continue;                                                     \
+/* INFO: Without ReZygiskd every app launch loses Zygisk until reboot, so the monitor
+           starts it again. A daemon that keeps dying (e.g. unsupported root) is left
+           down after MAX_RETRY_COUNT exits within 30 seconds, like Zygote above. */
+#define CREATE_DAEMON_RESTART_COUNTER(abi)           \
+  struct timespec last_daemon##abi = {               \
+    .tv_sec = 0,                                     \
+    .tv_nsec = 0                                     \
+  };                                                 \
+                                                     \
+  int count_daemon ## abi = 0;                       \
+  bool should_stop_daemon ## abi() {                 \
+    struct timespec now = {};                        \
+    clock_gettime(CLOCK_MONOTONIC, &now);            \
+    if (now.tv_sec - last_daemon ## abi.tv_sec < 30) \
+      count_daemon ## abi++;                         \
+    else                                             \
+      count_daemon ## abi = 0;                       \
+                                                     \
+    last_daemon##abi = now;                          \
+                                                     \
+    return count_daemon##abi >= MAX_RETRY_COUNT;     \
+  }
+
+CREATE_DAEMON_RESTART_COUNTER(64)
+CREATE_DAEMON_RESTART_COUNTER(32)
+
+#define CHECK_DAEMON_EXIT(abi, is_64)                                \
+  if (status##abi.supported && pid == status##abi.daemon_pid) {      \
+    char status_str[64];                                             \
+    parse_status(sigchld_status, status_str, sizeof(status_str));    \
+                                                                     \
+    LOGW("daemon" #abi " pid %d exited: %s", pid, status_str);       \
+    status##abi.daemon_running = false;                              \
+    /* INFO: Lets ensure_daemon_created start a new one. */          \
+    status##abi.daemon_pid = -1;                                     \
+                                                                     \
+    if (!status##abi.daemon_error_info) {                            \
+      status##abi.daemon_error_info = strdup(status_str);            \
+      if (!status##abi.daemon_error_info) {                          \
+        LOGE("malloc daemon" #abi " error info failed");             \
+                                                                     \
+        return;                                                      \
+      }                                                              \
+    }                                                                \
+                                                                     \
+    if (tracing_state == EXITING) {                                  \
+      /* INFO: Shutting down, leave it down. */                      \
+    } else if (should_stop_daemon ## abi()) {                        \
+      LOGW("daemon" #abi " exited too many times, not restarting");  \
+    } else if (ensure_daemon_created(is_64)) {                       \
+      LOGI("daemon" #abi " restarted: pid %d", status##abi.daemon_pid); \
+    }                                                                \
+                                                                     \
+    update_status(NULL);                                             \
+                                                                     \
+    continue;                                                        \
   }
 
 #define APP_PROCESS "/system/bin/app_process"
@@ -673,8 +709,8 @@ void sigchld_listener_callback() {
         continue;
       }
 
-      CHECK_DAEMON_EXIT(64)
-      CHECK_DAEMON_EXIT(32)
+      CHECK_DAEMON_EXIT(64, true)
+      CHECK_DAEMON_EXIT(32, false)
 
       pid_t state = 0;
       for (size_t i = 0; i < sigchld_process_count; i++) {
