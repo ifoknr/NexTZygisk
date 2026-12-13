@@ -83,9 +83,12 @@ fi
 
 # INFO: Two Zygisk implementations at once conflict. Disable the known ones (the user
 #         can re-enable them from the root manager) and say so.
+#         A marker remembers it, so uninstalling NextZygisk turns them back on.
 for other in zygisksu; do
   if [ -d "/data/adb/modules/$other" ] && [ ! -f "/data/adb/modules/$other/disable" ]; then
     touch "/data/adb/modules/$other/disable"
+    mkdir -p /data/adb/nextzygisk
+    touch "/data/adb/nextzygisk/disabled_$other"
     ui_print "- Disabled \"$other\" (Zygisk Next): it conflicts with NextZygisk"
   fi
 done
