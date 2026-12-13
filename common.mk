@@ -4,7 +4,7 @@ API_LEVEL ?= 25
 ARCHS ?= arm64-v8a armeabi-v7a x86 x86_64
 ARCH ?= arm64-v8a
 
-VER_NAME ?= v1.0.12
+VER_NAME ?= v1.0.13
 VER_CODE ?= $(shell git -C "$(ROOT_DIR)" rev-list HEAD --count 2>/dev/null || echo 1)
 # INFO: versionCode is the commit count, so a shallow clone would build a zip with a far
 #         lower code than the published one (root managers then never offer the update).
