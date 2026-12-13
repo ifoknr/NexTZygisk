@@ -28,7 +28,8 @@
 
 > [!NOTE]
 > These names come from ReZygisk, whose WebUI NextZygisk started from. Its Crowdin project does not
-> feed NextZygisk. To translate NextZygisk, edit `webroot/lang/<language>.json` against
+> feed NextZygisk. To translate NextZygisk, edit `webroot/lang/<language>.json` (a new language
+> also goes in `webroot/lang/index.json`) against
 > `webroot/lang/en_US.json` and open a pull request; only English and Arabic are complete today,
 > the other languages show missing strings in English. CI checks the keys
 > (`.github/scripts/lang-check.py`).

@@ -263,7 +263,7 @@ async function loadOnePage(page) {
   pageJS.catch(() => {})
   const [ pageHTML, cssData ] = await Promise.all([ loadHTML(page), getPageCSS(page) ])
   if (pageHTML === false) {
-    toast('Error loading page')
+    toastString('errorLoadingPage', 'Error loading page')
 
     return false
   }
@@ -496,7 +496,7 @@ export async function loadPage(pageId) {
   } catch (error) {
     /* INFO: Keep transition errors visible without breaking future navigation attempts. */
     console.error('Page transition failed:', error)
-    toast('Error while changing page.')
+    toastString('errorChangingPage', 'Error while changing page.')
 
     return false
   } finally {
@@ -628,6 +628,13 @@ function deepMerge(base, override) {
   return out
 }
 
+/* INFO: A toast in the user's language, or the English text if the strings can't load. */
+function toastString(key, fallback) {
+  getStrings('home')
+    .then((strings) => toast((strings && strings[key]) || fallback))
+    .catch(() => toast(fallback))
+}
+
 export async function getStrings(pageId, forceDefault = false) {
   const langId = forceDefault ? 'en_US' : getLanguage()
 
@@ -686,7 +693,7 @@ export function setLanguage(langId) {
 
 /* INFO: Global error handling to catch any unhandled errors and log them to a file for debugging purposes. */
 window.addEventListener('error', function (event) {
-  toast('An error occurred. See log file.')
+  toastString('errorSeeLog', 'An error occurred. See log file.')
 
   console.error('Unhandled error:', event.error)
 
@@ -694,7 +701,7 @@ window.addEventListener('error', function (event) {
 })
 
 window.addEventListener('unhandledrejection', function (event) {
-  toast('An error occurred. See log file.')
+  toastString('errorSeeLog', 'An error occurred. See log file.')
 
   console.error('Unhandled promise rejection:', event.reason)
 

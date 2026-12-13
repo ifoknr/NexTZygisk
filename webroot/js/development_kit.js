@@ -91,7 +91,6 @@ const responses = [
   [ / info 2>&1 \| tail/, () => '# zygisk-ptrace64\nDaemon process PID: 1290\nRoot implementation: KernelSU\nModules: 3\n - Play Integrity Fix\n - LSPosed\n - Shamiko\n\n# zygisk-ptrace32\nDaemon process PID: 1291\nRoot implementation: KernelSU\nModules: 2\n - Play Integrity Fix\n - LSPosed' ],
   [ / ctl (start|stop|exit)$/, () => '[NextZygisk]: command sent' ],
   [ /^logcat -d/, () => fakeLogcat() ],
-  [ /\/system\/bin\/ls \/data\/adb\/modules\/rezygisk\/webroot\/lang$/, () => 'ar_EG.json\nde_DE.json\nen_US.json\nes_AR.json\nid_ID.json\nit_IT.json\nja_JP.json\nko_KR.json\npl_PL.json\npt_BR.json\nru_RU.json\ntr_TR.json\nuk_UA.json\nvi_VN.json\nzh_CN.json' ],
   [ /\/sdcard\/Download\/NextZygisk/, () => '/sdcard/Download/NextZygisk/nextzygisk-diagnostics-20261003-120000.txt' ]
 ]
 

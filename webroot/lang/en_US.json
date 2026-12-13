@@ -301,6 +301,10 @@
     "secondsAgo": "{n} ago",
     "toggleMode": "Switch between light and dark",
     "close": "Close",
-    "refreshNow": "Refresh"
+    "refreshNow": "Refresh",
+    "errorLoadingPage": "Error loading page",
+    "errorChangingPage": "Error while changing page.",
+    "errorSeeLog": "An error occurred. See log file.",
+    "errorLanguageList": "Error getting language list!"
   }
 }
