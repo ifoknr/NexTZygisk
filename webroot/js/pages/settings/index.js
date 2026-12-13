@@ -4,6 +4,7 @@ import utils from '../utils.js'
 import { fullScreen } from '../../kernelsu.js'
 import { kitGetMode, kitSetMode, kitThemePicker } from '../../../kit/kit.js'
 import { getRefreshInterval, haptic, setConfig } from '../../rz.js'
+import { languageList } from './minipage/language/index.js'
 
 function _renderMode() {
   const current = kitGetMode()
@@ -98,8 +99,12 @@ export async function load() {
     _renderRefreshInterval()
   })
 
-  utils.addListener(document.getElementById('lang_page_toggle'), 'click', () => {
+  utils.addListener(document.getElementById('lang_page_toggle'), 'click', async () => {
     haptic()
+    /* INFO: Right after start the list may still be loading: open the sheet once it is in.
+               On failure languageList() has shown a toast and the sheet stays closed. */
+    if (!(await languageList())) return
+
     loadPage('mini_settings_language')
   })
 

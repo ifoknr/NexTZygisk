@@ -4,8 +4,6 @@ import { kitIcon } from '../../../../../kit/kit.js'
 
 import { loadPage, setLanguage, reloadPage } from '../../../pageLoader.js'
 
-let availableLanguages = [ -1 /* INFO: To tell we haven't checked yet */ ]
-
 // async function _setNewThemeIcon() {
 //   const back_icon = document.getElementById('sp_lang_close')
 //   const sys_theme = localStorage.getItem('/ReZygisk/theme')
@@ -27,22 +25,54 @@ async function _getLanguageData(lang_file) {
     .catch(() => false)
 }
 
-export async function loadOnce() {
-  const langListCmd = await exec('/system/bin/ls /data/adb/modules/rezygisk/webroot/lang')
-  if (langListCmd.errno !== 0) {
+/* INFO: One shared read of the language list and names ([ file, data ] pairs). Opening the
+           sheet waits for it, so the sheet never opens empty; a failed read shows a toast
+           and is tried again next time. */
+let listPromise = null
+
+export function languageList() {
+  if (listPromise) return listPromise
+
+  listPromise = (async () => {
+    const langListCmd = await exec('/system/bin/ls /data/adb/modules/rezygisk/webroot/lang')
+    if (langListCmd.errno !== 0) {
+      toast('Error getting language list!')
+
+      return null
+    }
+
+    const langList = langListCmd.stdout.split('\n').map((lang) => lang.trim()).filter((lang) => /^[a-zA-Z_-]+\.json$/.test(lang))
+    if (langList.length === 0) {
+      toast('No languages found!')
+
+      return null
+    }
+
+    /* INFO: Read the names too, so the sheet has every row the moment it opens. */
+    const languages = (await Promise.all(langList.map(async (langCode) => [ langCode, await _getLanguageData(langCode) ])))
+      .filter(([ , langData ]) => langData && typeof langData.langName === 'string')
+    if (languages.length === 0) {
+      toast('Error getting language list!')
+
+      return null
+    }
+
+    return languages
+  })().catch(() => {
     toast('Error getting language list!')
 
-    return;
-  }
+    return null
+  }).then((list) => {
+    if (!list) listPromise = null
 
-  const langList = langListCmd.stdout.split('\n').map((lang) => lang.trim()).filter((lang) => /^[a-zA-Z_-]+\.json$/.test(lang))
-  if (langList.length === 0) {
-    toast('No languages found!')
+    return list
+  })
 
-    return;
-  }
+  return listPromise
+}
 
-  availableLanguages = langList
+export async function loadOnce() {
+  await languageList()
 }
 
 function currentLanguage() {
@@ -60,10 +90,10 @@ function markCurrent() {
 }
 
 export async function loadOnceView() {
-  const languages = await Promise.all(availableLanguages.map(async (langCode) => [ langCode, await _getLanguageData(langCode) ]))
+  const languages = await languageList()
+  if (!languages) return
 
   const lang_list_buf = languages
-    .filter(([ , langData ]) => langData && typeof langData.langName === 'string')
     .map(([ langCode, langData ], i) => {
       const code = langCode.replace('.json', '')
 

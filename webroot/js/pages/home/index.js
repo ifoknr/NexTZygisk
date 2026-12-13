@@ -24,6 +24,8 @@ import {
 
 let lastUpdate = 0
 let lastDevice = {}
+let deviceLoaded = false
+let zygiskPending = false
 let lastVersion = null
 let installedModules = null
 let zygiskModules = null
@@ -272,7 +274,7 @@ function renderComponents(summary, strings) {
 
   tiles.push(tile({
     label: strings.components.modules,
-    value: installed ? `${workingCount} / ${installed.length}` : String(summary.modules.length),
+    value: installed ? `${workingCount} / ${installed.length}` : zygiskPending ? '…' : String(summary.modules.length),
     hint: installed ? fill(strings.components.modulesWorking, { count: workingCount }) : strings.components.viewAll,
     tone: hasIssues ? 'warn' : (workingCount ? 'ok' : ''),
     iconName: 'puzzle',
@@ -284,7 +286,13 @@ function renderComponents(summary, strings) {
 
 function renderHiding(summary, strings) {
   const container = document.getElementById('home_hiding')
-  if (!container || installedModules === null) return
+  if (!container) return
+
+  if (installedModules === null) {
+    container.innerHTML = tile({ label: '…', iconName: 'shield' })
+
+    return
+  }
 
   const loadedIds = summary.modules.map((mod) => mod.id)
   const found = detectHidingModules(installedModules, loadedIds)
@@ -363,6 +371,14 @@ function renderDevice(strings) {
   const container = document.getElementById('home_device')
   if (!container) return
 
+  if (!deviceLoaded) {
+    container.innerHTML = [ strings.device.model, strings.androidVersion, strings.linuxKernelVersion ].map((label) => `
+      <div class="kit-kv-row"><span class="kit-kv-k">${escapeHTML(label)}</span><span class="kit-kv-v">…</span></div>
+    `).join('')
+
+    return
+  }
+
   const rows = deviceRows(strings)
   /* INFO: One aligned line per value; a tap copies the full value. */
   container.innerHTML = rows.map(([ label, value ]) => `
@@ -389,6 +405,29 @@ function renderUpdated(strings) {
   }
 }
 
+/* INFO: Draws every section from what has been read so far. Sections whose data is
+           still loading show "…" placeholders. */
+function renderAll(state, strings, modStrings, withDevice) {
+  if (!strings || !isActive()) return
+
+  const summary = summarizeState(state)
+  cachedRoot = summary.root
+
+  renderHero(summary, overallStatus(summary), strings)
+  renderIssues(summary, strings)
+  renderComponents(summary, strings)
+  renderHiding(summary, strings)
+  renderHeroStats(summary, strings)
+  renderModulesOverview(modStrings)
+  if (withDevice) renderDevice(strings)
+}
+
+/* INFO: Resolves as soon as the state and strings are on screen. With `full`, the slower
+           reads (device info, installed and Zygisk module scans, umount flag) continue in
+           the background and fill their sections when they arrive; `background` resolves
+           when all of them are done. */
+let background = Promise.resolve()
+
 async function refresh({ full = false } = {}) {
   if (refreshing) return
   refreshing = true
@@ -396,40 +435,44 @@ async function refresh({ full = false } = {}) {
   const button = document.getElementById('home_refresh')
   if (button) button.classList.add('kit-spin')
 
-  try {
-    const [ state, strings, modStrings ] = await Promise.all([
-      getState(),
-      getStrings('home'),
-      getStrings('modules'),
-      full ? getDeviceInfo().then((info) => { lastDevice = info }) : null,
-      full || !lastVersion ? getModuleProp().then((prop) => { lastVersion = prop.version || null }) : null,
-      full || installedModules === null ? getInstalledModules().then((mods) => { installedModules = mods }) : null,
-      full ? isUmountDisabled().then((disabled) => { umountDisabled = disabled }) : null
-    ])
+  let state = null
+  let strings = null
+  let modStrings = null
+  const redraw = () => renderAll(state, strings, modStrings, full)
 
+  try {
+    /* INFO: Started right away, in parallel with the state read. */
+    const slow = full ? [
+      getDeviceInfo().then((info) => { lastDevice = info }).finally(() => { deviceLoaded = true }),
+      getModuleProp().then((prop) => { lastVersion = prop.version || null }),
+      getInstalledModules().then((mods) => { installedModules = mods }),
+      isUmountDisabled().then((disabled) => { umountDisabled = disabled })
+    ] : [ !lastVersion ? getModuleProp().then((prop) => { lastVersion = prop.version || null }) : null ]
+
+    ;[ state, strings, modStrings ] = await Promise.all([ getState(), getStrings('home'), getStrings('modules') ])
     if (!strings || !isActive()) return
 
-    const summary = summarizeState(state)
-    cachedRoot = summary.root
-
-    if (full || zygiskModules === null) zygiskModules = await getZygiskModules(summary)
-    if (!isActive()) return
-
-    renderHero(summary, overallStatus(summary), strings)
-    renderIssues(summary, strings)
-    renderComponents(summary, strings)
-    renderHiding(summary, strings)
-    renderHeroStats(summary, strings)
-    renderModulesOverview(modStrings)
-    if (full) renderDevice(strings)
-
+    redraw()
     lastUpdate = Date.now()
     renderUpdated(strings)
+
+    const summary = summarizeState(state)
+    /* INFO: A failed read still redraws (its section shows "unknown"), then reaches the global
+               error handler through `background`, as before. */
+    const scans = slow.filter(Boolean).map((promise) => promise.finally(redraw))
+    if (full || zygiskModules === null) {
+      zygiskPending = zygiskModules === null
+      scans.push(getZygiskModules(summary).then((mods) => { zygiskModules = mods }).finally(() => { zygiskPending = false; redraw() }))
+    }
+
+    background = Promise.all(scans).then(() => { if (strings && isActive()) renderUpdated(strings) })
   } finally {
     refreshing = false
 
-    const btn = document.getElementById('home_refresh')
-    if (btn) setTimeout(() => btn.classList.remove('kit-spin'), 300)
+    background.catch(() => {}).then(() => {
+      const btn = document.getElementById('home_refresh')
+      if (btn) setTimeout(() => btn.classList.remove('kit-spin'), 300)
+    })
   }
 }
 
@@ -442,6 +485,7 @@ export async function loadOnceView() {
 
   /* INFO: This hides the throbber screen */
   loading_screen.style.display = 'none'
+  window.dispatchEvent(new Event('nz:home-shown'))
 }
 
 export async function onceViewAfterUpdate() {

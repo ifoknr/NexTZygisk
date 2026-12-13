@@ -91,7 +91,19 @@ export function getCachedState() {
 }
 
 /* INFO: Reads and parses state.json. Concurrent callers share the same request. */
+/* INFO: Started at boot, before the Home page code has loaded; the first getState() takes it. */
+let primedState = null
+export function primeState() {
+  primedState = getState()
+}
+
 export function getState() {
+  if (primedState) {
+    const primed = primedState
+    primedState = null
+
+    return primed
+  }
   if (stateInFlight) return stateInFlight
 
   stateInFlight = (async () => {

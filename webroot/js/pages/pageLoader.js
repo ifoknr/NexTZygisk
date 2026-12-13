@@ -3,7 +3,7 @@ import { exec, toast } from '../kernelsu.js'
 import { loadNavbar, setNavbar, whichCurrentPage } from './navbar.js'
 import { runMainPageTransition, runMiniPageEnter, runMiniPageLeave, runPageEnter } from './animator.js'
 import { kitIcon } from '../../kit/kit.js'
-import { getModuleProp } from '../rz.js'
+import { getModuleProp, primeState } from '../rz.js'
 import tool from '../../tool.js'
 
 /* INFO: Prototypes */
@@ -270,76 +270,81 @@ function unuseHTML(page, pageId, shouldRemoveListeners = true) {
   })
 }
 
-async function loadPages() {
-  return new Promise((resolve) => {
-    /*
-      INFO: Usually dynamic HTML leads to a lot of visual problems, which
-              can vary from missing CSS for an extremely brief moment to
-              a full page re-rendering. This is why we load all pages at
-              once and then we just switch between them.
-    */
+/*
+  INFO: Usually dynamic HTML leads to a lot of visual problems, which can vary from missing
+          CSS for an extremely brief moment to a full page re-rendering. This is why every page
+          is loaded up front and then we just switch between them. Home is loaded first and shown
+          right away; the other pages load just after, and loadPage() waits for a page that is
+          not in yet. A page's HTML, scripts list, CSS and JS are fetched in parallel.
+*/
+const pageLoaded = {}
 
-    let amountLoaded = 0
-    allPages.forEach(async (page) => {
-      const pageHTML = await loadHTML(page)
-      if (pageHTML === false) {
-        toast('Error loading page')
+async function loadOnePage(page) {
+  /* INFO: The page module starts loading with its files; a failed import surfaces in initializePage. */
+  const pageJS = importPageJS(page)
+  pageJS.catch(() => {})
+  const [ pageHTML, pageJSScripts, cssData ] = await Promise.all([ loadHTML(page), getPageScripts(page), getPageCSS(page) ])
+  if (pageHTML === false) {
+    toast('Error loading page')
 
-        return;
-      }
+    return false
+  }
 
-      const pageJSScripts = await getPageScripts(page)
-      if (pageJSScripts === false) {
-        toast(`Error while loading ${page} scripts`)
+  if (pageJSScripts === false) {
+    toast(`Error while loading ${page} scripts`)
 
-        return;
-      }
+    return false
+  }
 
-      const pageContent = document.getElementById('page_content')
-      const pageSpecificContent = document.createElement('div')
-      pageSpecificContent.id = `${page}_content`
-      pageSpecificContent.innerHTML = pageHTML
-      pageSpecificContent.style.display = 'none'
-      if (isMiniPage(page)) pageSpecificContent.classList.add('page_loader_mini_layer')
+  const pageContent = document.getElementById('page_content')
+  const pageSpecificContent = document.createElement('div')
+  pageSpecificContent.id = `${page}_content`
+  pageSpecificContent.innerHTML = pageHTML
+  pageSpecificContent.style.display = 'none'
+  if (isMiniPage(page)) pageSpecificContent.classList.add('page_loader_mini_layer')
 
-      pageContent.appendChild(pageSpecificContent)
-      unuseHTML(pageSpecificContent, page)
+  pageContent.appendChild(pageSpecificContent)
+  /* INFO: Pages load while Home is already live: keep its listeners. */
+  unuseHTML(pageSpecificContent, page, false)
 
-      const cssData = await getPageCSS(page)
-      if (cssData) {
-        const cssCode = document.createElement('style')
-        cssCode.id = `${page}_css`
-        cssCode.innerHTML = cssData
-        cssCode.media = 'not all'
+  if (cssData) {
+    const cssCode = document.createElement('style')
+    cssCode.id = `${page}_css`
+    cssCode.innerHTML = cssData
+    cssCode.media = 'not all'
 
-        head.appendChild(cssCode)
-      }
+    head.appendChild(cssCode)
+  }
 
-      pageJSScripts.split('\n').forEach((line) => {
-        if (line.length === 0) return;
+  pageJSScripts.split('\n').forEach((line) => {
+    if (line.length === 0) return;
 
-        const jsCode = document.createElement('script')
-        jsCode.src = line
-        jsCode.type = 'module'
-        jsCode.id = `${page}_js`
+    const jsCode = document.createElement('script')
+    jsCode.src = line
+    jsCode.type = 'module'
+    jsCode.id = `${page}_js`
 
-        const first = document.getElementsByTagName('script')[0]
-        if (!first) {
-          head.appendChild(jsCode)
+    const first = document.getElementsByTagName('script')[0]
+    if (!first) {
+      head.appendChild(jsCode)
 
-          return;
-        }
+      return;
+    }
 
-        first.parentNode.insertBefore(jsCode, first)
-      })
-
-      const pageJS = importPageJS(page)
-      pageJS.then((module) => module.loadOnce())
-
-      amountLoaded++
-      if (amountLoaded === allPages.length) resolve()
-    })
+    first.parentNode.insertBefore(jsCode, first)
   })
+
+  pageJS.then((module) => module.loadOnce())
+
+  return true
+}
+
+function loadPages(pages) {
+  return Promise.all(pages.map((page) => {
+    if (!pageLoaded[page]) pageLoaded[page] = loadOnePage(page)
+
+    return pageLoaded[page]
+  }))
 }
 
 function revertHTMLUnuse(page, pageId) {
@@ -404,6 +409,9 @@ function applyHTMLChanges(page, pageId) {
 
 export async function loadPage(pageId) {
   /* INFO: Ignore navigation to the same page or while another transition is still running. */
+  /* INFO: A tap on a page that is still loading waits for it (only right after start). */
+  if (allPages.includes(pageId) && !document.getElementById(`${pageId}_content`)) await loadPages([ pageId ])
+
   const currentPage = whichCurrentPage()
 
   if (currentPage === pageId) return false
@@ -699,10 +707,27 @@ export function setLanguage(langId) {
 }
 
 (async () => {
-  await loadPages()
+  /* INFO: Start the reads Home needs right away, in parallel with loading its code. */
+  primeState()
+  const bootLang = localStorage.getItem(`/${moduleName}/language`) || 'en_US'
+  fetchLanguage('en_US').catch(() => {})
+  if (bootLang !== 'en_US') fetchLanguage(bootLang).catch(() => {})
 
-  loadPage('home')
+  await loadPages([ 'home' ])
+
+  await loadPage('home')
   loadNavbar()
+
+  /* INFO: The rest loads once Home's cards are on screen (or after 3 s at the latest). */
+  let restStarted = false
+  const loadRest = () => {
+    if (restStarted) return
+    restStarted = true
+
+    setTimeout(() => loadPages(allPages), 0)
+  }
+  window.addEventListener('nz:home-shown', loadRest, { once: true })
+  setTimeout(loadRest, 3000)
 })()
 
 /* INFO: Global error handling to catch any unhandled errors and log them to a file for debugging purposes. */
