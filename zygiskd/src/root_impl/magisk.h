@@ -11,4 +11,6 @@ bool magisk_uid_should_umount(const char *const process);
 
 bool magisk_uid_is_manager(uid_t uid);
 
+void magisk_new_request(void);
+
 #endif

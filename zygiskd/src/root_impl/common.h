@@ -39,6 +39,9 @@ uid_t uid_from_pkg(const char *restrict pkg);
 
 bool uid_is_manager(uid_t uid);
 
+/* INFO: Call before the uid_* questions of one request, so caches are checked once per request. */
+void root_impl_new_request(void);
+
 void root_impl_cleanup(void);
 
 #endif /* COMMON_H */

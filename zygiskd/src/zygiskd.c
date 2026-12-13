@@ -473,6 +473,8 @@ void zygiskd_start(char *restrict argv[]) {
           first_process = false;
         }
 
+        root_impl_new_request();
+
         if (uid_is_manager(uid)) {
           flags |= PROCESS_IS_MANAGER;
         } else {

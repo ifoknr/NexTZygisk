@@ -73,6 +73,10 @@ void get_impl(struct root_impl *uimpl) {
   *uimpl = impl;
 }
 
+void root_impl_new_request(void) {
+  if (impl.impl == Magisk) magisk_new_request();
+}
+
 bool uid_granted_root(uid_t uid) {
   switch (impl.impl) {
     case KernelSU: {
