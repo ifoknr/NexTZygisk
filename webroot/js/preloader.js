@@ -3,6 +3,15 @@ import { kitInit } from '../kit/kit.js'
 import tool from '../tool.js'
 import { getLanguage } from './rz.js'
 
+/* INFO: KernelSU (and managers that copy its WebUI API) serve the window insets themselves at
+           this address. Elsewhere the request goes out to the network, so it is added here
+           instead of as a render-blocking <link>; until it loads, kit.css falls back to
+           env(safe-area-inset-*). */
+const insetsCSS = document.createElement('link')
+insetsCSS.rel = 'stylesheet'
+insetsCSS.href = 'https://mui.kernelsu.org/internal/insets.css'
+document.head.appendChild(insetsCSS)
+
 /* INFO: Restore text direction for RTL languages on startup, not only on language change. */
 const savedLanguage = getLanguage()
 document.getElementById('main_html').setAttribute('dir', /^(ar|fa|he|ur)_/.test(savedLanguage) ? 'rtl' : 'ltr')
