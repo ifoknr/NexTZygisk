@@ -712,13 +712,16 @@ bool parse_mountinfo(const char *restrict pid, struct mountinfos *restrict mount
     return false;
   }
 
-  char line[PATH_MAX];
+  /* INFO: getline, as a line can be longer than PATH_MAX (long paths, overlay options);
+             a fixed buffer split it into bogus entries. */
+  char *line = NULL;
+  size_t line_cap = 0;
   size_t i = 0;
 
   mounts->mounts = NULL;
   mounts->length = 0;
 
-  while (fgets(line, sizeof(line), mountinfo) != NULL) {
+  while (getline(&line, &line_cap, mountinfo) != -1) {
     int root_start = 0, root_end = 0;
     int target_start = 0, target_end = 0;
     int vfs_option_start = 0, vfs_option_end = 0;
@@ -727,7 +730,7 @@ bool parse_mountinfo(const char *restrict pid, struct mountinfos *restrict mount
     int fs_option_start = 0, fs_option_end = 0;
     int optional_start = 0, optional_end = 0;
     unsigned int id, parent, maj, min;
-    sscanf(line,
+    int scanned = sscanf(line,
       "%u "           /* INFO: id */
       "%u "           /* INFO: parent id */
       "%u:%u "        /* INFO: maj:min */
@@ -742,6 +745,13 @@ bool parse_mountinfo(const char *restrict pid, struct mountinfos *restrict mount
       &target_end, &vfs_option_start, &vfs_option_end,
       &optional_start, &optional_end, &type_start, &type_end,
       &source_start, &source_end, &fs_option_start, &fs_option_end);
+
+    /* INFO: The last %n is only set when the whole line matched. */
+    if (scanned != 4 || fs_option_end == 0) {
+      LOGW("Skipping malformed mountinfo line");
+
+      continue;
+    }
 
     struct mountinfo *tmp_mounts = (struct mountinfo *)realloc(mounts->mounts, (i + 1) * sizeof(struct mountinfo));
     if (!tmp_mounts) {
@@ -824,6 +834,7 @@ bool parse_mountinfo(const char *restrict pid, struct mountinfos *restrict mount
     cleanup_root:
       free(mounts->mounts[i].root);
     cleanup_mount_allocs:
+      free(line);
       fclose(mountinfo);
 
       mounts->length = i;
@@ -832,6 +843,7 @@ bool parse_mountinfo(const char *restrict pid, struct mountinfos *restrict mount
       return false;
   }
 
+  free(line);
   fclose(mountinfo);
 
   mounts->length = i;
