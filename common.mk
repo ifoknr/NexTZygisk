@@ -6,6 +6,13 @@ ARCH ?= arm64-v8a
 
 VER_NAME ?= v1.0.12
 VER_CODE ?= $(shell git -C "$(ROOT_DIR)" rev-list HEAD --count 2>/dev/null || echo 1)
+# INFO: versionCode is the commit count, so a shallow clone would build a zip with a far
+#         lower code than the published one (root managers then never offer the update).
+ifeq ($(origin VER_CODE)$(filter clean,$(MAKECMDGOALS)),file)
+  ifeq ($(shell git -C "$(ROOT_DIR)" rev-parse --is-shallow-repository 2>/dev/null),true)
+    $(error Shallow clone: versionCode would be wrong. Run "git fetch --unshallow" or pass VER_CODE=<n>)
+  endif
+endif
 COMMIT_HASH ?= $(shell git -C "$(ROOT_DIR)" rev-parse --verify --short HEAD 2>/dev/null || echo unknown)
 
 MIN_APATCH_VERSION ?= 10655
