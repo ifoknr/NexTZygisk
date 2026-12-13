@@ -978,6 +978,9 @@ static void reap_mns_child(pid_t child) {
   while (waitpid(child, NULL, 0) == -1 && errno == EINTR);
 }
 
+/* INFO: Each namespace is made once, from the first process that asks, and reused until
+           ReZygiskd restarts (as in ReZygisk). Mounts added later (a module mounted after
+           boot, for example) are not in the saved namespaces. */
 int save_mns_fd(int pid, enum MountNamespaceState mns_state, struct root_impl impl) {
   static int clean_namespace_fd = -1;
   static int mounted_namespace_fd = -1;
