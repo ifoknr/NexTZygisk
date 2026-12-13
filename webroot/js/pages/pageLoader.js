@@ -122,27 +122,6 @@ async function solveStrings(html, pageId) {
   return html
 }
 
-async function getPageScripts(pageId) {
-  if (miniPageRegex.test(pageId)) {
-    const miniPageIdData = miniPageRegex.exec(pageId)
-    const parentPage = miniPageIdData[1]
-    const miniPage = miniPageIdData[2]
-    return fetch(`js/pages/${parentPage}/minipage/${miniPage}/pageScripts`)
-      .then((response) => response.text())
-      .then((data) => {
-        return data
-      })
-      .catch(() => false)
-  } else {
-    return fetch(`js/pages/${pageId}/pageScripts`)
-      .then((response) => response.text())
-      .then((data) => {
-        return data
-      })
-      .catch(() => false)
-  }
-}
-
 async function getPageCSS(pageId) {
   if (miniPageRegex.test(pageId)) {
     const miniPageIdData = miniPageRegex.exec(pageId)
@@ -275,7 +254,7 @@ function unuseHTML(page, pageId, shouldRemoveListeners = true) {
           CSS for an extremely brief moment to a full page re-rendering. This is why every page
           is loaded up front and then we just switch between them. Home is loaded first and shown
           right away; the other pages load just after, and loadPage() waits for a page that is
-          not in yet. A page's HTML, scripts list, CSS and JS are fetched in parallel.
+          not in yet. A page's HTML, CSS and JS are fetched in parallel.
 */
 const pageLoaded = {}
 
@@ -283,15 +262,9 @@ async function loadOnePage(page) {
   /* INFO: The page module starts loading with its files; a failed import surfaces in initializePage. */
   const pageJS = importPageJS(page)
   pageJS.catch(() => {})
-  const [ pageHTML, pageJSScripts, cssData ] = await Promise.all([ loadHTML(page), getPageScripts(page), getPageCSS(page) ])
+  const [ pageHTML, cssData ] = await Promise.all([ loadHTML(page), getPageCSS(page) ])
   if (pageHTML === false) {
     toast('Error loading page')
-
-    return false
-  }
-
-  if (pageJSScripts === false) {
-    toast(`Error while loading ${page} scripts`)
 
     return false
   }
@@ -315,24 +288,6 @@ async function loadOnePage(page) {
 
     head.appendChild(cssCode)
   }
-
-  pageJSScripts.split('\n').forEach((line) => {
-    if (line.length === 0) return;
-
-    const jsCode = document.createElement('script')
-    jsCode.src = line
-    jsCode.type = 'module'
-    jsCode.id = `${page}_js`
-
-    const first = document.getElementsByTagName('script')[0]
-    if (!first) {
-      head.appendChild(jsCode)
-
-      return;
-    }
-
-    first.parentNode.insertBefore(jsCode, first)
-  })
 
   pageJS.then((module) => module.loadOnce())
 
