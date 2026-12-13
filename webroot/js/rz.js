@@ -7,6 +7,26 @@ export const MODDIR = '/data/adb/modules/rezygisk'
 export const STATE_DIR = '/data/adb/rezygisk'
 export const STATE_FILE = `${STATE_DIR}/state.json`
 
+/* INFO: The language used to be saved under /TreatWheel/language, another tool's name, so
+           both shared one value when served from the same origin. The old value is copied
+           over once and left in place for that tool. */
+export const LANGUAGE_KEY = '/ReZygisk/language'
+const OLD_LANGUAGE_KEY = '/TreatWheel/language'
+
+export function getLanguage() {
+  try {
+    let langId = localStorage.getItem(LANGUAGE_KEY)
+    if (langId === null) {
+      langId = localStorage.getItem(OLD_LANGUAGE_KEY)
+      if (langId !== null) localStorage.setItem(LANGUAGE_KEY, langId)
+    }
+
+    return langId || 'en_US'
+  } catch {
+    return 'en_US'
+  }
+}
+
 export const UMOUNT_DISABLED_FILE = '/data/adb/nextzygisk/umount_disabled'
 
 export async function isUmountDisabled() {

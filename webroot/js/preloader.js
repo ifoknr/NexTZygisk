@@ -1,9 +1,10 @@
 import { exec, fullScreen } from './kernelsu.js'
 import { kitInit } from '../kit/kit.js'
 import tool from '../tool.js'
+import { getLanguage } from './rz.js'
 
 /* INFO: Restore text direction for RTL languages on startup, not only on language change. */
-const savedLanguage = localStorage.getItem('/TreatWheel/language') || 'en_US'
+const savedLanguage = getLanguage()
 document.getElementById('main_html').setAttribute('dir', /^(ar|fa|he|ur)_/.test(savedLanguage) ? 'rtl' : 'ltr')
 document.getElementById('main_html').setAttribute('data-font', /^vi_/.test(savedLanguage) ? 'roboto' : '')
 document.getElementById('main_html').setAttribute('lang', savedLanguage.replace('_', '-'))

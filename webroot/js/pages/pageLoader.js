@@ -3,13 +3,12 @@ import { exec, toast } from '../kernelsu.js'
 import { loadNavbar, setNavbar, whichCurrentPage } from './navbar.js'
 import { runMainPageTransition, runMiniPageEnter, runMiniPageLeave, runPageEnter } from './animator.js'
 import { kitIcon } from '../../kit/kit.js'
-import { getModuleProp, primeState } from '../rz.js'
+import { LANGUAGE_KEY, getLanguage, getModuleProp, primeState } from '../rz.js'
 import tool from '../../tool.js'
 
 /* INFO: Prototypes */
 import utils from './utils.js'
 
-const moduleName = 'TreatWheel'
 const head = document.getElementsByTagName('head')[0]
 const miniPageRegex = /mini_(.*)_(.*)/
 
@@ -113,7 +112,7 @@ async function solveStrings(html, pageId) {
       }
     })
   } catch (e) {
-    toast(`Failed to load ${localStorage.getItem(`/${moduleName}/language`) || 'en_US'} strings. Entering safe mode.`)
+    toast(`Failed to load ${getLanguage()} strings. Entering safe mode.`)
   }
 
   /* INFO: Perform navbar string replacement */
@@ -630,7 +629,7 @@ function deepMerge(base, override) {
 }
 
 export async function getStrings(pageId, forceDefault = false) {
-  const langId = forceDefault ? 'en_US' : (localStorage.getItem(`/${moduleName}/language`) || 'en_US')
+  const langId = forceDefault ? 'en_US' : getLanguage()
 
   try {
     const defaults = await fetchLanguage('en_US')
@@ -656,7 +655,7 @@ export async function getStrings(pageId, forceDefault = false) {
 }
 
 export function setLanguage(langId) {
-  localStorage.setItem(`/${moduleName}/language`, langId)
+  localStorage.setItem(LANGUAGE_KEY, langId)
 
   sufferedUpdate.length = 0
 }
@@ -664,7 +663,7 @@ export function setLanguage(langId) {
 (async () => {
   /* INFO: Start the reads Home needs right away, in parallel with loading its code. */
   primeState()
-  const bootLang = localStorage.getItem(`/${moduleName}/language`) || 'en_US'
+  const bootLang = getLanguage()
   fetchLanguage('en_US').catch(() => {})
   if (bootLang !== 'en_US') fetchLanguage(bootLang).catch(() => {})
 

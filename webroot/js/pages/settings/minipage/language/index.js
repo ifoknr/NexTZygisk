@@ -1,5 +1,5 @@
 import { exec, toast } from '../../../../kernelsu.js'
-import { escapeHTML } from '../../../../rz.js'
+import { escapeHTML, getLanguage } from '../../../../rz.js'
 import { kitIcon } from '../../../../../kit/kit.js'
 
 import { loadPage, setLanguage, reloadPage } from '../../../pageLoader.js'
@@ -76,7 +76,7 @@ export async function loadOnce() {
 }
 
 function currentLanguage() {
-  return localStorage.getItem('/TreatWheel/language') || 'en_US'
+  return getLanguage()
 }
 
 function markCurrent() {
