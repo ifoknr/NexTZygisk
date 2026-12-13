@@ -61,10 +61,20 @@ More than a dozen bugs fixed in the daemon, the monitor and the code injected in
 - an invalid `state.json` after any monitor stop.
 
 ### 📱 A dashboard inside your root manager
-- **Home**: live status (monitor, daemons, Zygotes), warnings with the real reason, your hiding modules, and device information.
+- **Home**: live status (monitor, daemons, Zygotes) with the spray-can Ghosty, warnings with the real reason, your hiding modules, device information, and quick buttons for the daemon query and live logs.
 - **Modules**: **every** installed Zygisk module with its ID and its real status (working, partial, not working, disabled, reboot needed), plus *why* a module is not working.
 - **Actions**: monitor controls, the root-unmount switch, a daemon query, a live log viewer, diagnostics export, soft reboot.
-- **Settings**: themes (System, Dark, AMOLED, Light), 8 accent colors, auto refresh, 15 languages including full Arabic (right to left).
+- **Settings**: mode (Light, Dark, Black or System), 13 colour themes, auto refresh, 15 languages including full Arabic (right to left).
+
+### 🎨 One look across the NEXT tools
+NextZygisk, [NextWheel](https://github.com/ifoknr/NextWheel) and [NextSUSFS](https://github.com/ifoknr/NextSUSFS) share the same design:
+
+- **13 calm colour themes**: eight taken from photo palettes (Forest, Aurora, Terracotta, Harbor, Linen, Autumn, Coffee, Wine) and five soft ones (Violet, Teal, Ember, Blue, Rose), each in light, dark and black.
+- **Type that reads well**: Thmanyah Sans for Arabic and Inter for Latin, bundled offline.
+- **A floating bottom bar** on phones and a compact side rail on tablets, with smooth, quiet motion (it turns into simple fades if you reduce motion on your phone).
+- **Ghosty**: each tool has its own sticker, with a faint sticker pattern and a light paper grain in the background.
+- **Opens fast**: the home screen shows as soon as the first status arrives and fills in the rest as it comes.
+- **Arabic done right**: paths, versions and module names keep their order inside Arabic text.
 
 ### 🔘 Action button
 The root manager's **Action** button prints the full status as text, including every Zygisk module and whether it works. This is useful on Magisk, which has no built-in WebUI.
@@ -174,6 +184,7 @@ To develop the WebUI on a computer, serve the `webroot/` folder with any static 
 
 NextZygisk stands on the work of:
 
+- **Design**: [Thmanyah Sans](https://thmanyah.com) (Arabic), [Inter](https://rsms.me/inter/) (Latin, SIL OFL), [Keyline](https://github.com/ifoknr/library-UI) icons (MIT), and the Ghosty stickers by IFOKNR.
 - [**The PerformanC Organization**](https://github.com/PerformanC): [ReZygisk](https://github.com/PerformanC/ReZygisk), the base of this project.
 - [**Nullptr**](https://github.com/Dr-TSNG) and [**5ec1cff**](https://github.com/5ec1cff): the original Zygisk Next.
 - [**ThePedroo**](https://github.com/ThePedroo) and [**RainyXeon**](https://github.com/RainyXeon): the original WebUI.

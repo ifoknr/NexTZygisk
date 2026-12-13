@@ -215,7 +215,8 @@ function renderIssues(summary, strings) {
     issues.push({
       tone: 'warn',
       title: fill(strings.issues.modules, { count: broken.length }),
-      bodyHTML: broken.map((mod) => `<bdi>${escapeHTML(mod.name)}</bdi>`).join(', '),
+      /* INFO: An Arabic comma between the isolated names in RTL, so each comma stays after its name. */
+      bodyHTML: broken.map((mod) => `<bdi>${escapeHTML(mod.name)}</bdi>`).join(document.documentElement.dir === 'rtl' ? '، ' : ', '),
       action: 'modules'
     })
   }
