@@ -138,6 +138,19 @@ mkdir "$MODPATH/webroot"
 ui_print "- Extracting webroot"
 unzip -o "$ZIPFILE" "webroot/*" -x "*.sha256" -d "$MODPATH"
 
+# INFO: The WebUI runs shell commands as root, so its files are checked like the others:
+#         every extracted file against its .sha256 in the zip, and none may lack one.
+unzip -o "$ZIPFILE" "webroot/*.sha256" -d "$TMPDIR_FOR_VERIFY" >&2
+find "$MODPATH/webroot" -type f > "$TMPDIR/webroot.files"
+while IFS= read -r file_path; do
+  rel=${file_path#"$MODPATH/"}
+  hash_path="$TMPDIR_FOR_VERIFY/$rel.sha256"
+
+  [ -f "$hash_path" ] || abort_verify "$rel.sha256 not exists"
+  (echo "$(cat "$hash_path")  $file_path" | sha256sum -c -s -) || abort_verify "Failed to verify $rel"
+done < "$TMPDIR/webroot.files"
+ui_print "- Verified webroot"
+
 # INFO: Utilize the one with the biggest output, as some devices with Tango have the full list
 #         in ro.product.cpu.abilist but others only have a subset there, and the full list in
 #         ro.system.product.cpu.abilist
