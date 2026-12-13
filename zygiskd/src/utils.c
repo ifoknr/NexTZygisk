@@ -5,10 +5,12 @@
 
 #include <fcntl.h>
 #include <poll.h>
+#include <signal.h>
 #include <sys/mount.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
 #include <sys/sysmacros.h>
+#include <sys/time.h>
 #include <sys/types.h>
 #include <sys/un.h>
 #include <sys/wait.h>
@@ -910,6 +912,17 @@ bool umount_root(struct root_impl impl) {
   return true;
 }
 
+/* INFO: ReZygiskd serves one client at a time, and the first app launch waits here while
+           the child parses mountinfo and unmounts. A child that hangs there must not stop
+           every later launch, so its answer has a deadline and the child is then killed. */
+#define MNS_CHILD_TIMEOUT_SEC 5
+
+static void reap_mns_child(pid_t child) {
+  kill(child, SIGKILL);
+
+  while (waitpid(child, NULL, 0) == -1 && errno == EINTR);
+}
+
 int save_mns_fd(int pid, enum MountNamespaceState mns_state, struct root_impl impl) {
   static int clean_namespace_fd = -1;
   static int mounted_namespace_fd = -1;
@@ -952,7 +965,15 @@ int save_mns_fd(int pid, enum MountNamespaceState mns_state, struct root_impl im
     /* INFO: With unmount disabled by the user, the "clean" namespace is the app's own
                one, untouched: another module is expected to hide root mounts. */
     if (mns_state == Clean && !is_umount_disabled()) {
-      unshare(CLONE_NEWNS);
+      /* INFO: Without its own namespace, the unmounts below would hit the app's one. */
+      if (unshare(CLONE_NEWNS) == -1) {
+        LOGE("unshare: %s", strerror(errno));
+
+        if (write_uint8_t(socket_child, 0) == -1)
+          LOGE("Failed to write to socket_child: %s", strerror(errno));
+
+        goto finalize_mns_fork;
+      }
 
       if (!umount_root(impl)) {
         LOGE("Failed to umount root");
@@ -984,11 +1005,19 @@ int save_mns_fd(int pid, enum MountNamespaceState mns_state, struct root_impl im
 
   close(socket_child);
 
+  struct timeval tv = { .tv_sec = MNS_CHILD_TIMEOUT_SEC, .tv_usec = 0 };
+  if (setsockopt(socket_parent, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv)) == -1 ||
+      setsockopt(socket_parent, SOL_SOCKET, SO_SNDTIMEO, &tv, sizeof(tv)) == -1)
+    LOGW("Failed setting mount namespace socket timeout: %s", strerror(errno));
+
   uint8_t has_succeeded = 0;
-  if (read_uint8_t(socket_parent, &has_succeeded) == -1) {
-    LOGE("Failed to read from socket_parent: %s", strerror(errno));
+  ssize_t ret = read_uint8_t(socket_parent, &has_succeeded);
+  if (ret != sizeof(has_succeeded)) {
+    if (ret == -1) LOGE("Failed to read from socket_parent: %s", strerror(errno));
+    else LOGE("Mount namespace child exited without answering");
 
     close(socket_parent);
+    reap_mns_child(fork_pid);
 
     return -1;
   }
@@ -997,6 +1026,7 @@ int save_mns_fd(int pid, enum MountNamespaceState mns_state, struct root_impl im
     LOGE("Failed to umount root");
 
     close(socket_parent);
+    reap_mns_child(fork_pid);
 
     return -1;
   }
@@ -1009,6 +1039,7 @@ int save_mns_fd(int pid, enum MountNamespaceState mns_state, struct root_impl im
     LOGE("open: %s", strerror(errno));
 
     close(socket_parent);
+    reap_mns_child(fork_pid);
 
     return -1;
   }
@@ -1019,6 +1050,7 @@ int save_mns_fd(int pid, enum MountNamespaceState mns_state, struct root_impl im
 
     close(ns_fd);
     close(socket_parent);
+    reap_mns_child(fork_pid);
 
     return -1;
   }
@@ -1027,15 +1059,13 @@ int save_mns_fd(int pid, enum MountNamespaceState mns_state, struct root_impl im
     LOGE("Failed to close socket_parent: %s", strerror(errno));
 
     close(ns_fd);
+    reap_mns_child(fork_pid);
 
     return -1;
   }
 
-  if (waitpid(fork_pid, NULL, 0) == -1) {
-    LOGE("waitpid: %s", strerror(errno));
-
-    return -1;
-  }
+  /* INFO: The namespace is held by ns_fd now, the child has nothing left to do. */
+  reap_mns_child(fork_pid);
 
   if (mns_state == Clean) clean_namespace_fd = ns_fd;
   else if (mns_state == Mounted) mounted_namespace_fd = ns_fd;

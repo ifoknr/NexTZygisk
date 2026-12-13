@@ -164,6 +164,23 @@ static int create_daemon_socket(void) {
   return unix_listener_from_path(PATH_CP_NAME);
 }
 
+/* INFO: ReZygiskd serves one client at a time, so a client that connects and then
+           stalls would block every app launch behind it. The timeout bounds that. */
+#define CLIENT_IO_TIMEOUT_SEC 2
+
+static void set_client_timeout(int fd, time_t seconds) {
+  struct timeval tv = { .tv_sec = seconds, .tv_usec = 0 };
+
+  if (setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv)) == -1 ||
+      setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &tv, sizeof(tv)) == -1)
+    LOGW("Failed setting client socket timeout: %s", strerror(errno));
+}
+
+/* INFO: A companion runs the module's own constructors in dlopen before it answers. One
+           that hangs there must not stop ReZygiskd, so its answer has a deadline too. The
+           timeout stays on the socket, so later fd hand-offs can't block forever either. */
+#define COMPANION_IO_TIMEOUT_SEC 5
+
 static int spawn_companion(char *restrict argv[], char *restrict name, int lib_fd) {
   int sockets[2];
   /* INFO: CLOEXEC so sibling companions don't hold each other's sockets. The
@@ -189,6 +206,8 @@ static int spawn_companion(char *restrict argv[], char *restrict name, int lib_f
 
   if (pid > 0) {
     close(companion_fd);
+
+    set_client_timeout(daemon_fd, COMPANION_IO_TIMEOUT_SEC);
 
     int status = 0;
     waitpid(pid, &status, 0);
@@ -283,18 +302,6 @@ static int spawn_companion(char *restrict argv[], char *restrict name, int lib_f
   }
 
   exit(0);
-}
-
-/* INFO: ReZygiskd serves one client at a time, so a client that connects and then
-           stalls would block every app launch behind it. The timeout bounds that. */
-#define CLIENT_IO_TIMEOUT_SEC 2
-
-static void set_client_timeout(int fd, time_t seconds) {
-  struct timeval tv = { .tv_sec = seconds, .tv_usec = 0 };
-
-  if (setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv)) == -1 ||
-      setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &tv, sizeof(tv)) == -1)
-    LOGW("Failed setting client socket timeout: %s", strerror(errno));
 }
 
 /* WARNING: Dynamic memory based */
