@@ -41,8 +41,7 @@
     },
     "modules": {
       "title": "モジュール",
-      "notAvaliable": "Zygisk を使用するモジュールはありません。",
-      "arch": "アーキテクチャ: "
+      "notAvaliable": "Zygisk を使用するモジュールはありません。"
     },
     "settings": {
       "title": "設定",

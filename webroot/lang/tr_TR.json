@@ -41,8 +41,7 @@
     },
     "modules": {
       "title": "Modüller",
-      "notAvaliable": "Zygisk kullanan hiçbir modül yok.",
-      "arch": "Mimari: "
+      "notAvaliable": "Zygisk kullanan hiçbir modül yok."
     },
     "settings": {
       "title": "Ayarlar",

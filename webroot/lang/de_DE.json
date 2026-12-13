@@ -41,8 +41,7 @@
     },
     "modules": {
       "title": "Module",
-      "notAvaliable": "Keine Zygisk-Module hier ...",
-      "arch": "Architektur: "
+      "notAvaliable": "Keine Zygisk-Module hier ..."
     },
     "settings": {
       "title": "Einstellungen",

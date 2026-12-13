@@ -15,10 +15,10 @@
 - **uk_UA** by [@Kittyskj](https://github.com/Kittyskj) & [@thisdialynx](https://github.com/thisdialynx)
 - **vi_VN** by [@RainyXeon](https://github.com/RainyXeon)
 - **zh_CN** by [@Meltartica](https://github.com/Meltartica) & [@SheepChef](https://github.com/SheepChef) & [@so1ve](https://github.com/so1ve)
-- **fa_IR** by [@bardiakz](https://github.com/bardiakz)
 
 # Old Translators
 
+- **fa_IR** by [@bardiakz](https://github.com/bardiakz) (ReZygisk; NextZygisk has no fa_IR WebUI file)
 - **es_ES** by [@LuchoModzzz](https://github.com/Lxchoooo)
 - **es_MX** by [@LuchoModzzz](https://github.com/Lxchoooo) & [Berserkr2k](https://github.com/Berserkr2k)
 - **fr_FR** by [@GhostFRR](https://github.com/GhostFRR)
@@ -27,4 +27,8 @@
 
 
 > [!NOTE]
-> Want to add your translation? Go to [Crowdin](https://crowdin.com/project/rezygisk) and translate!
+> These names come from ReZygisk, whose WebUI NextZygisk started from. Its Crowdin project does not
+> feed NextZygisk. To translate NextZygisk, edit `webroot/lang/<language>.json` against
+> `webroot/lang/en_US.json` and open a pull request; only English and Arabic are complete today,
+> the other languages show missing strings in English. CI checks the keys
+> (`.github/scripts/lang-check.py`).

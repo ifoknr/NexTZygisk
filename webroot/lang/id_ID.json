@@ -41,8 +41,7 @@
     },
     "modules": {
       "title": "Modul",
-      "notAvaliable": "Tidak ada modul yang menggunakan Zygisk.",
-      "arch": "Arsitektur: "
+      "notAvaliable": "Tidak ada modul yang menggunakan Zygisk."
     },
     "settings": {
       "title": "Pengaturan",
