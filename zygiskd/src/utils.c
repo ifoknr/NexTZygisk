@@ -240,7 +240,7 @@ ssize_t write_fd(int fd, int sendfd) {
 
   memcpy(CMSG_DATA(cmsg), &sendfd, sizeof(int));
 
-  ssize_t ret = sendmsg(fd, &msg, 0);
+  ssize_t ret = TEMP_FAILURE_RETRY(sendmsg(fd, &msg, 0));
   if (ret == -1) {
     LOGE("sendmsg: %s", strerror(errno));
 
@@ -266,7 +266,7 @@ int read_fd(int fd) {
     .msg_controllen = sizeof(cmsgbuf)
   };
 
-  ssize_t ret = recvmsg(fd, &msg, MSG_WAITALL);
+  ssize_t ret = TEMP_FAILURE_RETRY(recvmsg(fd, &msg, MSG_WAITALL));
   if (ret == -1) {
     LOGE("recvmsg: %s", strerror(errno));
 
@@ -293,14 +293,57 @@ int read_fd(int fd) {
   return sendfd;
 }
 
-#define write_func(type)                    \
-  ssize_t write_## type(int fd, type val) { \
-    return write(fd, &val, sizeof(type));   \
+/* INFO: A single read or write can return early (EINTR, or fewer bytes than asked), and
+           a dropped GetProcessFlags request reads as "no flags" in the loader, so a
+           denylisted app would keep root mounts. These loops finish the transfer. Unlike
+           the loader's loops they don't retry EAGAIN: with SO_RCVTIMEO/SO_SNDTIMEO set it
+           means the deadline passed.
+
+           Returns the bytes moved (fewer than count only at end of file), or -1. */
+static ssize_t write_full(int fd, const void *buf, size_t count) {
+  size_t written = 0;
+  while (written < count) {
+    ssize_t ret = write(fd, (const char *)buf + written, count - written);
+    if (ret == -1) {
+      if (errno == EINTR) continue;
+
+      return -1;
+    }
+
+    if (ret == 0) break;
+
+    written += (size_t)ret;
   }
 
-#define read_func(type)                     \
-  ssize_t read_## type(int fd, type *val) { \
-    return read(fd, val, sizeof(type));     \
+  return (ssize_t)written;
+}
+
+static ssize_t read_full(int fd, void *buf, size_t count) {
+  size_t read_bytes = 0;
+  while (read_bytes < count) {
+    ssize_t ret = read(fd, (char *)buf + read_bytes, count - read_bytes);
+    if (ret == -1) {
+      if (errno == EINTR) continue;
+
+      return -1;
+    }
+
+    if (ret == 0) break;
+
+    read_bytes += (size_t)ret;
+  }
+
+  return (ssize_t)read_bytes;
+}
+
+#define write_func(type)                       \
+  ssize_t write_## type(int fd, type val) {    \
+    return write_full(fd, &val, sizeof(type)); \
+  }
+
+#define read_func(type)                        \
+  ssize_t read_## type(int fd, type *val) {    \
+    return read_full(fd, val, sizeof(type));   \
   }
 
 write_func(size_t)
@@ -314,14 +357,14 @@ read_func(uint8_t)
 
 ssize_t write_string(int fd, const char *restrict str) {
   size_t str_len = strlen(str);
-  ssize_t written_bytes = write(fd, &str_len, sizeof(size_t));
+  ssize_t written_bytes = write_full(fd, &str_len, sizeof(size_t));
   if (written_bytes != sizeof(size_t)) {
     LOGE("Failed to write string length: Not all bytes were written (%zd != %zu).", written_bytes, sizeof(size_t));
 
     return -1;
   }
 
-  written_bytes = write(fd, str, str_len);
+  written_bytes = write_full(fd, str, str_len);
   if ((size_t)written_bytes != str_len) {
     LOGE("Failed to write string: Not all bytes were written.");
 
@@ -333,7 +376,7 @@ ssize_t write_string(int fd, const char *restrict str) {
 
 ssize_t read_string(int fd, char *restrict buf, size_t buf_size) {
   size_t str_len = 0;
-  ssize_t read_bytes = read(fd, &str_len, sizeof(size_t));
+  ssize_t read_bytes = read_full(fd, &str_len, sizeof(size_t));
   if (read_bytes != (ssize_t)sizeof(size_t)) {
     LOGE("Failed to read string length: Not all bytes were read (%zd != %zu).", read_bytes, sizeof(size_t));
 
@@ -346,7 +389,7 @@ ssize_t read_string(int fd, char *restrict buf, size_t buf_size) {
     return -1;
   }
 
-  read_bytes = read(fd, buf, str_len);
+  read_bytes = read_full(fd, buf, str_len);
   if (read_bytes != (ssize_t)str_len) {
     LOGE("Failed to read string: Promised bytes doesn't exist (%zd != %zu).", read_bytes, str_len);
 
