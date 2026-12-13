@@ -927,20 +927,40 @@ static void write_json_daemon(FILE *json, const char *abi, struct rezygiskd_stat
 #define STATE_JSON_PATH "/data/adb/rezygisk/state.json"
 #define STATE_JSON_TMP_PATH STATE_JSON_PATH ".tmp"
 
-static bool update_status(const char *message) {
-  FILE *prop = fopen("/data/adb/modules/rezygisk/module.prop", "w");
+#define MODULE_PROP_PATH "/data/adb/modules/rezygisk/module.prop"
+#define MODULE_PROP_TMP_PATH MODULE_PROP_PATH ".tmp"
+
+/* INFO: Like state.json, written to a temporary file and renamed, so the root manager
+           never reads an empty or half-written module.prop. */
+static bool write_module_prop(const char *status) {
+  FILE *prop = fopen(MODULE_PROP_TMP_PATH, "w");
   if (prop == NULL) {
     PLOGE("failed to open prop");
 
     return false;
   }
 
-  if (message) {
-    fprintf(prop, "%s[%s] %s", pre_section, message, post_section);
-    fclose(prop);
+  fprintf(prop, "%s[%s] %s", pre_section, status, post_section);
 
-    return true;
+  if (fclose(prop) == EOF) {
+    PLOGE("failed to write prop");
+    unlink(MODULE_PROP_TMP_PATH);
+
+    return false;
   }
+
+  if (rename(MODULE_PROP_TMP_PATH, MODULE_PROP_PATH) == -1) {
+    PLOGE("failed to rename prop");
+    unlink(MODULE_PROP_TMP_PATH);
+
+    return false;
+  }
+
+  return true;
+}
+
+static bool update_status(const char *message) {
+  if (message) return write_module_prop(message);
 
   char status_text[512] = "Monitor: ";
   switch (tracing_state) {
@@ -965,8 +985,7 @@ static bool update_status(const char *message) {
   WRITE_STATUS_ABI(64)
   WRITE_STATUS_ABI(32)
 
-  fprintf(prop, "%s[%s] %s", pre_section, status_text, post_section);
-  fclose(prop);
+  if (!write_module_prop(status_text)) return false;
 
   if (environment_information64.root_impl || environment_information32.root_impl) {
     /* INFO: Write to a temporary file and rename it, so readers (WebUI) never
@@ -1050,7 +1069,7 @@ static bool update_status(const char *message) {
 }
 
 static bool prepare_environment() {
-  FILE *orig_prop = fopen("/data/adb/modules/rezygisk/module.prop", "r");
+  FILE *orig_prop = fopen(MODULE_PROP_PATH, "r");
   if (orig_prop == NULL) {
     PLOGE("failed to open orig prop");
 
