@@ -9,7 +9,7 @@ OBJ_DIR = $(OBJ_ROOT)/$(ARCH)
 ZKSU_VERSION ?= $(VER_NAME)-$(VER_CODE)-$(COMMIT_HASH)-$(BUILD_TYPE)
 
 ifeq ($(BUILD_TYPE),release)
-	TYPE_CFLAGS = -O3 -ffast-math -flto -Wno-unused -Wno-unused-parameter       \
+	TYPE_CFLAGS = -O3 -flto -Wno-unused -Wno-unused-parameter                   \
 				  -fvisibility=hidden -fvisibility-inlines-hidden -fno-unwind-tables \
 				  -fno-asynchronous-unwind-tables -DNDEBUG
 	TYPE_LDFLAGS = -Wl,--exclude-libs,ALL -Wl,--strip-all -flto
@@ -75,7 +75,12 @@ clean:
 	rm -rf $(BUILD_DIR)/obj/$(BUILD_TYPE)/csoloader
 	rm -rf $(BUILD_DIR)/obj/$(BUILD_TYPE)/csoloader-src
 
-$(PLTI_LIB):
+# INFO: The submodule sources are prerequisites, so an incremental build after a submodule
+#         update rebuilds the library instead of linking the old one.
+PLTI_SRCS = $(shell find $(PLTI_DIR) -type f ! -path '*/.git*' 2>/dev/null)
+CSOLOADER_SRCS = $(shell find $(CSOLOADER_DIR)/Makefile $(CSOLOADER_DIR)/include $(CSOLOADER_DIR)/src -type f 2>/dev/null)
+
+$(PLTI_LIB): $(PLTI_SRCS)
 	@mkdir -p $(dir $@)
 	$(MAKE) -C $(PLTI_DIR) BUILD_TYPE=$(BUILD_TYPE) ARCH=$(ARCH) \
 		NDK_PATH=$(NDK_PATH) API_LEVEL=$(API_LEVEL)              \
@@ -85,7 +90,7 @@ $(PLTI_LIB):
 #         with the local fixes in patches/csoloader applied to that copy. The submodule
 #         checkout itself is never modified. A patch that upstream already carries is
 #         skipped; one that neither applies nor is already present fails the build.
-$(CSOLOADER_LIB): $(CSOLOADER_PATCHES)
+$(CSOLOADER_LIB): $(CSOLOADER_PATCHES) $(CSOLOADER_SRCS)
 	@rm -rf $(CSOLOADER_SRC)
 	@mkdir -p $(CSOLOADER_SRC) $(dir $@)
 	@cp -R $(CSOLOADER_DIR)/Makefile $(CSOLOADER_DIR)/include $(CSOLOADER_DIR)/src $(CSOLOADER_SRC)/
