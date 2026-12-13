@@ -162,8 +162,7 @@ export function summarizeState(state) {
     zygotes: [],
     modules: [],
     expected: 0,
-    working: 0,
-    updatedAt: state?.updated_at ? Number(state.updated_at) : null
+    working: 0
   }
 
   if (!state) return summary

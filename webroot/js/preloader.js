@@ -37,9 +37,8 @@ document.addEventListener('click', async (event) => {
   const getLink = event.target.closest('[credit-link]')?.getAttribute('credit-link')
   if (!getLink || typeof getLink !== 'string') return;
 
-  const ptrace64Cmd = await exec(`am start -a android.intent.action.VIEW -d https://${getLink}`).catch(() => {
-    return window.open(`https://${getLink}`, "_blank", 'toolbar=0,location=0,menubar=0')
-  })
+  /* INFO: Without a working exec (or if am fails), open the link in the WebView instead. */
+  const openCmd = await exec(`am start -a android.intent.action.VIEW -d https://${getLink}`).catch(() => null)
 
-  if (ptrace64Cmd.errno !== 0) return window.open(`https://${getLink}`, "_blank", 'toolbar=0,location=0,menubar=0')
+  if (!openCmd || openCmd.errno !== 0) return window.open(`https://${getLink}`, "_blank", 'toolbar=0,location=0,menubar=0')
 }, false)

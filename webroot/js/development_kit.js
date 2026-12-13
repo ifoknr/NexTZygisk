@@ -19,8 +19,7 @@ const state = `
     "zygote": {
       "64": 1,
       "32": 1
-    },
-    "updated_at": ${Math.floor(Date.now() / 1000)}
+    }
   }
 `
 
