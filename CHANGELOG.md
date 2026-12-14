@@ -2,6 +2,20 @@
 
 <!-- Each "## vX.Y.Z" section is the release notes and the Telegram post: the Arabic bullets, then a line "**English**" and the same bullets in English. Keep it short (about 760 characters). Commits show IFOKNR only. -->
 
+## v1.0.14
+- فتح التطبيقات أسرع: اتصال واحد، والسياسات في الذاكرة، بلا قراءة ملفات عند كل فتح.
+- رفيق الوحدة ما عاد يعلّق الخدمة، وسجله يتقصّر إذا كبر.
+- الوحدة المعطّلة أو المعلَّمة للحذف ما تُحمّل.
+- الواجهة تنبّه عند بطء ماجيسك، وتعدّ الطلبات البطيئة، وتنسخ تقريراً.
+- لغة الجهاز تُختار تلقائياً، ونصوص الواجهة اكتملت في كل اللغات.
+
+**English**
+- App launches are faster: one connection, policies kept in memory, no file reads each time.
+- A module companion can no longer stall the daemon, and its log is trimmed when it grows.
+- Disabled modules and ones marked for removal are not loaded.
+- The UI warns when Magisk falls back to a slow query, counts slow requests, and copies a report.
+- The device language is picked automatically, and the UI text is filled in for every language.
+
 ## v1.0.13
 - إصلاح: فشل موديول ما عاد يحذف موديول ثاني سليم.
 - الخدمة صار لها مهلة ما تعلّق فيها فتح التطبيقات، وترجع تشتغل لو طاحت.

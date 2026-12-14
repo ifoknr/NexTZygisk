@@ -21,23 +21,23 @@
         }
       },
       "rootImpls": {
-        "multiple": "Multiple"
+        "multiple": "Кілька"
       },
       "hero": {
-        "injected": "{working} of {expected} Zygotes injected",
-        "module": "1 module",
-        "modules": "{count} modules",
-        "noState": "No state reported yet. The monitor may not be running.",
+        "injected": "Ін'єктовано {working} із {expected} Zygotes",
+        "module": "1 модуль",
+        "modules": "{count} модулів",
+        "noState": "Стану ще немає. Можливо, монітор не запущено.",
         "zygotes": "Zygotes",
-        "query": "Query daemon",
-        "logs": "Live logs"
+        "query": "Запитати демон",
+        "logs": "Живі журнали"
       },
       "issues": {
-        "monitor": "Monitor is not tracing",
-        "daemon": "NextZygiskd {bits}-bit",
-        "modules": "{count} Zygisk modules not working",
-        "umountOff": "Root unmount is off",
-        "umountOffBody": "Apps on the denylist can see root mounts unless another module hides them.",
+        "monitor": "Монітор не трасує",
+        "daemon": "NextZygiskd {bits}-біт",
+        "modules": "{count} модулів Zygisk не працюють",
+        "umountOff": "Відмонтування root вимкнено",
+        "umountOffBody": "Застосунки зі списку заборони бачать root-монтування, якщо інший модуль їх не приховує.",
         "cacheFallback": "Кеш Magisk вимкнено",
         "cacheFallbackBody": "Кеш бази не завантажився, тож NextZygisk запитує magisk напряму. Попередження зникне після успішного перезавантаження кешу.",
         "failedLoad": "Не вдалося завантажити",
@@ -45,53 +45,53 @@
         "slowBody": "{count} тривали понад 20 мс. Останній: {name}"
       },
       "components": {
-        "title": "Components",
-        "monitor": "Monitor",
-        "daemon": "NextZygiskd {bits}-bit",
-        "running": "Running",
-        "notRunning": "Not running",
-        "tracing": "Tracing",
-        "stopping": "Stopping",
-        "stopped": "Stopped",
-        "exited": "Exited",
-        "modules": "Zygisk modules",
-        "viewAll": "View all",
-        "modulesWorking": "{count} working"
+        "title": "Компоненти",
+        "monitor": "Монітор",
+        "daemon": "NextZygiskd {bits}-біт",
+        "running": "Запущено",
+        "notRunning": "Не запущено",
+        "tracing": "Трасування",
+        "stopping": "Зупинення",
+        "stopped": "Зупинено",
+        "exited": "Завершено",
+        "modules": "Модулі Zygisk",
+        "viewAll": "Показати всі",
+        "modulesWorking": "{count} працюють"
       },
       "hiding": {
-        "title": "Hiding",
-        "active": "Active",
-        "notLoaded": "Not loaded",
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "none": "No hiding module detected",
-        "noneHint": "Root hiding modules such as Treat Wheel, Shamiko or Zygisk Assistant will show up here with their live status.",
-        "activeUntilRestart": "Active until restart",
-        "removed": "Removed",
-        "removedHint": "Removed, but still loaded. Restart to unload it.",
-        "disabledHint": "Disabled, but still loaded. Restart to unload it.",
-        "updateHint": "An update is waiting and will be installed at restart.",
-        "reinstallHint": "A newer copy is waiting and will reinstall it at restart. Remove it again after restarting.",
+        "title": "Приховування",
+        "active": "Активно",
+        "notLoaded": "Не завантажено",
+        "enabled": "Увімкнено",
+        "disabled": "Вимкнено",
+        "none": "Модуль приховування не виявлено",
+        "noneHint": "Модулі приховування root, як-от Treat Wheel, Shamiko чи Zygisk Assistant, з'являться тут зі своїм поточним станом.",
+        "activeUntilRestart": "Активно до перезапуску",
+        "removed": "Видалено",
+        "removedHint": "Видалено, але все ще завантажено. Перезапустіть, щоб вивантажити.",
+        "disabledHint": "Вимкнено, але все ще завантажено. Перезапустіть, щоб вивантажити.",
+        "updateHint": "Оновлення чекає і буде встановлено під час перезапуску.",
+        "reinstallHint": "Новіша копія чекає і встановить його знову під час перезапуску. Видаліть його ще раз після перезапуску.",
         "roles": {
-          "treatwheel": "Hides the Zygisk and root environment",
-          "shamiko": "Hides root and Zygisk",
-          "assistant": "Hides root and Zygisk",
-          "nohello": "Hides root and Zygisk",
-          "tricky": "Keystore and attestation",
-          "pif": "Play Integrity verdicts",
-          "susfs": "Kernel level traces"
+          "treatwheel": "Приховує середовище Zygisk і root",
+          "shamiko": "Приховує root і Zygisk",
+          "assistant": "Приховує root і Zygisk",
+          "nohello": "Приховує root і Zygisk",
+          "tricky": "Keystore і атестація",
+          "pif": "Вердикти Play Integrity",
+          "susfs": "Траси рівня ядра"
         }
       },
       "device": {
-        "title": "Device",
-        "model": "Device",
+        "title": "Пристрій",
+        "model": "Пристрій",
         "sdk": "SDK {sdk}",
-        "patch": "Security patch",
-        "build": "Build",
+        "patch": "Патч безпеки",
+        "build": "Збірка",
         "selinux": "SELinux",
         "abi": "ABI",
-        "uptime": "Uptime",
-        "pids": "Processes"
+        "uptime": "Час роботи",
+        "pids": "Процеси"
       }
     },
     "actions": {
@@ -110,115 +110,115 @@
           "stop": "Зупинити",
           "pause": "Пауза"
         },
-        "description": "Traces init to inject Zygote on every (re)start.",
-        "reason": "Reason",
-        "failed": "Failed to reach the monitor. Is it running?",
+        "description": "Відстежує init, щоб ін'єктувати Zygote під час кожного запуску й перезапуску.",
+        "reason": "Причина",
+        "failed": "Не вдалося зв'язатися з монітором. Його запущено?",
         "slowNone": "Повільних запитів прапорців немає",
         "slowSome": "Повільних запитів прапорців: {count}. Останній: {name}",
         "failedLoad": "Не вдалося завантажити: {names}",
         "cacheFallback": "Кеш бази Magisk перейшов на magisk --sqlite",
         "confirmExit": {
-          "title": "Stop the monitor?",
-          "message": "The monitor will exit and cannot be started again until reboot. Already injected Zygotes keep working."
+          "title": "Зупинити монітор?",
+          "message": "Монітор завершиться і не запуститься знову до перезавантаження. Уже ін'єктовані Zygotes продовжать працювати."
         }
       },
       "daemon": {
-        "title": "Daemon",
-        "run": "Query",
-        "description": "Query NextZygiskd for its PID, root implementation and loaded modules.",
-        "notRunning": "NextZygiskd is not responding."
+        "title": "Демон",
+        "run": "Запитати",
+        "description": "Запитує в NextZygiskd PID, реалізацію root і завантажені модулі.",
+        "notRunning": "NextZygiskd не відповідає."
       },
       "tools": {
-        "title": "Tools",
+        "title": "Інструменти",
         "logs": {
-          "title": "Live logs",
-          "desc": "Stream NextZygisk logcat with filters"
+          "title": "Живі журнали",
+          "desc": "Потік logcat NextZygisk із фільтрами"
         },
         "export": {
-          "title": "Export diagnostics",
-          "desc": "Save a full report to Download/NextZygisk",
-          "working": "Collecting diagnostics…",
-          "done": "Saved to {path}",
-          "failed": "Failed to export diagnostics"
+          "title": "Експорт діагностики",
+          "desc": "Зберегти повний звіт у Download/NextZygisk",
+          "working": "Збір діагностики…",
+          "done": "Збережено в {path}",
+          "failed": "Не вдалося експортувати діагностику"
         },
         "copyState": {
-          "title": "Copy state",
-          "desc": "Copy state.json to clipboard",
-          "failed": "state.json is not available"
+          "title": "Копіювати стан",
+          "desc": "Копіювати state.json у буфер обміну",
+          "failed": "state.json недоступний"
         },
         "copyReport": {
           "title": "Копіювати діагностику",
           "desc": "Копіювати стан, root, модулі, повільні запити та попередження"
         },
         "restart": {
-          "title": "Soft reboot",
-          "desc": "Restart Zygote and the Android framework",
-          "confirmTitle": "Restart Zygote?",
-          "confirmMessage": "All apps will close and the Android framework will restart.",
-          "confirm": "Restart"
+          "title": "М'яке перезавантаження",
+          "desc": "Перезапустити Zygote і фреймворк Android",
+          "confirmTitle": "Перезапустити Zygote?",
+          "confirmMessage": "Усі застосунки закриються, і фреймворк Android перезапуститься.",
+          "confirm": "Перезапуск"
         },
         "reboot": {
-          "title": "Reboot",
-          "desc": "Reboot the device",
-          "confirmTitle": "Reboot device?",
-          "confirmMessage": "Your device will reboot now.",
-          "confirm": "Reboot"
+          "title": "Перезавантаження",
+          "desc": "Перезавантажити пристрій",
+          "confirmTitle": "Перезавантажити пристрій?",
+          "confirmMessage": "Пристрій зараз перезавантажиться.",
+          "confirm": "Перезавантаження"
         }
       },
       "umount": {
-        "section": "Hiding",
-        "title": "Root unmount",
-        "on": "On: NextZygisk unmounts root for apps on the denylist. Recommended.",
-        "off": "Off: apps on the denylist can see root mounts unless another module hides them. Applies after reboot.",
-        "confirmTitle": "Turn off root unmount?",
-        "confirmMessage": "Apps on the denylist will be able to see root mounts unless another module unmounts them. Only do this if another module handles unmounting. Takes effect after reboot.",
-        "confirm": "Turn off",
-        "reboot": "Saved. Reboot to apply.",
-        "failed": "Failed to change the setting"
+        "section": "Приховування",
+        "title": "Відмонтування root",
+        "on": "Увімк.: NextZygisk відмонтовує root для застосунків зі списку заборони. Рекомендовано.",
+        "off": "Вимк.: застосунки зі списку заборони бачать root-монтування, якщо інший модуль їх не приховує. Почне діяти після перезавантаження.",
+        "confirmTitle": "Вимкнути відмонтування root?",
+        "confirmMessage": "Застосунки зі списку заборони зможуть бачити root-монтування, якщо інший модуль їх не відмонтує. Робіть це, лише якщо відмонтуванням займається інший модуль. Почне діяти після перезавантаження.",
+        "confirm": "Вимкнути",
+        "reboot": "Збережено. Перезавантажте, щоб застосувати.",
+        "failed": "Не вдалося змінити налаштування"
       }
     },
     "modules": {
       "title": "Модулі",
       "notAvaliable": "Немає модулів, які би використовували Zygisk.",
-      "count": "{count} Zygisk modules",
-      "search": "Search modules",
-      "noResults": "No modules match your search.",
-      "emptyHint": "Install a Zygisk module and reboot to see it here.",
-      "disabled": "Disabled",
-      "pendingRemoval": "Removal pending",
-      "by": "by",
-      "versionCode": "Version code",
-      "path": "Path",
-      "copyId": "Copy ID",
-      "countWorking": "{count} working",
-      "countIssues": "{count} with issues",
+      "count": "{count} модулів Zygisk",
+      "search": "Пошук модулів",
+      "noResults": "Жоден модуль не відповідає пошуку.",
+      "emptyHint": "Установіть модуль Zygisk і перезавантажте, щоб побачити його тут.",
+      "disabled": "Вимкнено",
+      "pendingRemoval": "Очікує видалення",
+      "by": "від",
+      "versionCode": "Код версії",
+      "path": "Шлях",
+      "copyId": "Копіювати ID",
+      "countWorking": "{count} працюють",
+      "countIssues": "{count} із проблемами",
       "filter": {
-        "all": "All",
-        "working": "Working",
-        "issues": "Issues"
+        "all": "Усі",
+        "working": "Працює",
+        "issues": "Проблеми"
       },
       "status": {
-        "working": "Working",
-        "partial": "Partial",
-        "notLoaded": "Not working",
-        "disabled": "Disabled",
-        "removal": "Removing",
-        "unknown": "Unknown",
-        "pending": "Reboot needed"
+        "working": "Працює",
+        "partial": "Частково",
+        "notLoaded": "Не працює",
+        "disabled": "Вимкнено",
+        "removal": "Видалення",
+        "unknown": "Невідомо",
+        "pending": "Потрібне перезавантаження"
       },
       "reasons": {
-        "noLib": "No Zygisk library for this device ({abi}). The module does not support your architecture.",
-        "daemonDown": "NextZygiskd {bits}-bit is not running, so it could not load this module.",
-        "update": "An update is pending. Reboot to apply it.",
-        "failed": "Not loaded in {bits}-bit. It failed to load, was installed after boot, or was rejected. Reboot, then check the logs.",
-        "installed": "Installed. Reboot to activate it."
+        "noLib": "Немає бібліотеки Zygisk для цього пристрою ({abi}). Модуль не підтримує вашу архітектуру.",
+        "daemonDown": "NextZygiskd {bits}-біт не запущено, тому він не зміг завантажити цей модуль.",
+        "update": "Оновлення очікує. Перезавантажте, щоб застосувати його.",
+        "failed": "Не завантажено в {bits}-біт. Не вдалося завантажити, встановлено після завантаження або відхилено. Перезавантажте, потім перевірте журнали.",
+        "installed": "Встановлено. Перезавантажте, щоб увімкнути."
       },
       "lib": {
-        "missing": "Missing",
-        "loaded": "Loaded",
-        "notLoaded": "Not loaded"
+        "missing": "Немає",
+        "loaded": "Завантажено",
+        "notLoaded": "Не завантажено"
       },
-      "updatePending": "Update pending"
+      "updatePending": "Очікує оновлення"
     },
     "settings": {
       "title": "Налаштування",
@@ -242,32 +242,32 @@
       "WebUIDevelopers": "Розробник(и) веб-інтерфейсу",
       "orginalDevelopers": "Розробник(и) оригінального модуля",
       "moduleLicense": "Ліцензія модуля",
-      "basedOn": "Based on",
+      "basedOn": "На основі",
       "accent": {
-        "title": "Accent color",
-        "description": "Pick the highlight color used across the WebUI."
+        "title": "Колір акценту",
+        "description": "Оберіть колір виділення для всієї WebUI."
       },
       "refresh": {
-        "title": "Auto refresh",
-        "description": "How often live pages re-read NextZygisk's state.",
-        "off": "Off"
+        "title": "Автооновлення",
+        "description": "Як часто живі сторінки наново читають стан NextZygisk.",
+        "off": "Вимк."
       },
-      "appearance": "Appearance",
-      "general": "General",
-      "about": "About",
-      "version": "Version",
-      "developer": "Developer",
+      "appearance": "Вигляд",
+      "general": "Загальне",
+      "about": "Про застосунок",
+      "version": "Версія",
+      "developer": "Розробник",
       "mode": {
-        "title": "Mode",
-        "light": "Light",
-        "dark": "Dark",
+        "title": "Режим",
+        "light": "Світла",
+        "dark": "Темна",
         "amoled": "AMOLED",
-        "system": "System"
+        "system": "Система"
       },
       "colors": {
-        "colors": "Colors",
-        "mine": "From your palettes",
-        "soft": "Soft"
+        "colors": "Кольори",
+        "mine": "З ваших палітр",
+        "soft": "М'яка"
       }
     },
     "mini_settings_language": {
@@ -281,43 +281,43 @@
         "amoled": "Amoled-тема",
         "system_based": "Системна тема"
       },
-      "section": "Appearance",
+      "section": "Вигляд",
       "description": {
-        "system_based": "Follows your device's dark mode setting",
-        "dark": "Soft dark grey, easy on the eyes",
-        "amoled": "Pure black, saves battery on OLED screens",
-        "light": "Bright and clean"
+        "system_based": "Відповідає темному режиму пристрою",
+        "dark": "М'який темно-сірий, не втомлює очі",
+        "amoled": "Чистий чорний, береже батарею на екранах OLED",
+        "light": "Яскрава й чиста"
       }
     },
     "mini_actions_logs": {
-      "title": "Live logs",
-      "live": "Live",
-      "paused": "Paused",
-      "pause": "Pause",
-      "clear": "Clear",
-      "save": "Save",
-      "search": "Filter logs",
-      "all": "All",
-      "empty": "No NextZygisk logs right now. Release builds log only when something happens (an app starts with a module, a warning, an error), and Android drops old log lines after a while. An empty list does not mean NextZygisk stopped: the Home page shows whether it works.",
-      "saved": "Saved to {path}",
-      "saveFailed": "Failed to save logs",
-      "resume": "Resume"
+      "title": "Живі журнали",
+      "live": "Наживо",
+      "paused": "Призупинено",
+      "pause": "Пауза",
+      "clear": "Очистити",
+      "save": "Зберегти",
+      "search": "Фільтр журналів",
+      "all": "Усі",
+      "empty": "Зараз немає журналів NextZygisk. Релізні збірки пишуть журнал лише коли щось стається (застосунок стартує з модулем, попередження, помилка), а Android з часом відкидає старі рядки. Порожній список не означає, що NextZygisk зупинився: на головній видно, чи він працює.",
+      "saved": "Збережено в {path}",
+      "saveFailed": "Не вдалося зберегти журнали",
+      "resume": "Продовжити"
     }
   },
   "globals": {
     "unknown": "Невідомо",
-    "copy": "Copy",
-    "copied": "Copied to clipboard",
-    "cancel": "Cancel",
-    "updated": "Updated {time}",
-    "justNow": "just now",
-    "secondsAgo": "{n} ago",
-    "toggleMode": "Switch between light and dark",
-    "close": "Close",
-    "refreshNow": "Refresh",
-    "errorLoadingPage": "Error loading page",
-    "errorChangingPage": "Error while changing page.",
-    "errorSeeLog": "An error occurred. See log file.",
-    "errorLanguageList": "Error getting language list!"
+    "copy": "Копіювати",
+    "copied": "Скопійовано в буфер обміну",
+    "cancel": "Скасувати",
+    "updated": "Оновлено {time}",
+    "justNow": "щойно",
+    "secondsAgo": "{n} тому",
+    "toggleMode": "Перемкнути світлу й темну тему",
+    "close": "Закрити",
+    "refreshNow": "Оновити",
+    "errorLoadingPage": "Помилка завантаження сторінки",
+    "errorChangingPage": "Помилка під час зміни сторінки.",
+    "errorSeeLog": "Сталася помилка. Див. файл журналу.",
+    "errorLanguageList": "Не вдалося отримати список мов!"
   }
 }

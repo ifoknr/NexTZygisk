@@ -21,23 +21,23 @@
         }
       },
       "rootImpls": {
-        "multiple": "Multiple"
+        "multiple": "Birden fazla"
       },
       "hero": {
-        "injected": "{working} of {expected} Zygotes injected",
-        "module": "1 module",
-        "modules": "{count} modules",
-        "noState": "No state reported yet. The monitor may not be running.",
+        "injected": "{expected} Zygotes içinden {working} enjekte edildi",
+        "module": "1 modül",
+        "modules": "{count} modül",
+        "noState": "Henüz durum yok. Monitör çalışmıyor olabilir.",
         "zygotes": "Zygotes",
-        "query": "Query daemon",
-        "logs": "Live logs"
+        "query": "Daemon'u sorgula",
+        "logs": "Canlı günlükler"
       },
       "issues": {
-        "monitor": "Monitor is not tracing",
-        "daemon": "NextZygiskd {bits}-bit",
-        "modules": "{count} Zygisk modules not working",
-        "umountOff": "Root unmount is off",
-        "umountOffBody": "Apps on the denylist can see root mounts unless another module hides them.",
+        "monitor": "Monitör izlemiyor",
+        "daemon": "NextZygiskd {bits} bit",
+        "modules": "{count} Zygisk modülü çalışmıyor",
+        "umountOff": "Root ayırma kapalı",
+        "umountOffBody": "Denylist'teki uygulamalar, başka bir modül gizlemedikçe root bağlarını görebilir.",
         "cacheFallback": "Magisk önbelleği kapalı",
         "cacheFallbackBody": "Veritabanı önbelleği yüklenemedi, bu yüzden NextZygisk magisk'e doğrudan soruyor. Önbellek yeniden yüklenince bu uyarı kalkar.",
         "failedLoad": "Yüklenemedi",
@@ -45,53 +45,53 @@
         "slowBody": "{count} istek 20 ms'den uzun sürdü. Son: {name}"
       },
       "components": {
-        "title": "Components",
-        "monitor": "Monitor",
-        "daemon": "NextZygiskd {bits}-bit",
-        "running": "Running",
-        "notRunning": "Not running",
-        "tracing": "Tracing",
-        "stopping": "Stopping",
-        "stopped": "Stopped",
-        "exited": "Exited",
-        "modules": "Zygisk modules",
-        "viewAll": "View all",
-        "modulesWorking": "{count} working"
+        "title": "Bileşenler",
+        "monitor": "Monitör",
+        "daemon": "NextZygiskd {bits} bit",
+        "running": "Çalışıyor",
+        "notRunning": "Çalışmıyor",
+        "tracing": "İzleniyor",
+        "stopping": "Durduruluyor",
+        "stopped": "Durduruldu",
+        "exited": "Çıktı",
+        "modules": "Zygisk modülleri",
+        "viewAll": "Tümünü gör",
+        "modulesWorking": "{count} çalışıyor"
       },
       "hiding": {
-        "title": "Hiding",
-        "active": "Active",
-        "notLoaded": "Not loaded",
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "none": "No hiding module detected",
-        "noneHint": "Root hiding modules such as Treat Wheel, Shamiko or Zygisk Assistant will show up here with their live status.",
-        "activeUntilRestart": "Active until restart",
-        "removed": "Removed",
-        "removedHint": "Removed, but still loaded. Restart to unload it.",
-        "disabledHint": "Disabled, but still loaded. Restart to unload it.",
-        "updateHint": "An update is waiting and will be installed at restart.",
-        "reinstallHint": "A newer copy is waiting and will reinstall it at restart. Remove it again after restarting.",
+        "title": "Gizleme",
+        "active": "Etkin",
+        "notLoaded": "Yüklenmedi",
+        "enabled": "Etkin",
+        "disabled": "Devre dışı",
+        "none": "Gizleme modülü algılanmadı",
+        "noneHint": "Treat Wheel, Shamiko veya Zygisk Assistant gibi root gizleme modülleri canlı durumlarıyla burada görünür.",
+        "activeUntilRestart": "Yeniden başlatmaya kadar etkin",
+        "removed": "Kaldırıldı",
+        "removedHint": "Kaldırıldı, ama hâlâ yüklü. Kaldırmak için yeniden başlatın.",
+        "disabledHint": "Devre dışı, ama hâlâ yüklü. Kaldırmak için yeniden başlatın.",
+        "updateHint": "Bir güncelleme bekliyor ve yeniden başlatınca yüklenecek.",
+        "reinstallHint": "Daha yeni bir kopya bekliyor ve yeniden başlatınca yeniden yükleyecek. Yeniden başlattıktan sonra tekrar kaldırın.",
         "roles": {
-          "treatwheel": "Hides the Zygisk and root environment",
-          "shamiko": "Hides root and Zygisk",
-          "assistant": "Hides root and Zygisk",
-          "nohello": "Hides root and Zygisk",
-          "tricky": "Keystore and attestation",
-          "pif": "Play Integrity verdicts",
-          "susfs": "Kernel level traces"
+          "treatwheel": "Zygisk ve root ortamını gizler",
+          "shamiko": "Root ve Zygisk'i gizler",
+          "assistant": "Root ve Zygisk'i gizler",
+          "nohello": "Root ve Zygisk'i gizler",
+          "tricky": "Keystore ve onay",
+          "pif": "Play Integrity sonuçları",
+          "susfs": "Çekirdek düzeyinde izler"
         }
       },
       "device": {
-        "title": "Device",
-        "model": "Device",
+        "title": "Cihaz",
+        "model": "Cihaz",
         "sdk": "SDK {sdk}",
-        "patch": "Security patch",
-        "build": "Build",
+        "patch": "Güvenlik yaması",
+        "build": "Derleme",
         "selinux": "SELinux",
         "abi": "ABI",
-        "uptime": "Uptime",
-        "pids": "Processes"
+        "uptime": "Çalışma süresi",
+        "pids": "İşlemler"
       }
     },
     "actions": {
@@ -110,115 +110,115 @@
           "stop": "Durdur",
           "pause": "Duraklat"
         },
-        "description": "Traces init to inject Zygote on every (re)start.",
-        "reason": "Reason",
-        "failed": "Failed to reach the monitor. Is it running?",
+        "description": "Her başlangıç ve yeniden başlangıçta Zygote enjekte etmek için init'i izler.",
+        "reason": "Neden",
+        "failed": "Monitöre ulaşılamadı. Çalışıyor mu?",
         "slowNone": "Yavaş bayrak isteği yok",
         "slowSome": "{count} yavaş bayrak isteği. Son: {name}",
         "failedLoad": "Yüklenemedi: {names}",
         "cacheFallback": "Magisk veritabanı önbelleği magisk --sqlite kullanıyor",
         "confirmExit": {
-          "title": "Stop the monitor?",
-          "message": "The monitor will exit and cannot be started again until reboot. Already injected Zygotes keep working."
+          "title": "Monitörü durdur?",
+          "message": "Monitör çıkacak ve yeniden başlatılana kadar tekrar başlatılamaz. Enjekte edilmiş Zygotes çalışmaya devam eder."
         }
       },
       "daemon": {
         "title": "Daemon",
-        "run": "Query",
-        "description": "Query NextZygiskd for its PID, root implementation and loaded modules.",
-        "notRunning": "NextZygiskd is not responding."
+        "run": "Sorgula",
+        "description": "NextZygiskd'den PID, root uygulaması ve yüklü modülleri sorar.",
+        "notRunning": "NextZygiskd yanıt vermiyor."
       },
       "tools": {
-        "title": "Tools",
+        "title": "Araçlar",
         "logs": {
-          "title": "Live logs",
-          "desc": "Stream NextZygisk logcat with filters"
+          "title": "Canlı günlükler",
+          "desc": "Filtrelerle NextZygisk logcat akışı"
         },
         "export": {
-          "title": "Export diagnostics",
-          "desc": "Save a full report to Download/NextZygisk",
-          "working": "Collecting diagnostics…",
-          "done": "Saved to {path}",
-          "failed": "Failed to export diagnostics"
+          "title": "Tanılamayı dışa aktar",
+          "desc": "Tam raporu Download/NextZygisk konumuna kaydet",
+          "working": "Tanılama toplanıyor…",
+          "done": "{path} konumuna kaydedildi",
+          "failed": "Tanılama dışa aktarılamadı"
         },
         "copyState": {
-          "title": "Copy state",
-          "desc": "Copy state.json to clipboard",
-          "failed": "state.json is not available"
+          "title": "Durumu kopyala",
+          "desc": "state.json dosyasını panoya kopyala",
+          "failed": "state.json kullanılamıyor"
         },
         "copyReport": {
           "title": "Tanıyı kopyala",
           "desc": "Durumu, root'u, modülleri, yavaş istekleri ve uyarıları kopyala"
         },
         "restart": {
-          "title": "Soft reboot",
-          "desc": "Restart Zygote and the Android framework",
-          "confirmTitle": "Restart Zygote?",
-          "confirmMessage": "All apps will close and the Android framework will restart.",
-          "confirm": "Restart"
+          "title": "Yumuşak yeniden başlatma",
+          "desc": "Zygote ve Android çerçevesini yeniden başlat",
+          "confirmTitle": "Zygote yeniden başlatılsın mı?",
+          "confirmMessage": "Tüm uygulamalar kapanacak ve Android çerçevesi yeniden başlayacak.",
+          "confirm": "Tekrar başlat"
         },
         "reboot": {
-          "title": "Reboot",
-          "desc": "Reboot the device",
-          "confirmTitle": "Reboot device?",
-          "confirmMessage": "Your device will reboot now.",
-          "confirm": "Reboot"
+          "title": "Yeniden başlat",
+          "desc": "Cihazı yeniden başlat",
+          "confirmTitle": "Cihaz yeniden başlatılsın mı?",
+          "confirmMessage": "Cihaz şimdi yeniden başlayacak.",
+          "confirm": "Yeniden başlat"
         }
       },
       "umount": {
-        "section": "Hiding",
-        "title": "Root unmount",
-        "on": "On: NextZygisk unmounts root for apps on the denylist. Recommended.",
-        "off": "Off: apps on the denylist can see root mounts unless another module hides them. Applies after reboot.",
-        "confirmTitle": "Turn off root unmount?",
-        "confirmMessage": "Apps on the denylist will be able to see root mounts unless another module unmounts them. Only do this if another module handles unmounting. Takes effect after reboot.",
-        "confirm": "Turn off",
-        "reboot": "Saved. Reboot to apply.",
-        "failed": "Failed to change the setting"
+        "section": "Gizleme",
+        "title": "Root ayırma",
+        "on": "Açık: NextZygisk, denylist'teki uygulamalar için root'u ayırır. Önerilir.",
+        "off": "Kapalı: denylist'teki uygulamalar, başka bir modül gizlemedikçe root bağlarını görebilir. Yeniden başlatınca geçerli olur.",
+        "confirmTitle": "Root ayırmayı kapat?",
+        "confirmMessage": "Başka bir modül ayırmadıkça denylist'teki uygulamalar root bağlarını görebilir. Bunu yalnızca ayırmayı başka bir modül yapıyorsa kapatın. Yeniden başlatınca geçerli olur.",
+        "confirm": "Kapat",
+        "reboot": "Kaydedildi. Uygulamak için yeniden başlatın.",
+        "failed": "Ayar değiştirilemedi"
       }
     },
     "modules": {
       "title": "Modüller",
       "notAvaliable": "Zygisk kullanan hiçbir modül yok.",
-      "count": "{count} Zygisk modules",
-      "search": "Search modules",
-      "noResults": "No modules match your search.",
-      "emptyHint": "Install a Zygisk module and reboot to see it here.",
-      "disabled": "Disabled",
-      "pendingRemoval": "Removal pending",
-      "by": "by",
-      "versionCode": "Version code",
-      "path": "Path",
-      "copyId": "Copy ID",
-      "countWorking": "{count} working",
-      "countIssues": "{count} with issues",
+      "count": "{count} Zygisk modülü",
+      "search": "Modül ara",
+      "noResults": "Aramanızla eşleşen modül yok.",
+      "emptyHint": "Bir Zygisk modülü yükleyip yeniden başlatın, burada görünür.",
+      "disabled": "Devre dışı",
+      "pendingRemoval": "Kaldırma bekliyor",
+      "by": "yazan",
+      "versionCode": "Sürüm kodu",
+      "path": "Yol",
+      "copyId": "Kimliği kopyala",
+      "countWorking": "{count} çalışıyor",
+      "countIssues": "{count} sorunlu",
       "filter": {
-        "all": "All",
-        "working": "Working",
-        "issues": "Issues"
+        "all": "Tümü",
+        "working": "Çalışıyor",
+        "issues": "Sorunlar"
       },
       "status": {
-        "working": "Working",
-        "partial": "Partial",
-        "notLoaded": "Not working",
-        "disabled": "Disabled",
-        "removal": "Removing",
-        "unknown": "Unknown",
-        "pending": "Reboot needed"
+        "working": "Çalışıyor",
+        "partial": "Kısmi",
+        "notLoaded": "Çalışmıyor",
+        "disabled": "Devre dışı",
+        "removal": "Kaldırılıyor",
+        "unknown": "Bilinmiyor",
+        "pending": "Yeniden başlatma gerekli"
       },
       "reasons": {
-        "noLib": "No Zygisk library for this device ({abi}). The module does not support your architecture.",
-        "daemonDown": "NextZygiskd {bits}-bit is not running, so it could not load this module.",
-        "update": "An update is pending. Reboot to apply it.",
-        "failed": "Not loaded in {bits}-bit. It failed to load, was installed after boot, or was rejected. Reboot, then check the logs.",
-        "installed": "Installed. Reboot to activate it."
+        "noLib": "Bu cihaz için Zygisk kitaplığı yok ({abi}). Modül mimarinizi desteklemiyor.",
+        "daemonDown": "NextZygiskd {bits} bit çalışmıyor, bu yüzden bu modülü yükleyemedi.",
+        "update": "Bir güncelleme bekliyor. Uygulamak için yeniden başlatın.",
+        "failed": "{bits} bitte yüklenmedi. Yüklenemedi, açılıştan sonra kuruldu veya reddedildi. Yeniden başlatın, sonra günlükleri kontrol edin.",
+        "installed": "Yüklendi. Etkinleştirmek için yeniden başlatın."
       },
       "lib": {
-        "missing": "Missing",
-        "loaded": "Loaded",
-        "notLoaded": "Not loaded"
+        "missing": "Yok",
+        "loaded": "Yüklü",
+        "notLoaded": "Yüklenmedi"
       },
-      "updatePending": "Update pending"
+      "updatePending": "Güncelleme bekliyor"
     },
     "settings": {
       "title": "Ayarlar",
@@ -242,32 +242,32 @@
       "WebUIDevelopers": "WebUI Geliştirici(leri)",
       "orginalDevelopers": "Orijinal Modül Geliştirici(leri)",
       "moduleLicense": "Modül Lisansı",
-      "basedOn": "Based on",
+      "basedOn": "Temel alınan",
       "accent": {
-        "title": "Accent color",
-        "description": "Pick the highlight color used across the WebUI."
+        "title": "Vurgu rengi",
+        "description": "WebUI genelinde kullanılan vurgu rengini seçin."
       },
       "refresh": {
-        "title": "Auto refresh",
-        "description": "How often live pages re-read NextZygisk's state.",
-        "off": "Off"
+        "title": "Otomatik yenileme",
+        "description": "Canlı sayfaların NextZygisk durumunu ne sıklıkla yeniden okuduğu.",
+        "off": "Kapalı"
       },
-      "appearance": "Appearance",
-      "general": "General",
-      "about": "About",
-      "version": "Version",
-      "developer": "Developer",
+      "appearance": "Görünüm",
+      "general": "Genel",
+      "about": "Hakkında",
+      "version": "Sürüm",
+      "developer": "Geliştirici",
       "mode": {
-        "title": "Mode",
-        "light": "Light",
-        "dark": "Dark",
+        "title": "Mod",
+        "light": "Açık",
+        "dark": "Koyu",
         "amoled": "AMOLED",
-        "system": "System"
+        "system": "Sistem"
       },
       "colors": {
-        "colors": "Colors",
-        "mine": "From your palettes",
-        "soft": "Soft"
+        "colors": "Renkler",
+        "mine": "Paletlerinizden",
+        "soft": "Yumuşak"
       }
     },
     "mini_settings_language": {
@@ -281,43 +281,43 @@
         "amoled": "Amoled Tema",
         "system_based": "Sisteme Göre Tema"
       },
-      "section": "Appearance",
+      "section": "Görünüm",
       "description": {
-        "system_based": "Follows your device's dark mode setting",
-        "dark": "Soft dark grey, easy on the eyes",
-        "amoled": "Pure black, saves battery on OLED screens",
-        "light": "Bright and clean"
+        "system_based": "Cihazın koyu mod ayarını izler",
+        "dark": "Yumuşak koyu gri, göz yormaz",
+        "amoled": "Saf siyah, OLED ekranlarda pil tasarrufu sağlar",
+        "light": "Parlak ve sade"
       }
     },
     "mini_actions_logs": {
-      "title": "Live logs",
-      "live": "Live",
-      "paused": "Paused",
-      "pause": "Pause",
-      "clear": "Clear",
-      "save": "Save",
-      "search": "Filter logs",
-      "all": "All",
-      "empty": "No NextZygisk logs right now. Release builds log only when something happens (an app starts with a module, a warning, an error), and Android drops old log lines after a while. An empty list does not mean NextZygisk stopped: the Home page shows whether it works.",
-      "saved": "Saved to {path}",
-      "saveFailed": "Failed to save logs",
-      "resume": "Resume"
+      "title": "Canlı günlükler",
+      "live": "Canlı",
+      "paused": "Duraklatıldı",
+      "pause": "Duraklat",
+      "clear": "Temizle",
+      "save": "Kaydet",
+      "search": "Günlükleri süz",
+      "all": "Tümü",
+      "empty": "Şu an NextZygisk günlüğü yok. Sürüm derlemeleri yalnızca bir şey olduğunda yazar (bir uygulama modülle başlar, uyarı, hata) ve Android eski satırları bir süre sonra atar. Boş liste NextZygisk'in durduğu anlamına gelmez: Ana sayfa çalışıp çalışmadığını gösterir.",
+      "saved": "{path} konumuna kaydedildi",
+      "saveFailed": "Günlükler kaydedilemedi",
+      "resume": "Sürdür"
     }
   },
   "globals": {
     "unknown": "Bilinmiyor",
-    "copy": "Copy",
-    "copied": "Copied to clipboard",
-    "cancel": "Cancel",
-    "updated": "Updated {time}",
-    "justNow": "just now",
-    "secondsAgo": "{n} ago",
-    "toggleMode": "Switch between light and dark",
-    "close": "Close",
-    "refreshNow": "Refresh",
-    "errorLoadingPage": "Error loading page",
-    "errorChangingPage": "Error while changing page.",
-    "errorSeeLog": "An error occurred. See log file.",
-    "errorLanguageList": "Error getting language list!"
+    "copy": "Kopyala",
+    "copied": "Panoya kopyalandı",
+    "cancel": "İptal",
+    "updated": "Güncellendi: {time}",
+    "justNow": "az önce",
+    "secondsAgo": "{n} önce",
+    "toggleMode": "Açık ve koyu arasında geç",
+    "close": "Kapat",
+    "refreshNow": "Yenile",
+    "errorLoadingPage": "Sayfa yüklenemedi",
+    "errorChangingPage": "Sayfa değiştirilirken hata oluştu.",
+    "errorSeeLog": "Bir hata oluştu. Günlük dosyasına bakın.",
+    "errorLanguageList": "Dil listesi alınamadı!"
   }
 }

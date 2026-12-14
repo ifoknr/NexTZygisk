@@ -21,23 +21,23 @@
         }
       },
       "rootImpls": {
-        "multiple": "Multiple"
+        "multiple": "複数"
       },
       "hero": {
-        "injected": "{working} of {expected} Zygotes injected",
-        "module": "1 module",
-        "modules": "{count} modules",
-        "noState": "No state reported yet. The monitor may not be running.",
+        "injected": "Zygotes {expected} 個中 {working} 個をインジェクト済み",
+        "module": "モジュール 1 個",
+        "modules": "モジュール {count} 個",
+        "noState": "まだ状態が報告されていません。モニターが動いていない可能性があります。",
         "zygotes": "Zygotes",
-        "query": "Query daemon",
-        "logs": "Live logs"
+        "query": "デーモンを照会",
+        "logs": "ライブログ"
       },
       "issues": {
-        "monitor": "Monitor is not tracing",
-        "daemon": "NextZygiskd {bits}-bit",
-        "modules": "{count} Zygisk modules not working",
-        "umountOff": "Root unmount is off",
-        "umountOffBody": "Apps on the denylist can see root mounts unless another module hides them.",
+        "monitor": "モニターはトレースしていません",
+        "daemon": "NextZygiskd {bits} ビット",
+        "modules": "動作していない Zygisk モジュール {count} 個",
+        "umountOff": "root アンマウントはオフです",
+        "umountOffBody": "拒否リストのアプリは、別のモジュールが隠さない限り root マウントを認識できます。",
         "cacheFallback": "Magisk キャッシュはオフです",
         "cacheFallbackBody": "データベースのキャッシュを読み込めなかったため、NextZygisk は magisk に直接問い合わせています。再読み込みに成功するとこの警告は消えます。",
         "failedLoad": "読み込みに失敗",
@@ -45,53 +45,53 @@
         "slowBody": "{count} 件が 20 ミリ秒を超えました。最後: {name}"
       },
       "components": {
-        "title": "Components",
-        "monitor": "Monitor",
-        "daemon": "NextZygiskd {bits}-bit",
-        "running": "Running",
-        "notRunning": "Not running",
-        "tracing": "Tracing",
-        "stopping": "Stopping",
-        "stopped": "Stopped",
-        "exited": "Exited",
-        "modules": "Zygisk modules",
-        "viewAll": "View all",
-        "modulesWorking": "{count} working"
+        "title": "コンポーネント",
+        "monitor": "モニター",
+        "daemon": "NextZygiskd {bits} ビット",
+        "running": "実行中",
+        "notRunning": "未実行",
+        "tracing": "トレース中",
+        "stopping": "停止中",
+        "stopped": "停止済み",
+        "exited": "終了",
+        "modules": "Zygisk モジュール",
+        "viewAll": "すべて表示",
+        "modulesWorking": "{count} 個が動作中"
       },
       "hiding": {
-        "title": "Hiding",
-        "active": "Active",
-        "notLoaded": "Not loaded",
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "none": "No hiding module detected",
-        "noneHint": "Root hiding modules such as Treat Wheel, Shamiko or Zygisk Assistant will show up here with their live status.",
-        "activeUntilRestart": "Active until restart",
-        "removed": "Removed",
-        "removedHint": "Removed, but still loaded. Restart to unload it.",
-        "disabledHint": "Disabled, but still loaded. Restart to unload it.",
-        "updateHint": "An update is waiting and will be installed at restart.",
-        "reinstallHint": "A newer copy is waiting and will reinstall it at restart. Remove it again after restarting.",
+        "title": "隠蔽",
+        "active": "有効",
+        "notLoaded": "未読込",
+        "enabled": "有効",
+        "disabled": "無効",
+        "none": "隠蔽モジュールは見つかりません",
+        "noneHint": "Treat Wheel、Shamiko、Zygisk Assistant などの root 隠蔽モジュールが、現在の状態とともにここに表示されます。",
+        "activeUntilRestart": "再起動まで有効",
+        "removed": "削除済み",
+        "removedHint": "削除済みですが、まだ読み込まれています。アンロードするには再起動してください。",
+        "disabledHint": "無効ですが、まだ読み込まれています。アンロードするには再起動してください。",
+        "updateHint": "アップデートが待機中で、再起動時にインストールされます。",
+        "reinstallHint": "新しいコピーが待機しており、再起動時に再インストールされます。再起動後にもう一度削除してください。",
         "roles": {
-          "treatwheel": "Hides the Zygisk and root environment",
-          "shamiko": "Hides root and Zygisk",
-          "assistant": "Hides root and Zygisk",
-          "nohello": "Hides root and Zygisk",
-          "tricky": "Keystore and attestation",
-          "pif": "Play Integrity verdicts",
-          "susfs": "Kernel level traces"
+          "treatwheel": "Zygisk と root の環境を隠す",
+          "shamiko": "root と Zygisk を隠す",
+          "assistant": "root と Zygisk を隠す",
+          "nohello": "root と Zygisk を隠す",
+          "tricky": "Keystore と証明",
+          "pif": "Play Integrity の判定",
+          "susfs": "カーネルレベルのトレース"
         }
       },
       "device": {
-        "title": "Device",
-        "model": "Device",
+        "title": "デバイス",
+        "model": "デバイス",
         "sdk": "SDK {sdk}",
-        "patch": "Security patch",
-        "build": "Build",
+        "patch": "セキュリティパッチ",
+        "build": "ビルド",
         "selinux": "SELinux",
         "abi": "ABI",
-        "uptime": "Uptime",
-        "pids": "Processes"
+        "uptime": "稼働時間",
+        "pids": "プロセス"
       }
     },
     "actions": {
@@ -110,115 +110,115 @@
           "stop": "停止",
           "pause": "一時停止"
         },
-        "description": "Traces init to inject Zygote on every (re)start.",
-        "reason": "Reason",
-        "failed": "Failed to reach the monitor. Is it running?",
+        "description": "起動と再起動のたびに Zygote へインジェクトするよう init をトレースします。",
+        "reason": "理由",
+        "failed": "モニターに届きません。実行中ですか？",
         "slowNone": "遅いフラグ要求はありません",
         "slowSome": "遅いフラグ要求が {count} 件。最後: {name}",
         "failedLoad": "読み込みに失敗: {names}",
         "cacheFallback": "Magisk のデータベースキャッシュは magisk --sqlite に戻っています",
         "confirmExit": {
-          "title": "Stop the monitor?",
-          "message": "The monitor will exit and cannot be started again until reboot. Already injected Zygotes keep working."
+          "title": "モニターを停止しますか？",
+          "message": "モニターは終了し、再起動するまで再度開始できません。すでにインジェクト済みの Zygotes は動作を続けます。"
         }
       },
       "daemon": {
-        "title": "Daemon",
-        "run": "Query",
-        "description": "Query NextZygiskd for its PID, root implementation and loaded modules.",
-        "notRunning": "NextZygiskd is not responding."
+        "title": "デーモン",
+        "run": "照会",
+        "description": "NextZygiskd に PID、root の実装、読み込み済みモジュールを問い合わせます。",
+        "notRunning": "NextZygiskd が応答しません。"
       },
       "tools": {
-        "title": "Tools",
+        "title": "ツール",
         "logs": {
-          "title": "Live logs",
-          "desc": "Stream NextZygisk logcat with filters"
+          "title": "ライブログ",
+          "desc": "フィルタ付きで NextZygisk の logcat を表示"
         },
         "export": {
-          "title": "Export diagnostics",
-          "desc": "Save a full report to Download/NextZygisk",
-          "working": "Collecting diagnostics…",
-          "done": "Saved to {path}",
-          "failed": "Failed to export diagnostics"
+          "title": "診断情報を書き出す",
+          "desc": "完全なレポートを Download/NextZygisk に保存",
+          "working": "診断情報を収集しています…",
+          "done": "{path} に保存しました",
+          "failed": "診断情報を書き出せませんでした"
         },
         "copyState": {
-          "title": "Copy state",
-          "desc": "Copy state.json to clipboard",
-          "failed": "state.json is not available"
+          "title": "状態をコピー",
+          "desc": "state.json をクリップボードにコピー",
+          "failed": "state.json は利用できません"
         },
         "copyReport": {
           "title": "診断をコピー",
           "desc": "状態、root、モジュール、遅い要求、警告をコピーします"
         },
         "restart": {
-          "title": "Soft reboot",
-          "desc": "Restart Zygote and the Android framework",
-          "confirmTitle": "Restart Zygote?",
-          "confirmMessage": "All apps will close and the Android framework will restart.",
-          "confirm": "Restart"
+          "title": "ソフト再起動",
+          "desc": "Zygote と Android フレームワークを再起動",
+          "confirmTitle": "Zygote を再起動しますか？",
+          "confirmMessage": "すべてのアプリが終了し、Android フレームワークが再起動します。",
+          "confirm": "再起動"
         },
         "reboot": {
-          "title": "Reboot",
-          "desc": "Reboot the device",
-          "confirmTitle": "Reboot device?",
-          "confirmMessage": "Your device will reboot now.",
-          "confirm": "Reboot"
+          "title": "再起動",
+          "desc": "デバイスを再起動",
+          "confirmTitle": "デバイスを再起動しますか？",
+          "confirmMessage": "デバイスを今すぐ再起動します。",
+          "confirm": "再起動"
         }
       },
       "umount": {
-        "section": "Hiding",
-        "title": "Root unmount",
-        "on": "On: NextZygisk unmounts root for apps on the denylist. Recommended.",
-        "off": "Off: apps on the denylist can see root mounts unless another module hides them. Applies after reboot.",
-        "confirmTitle": "Turn off root unmount?",
-        "confirmMessage": "Apps on the denylist will be able to see root mounts unless another module unmounts them. Only do this if another module handles unmounting. Takes effect after reboot.",
-        "confirm": "Turn off",
-        "reboot": "Saved. Reboot to apply.",
-        "failed": "Failed to change the setting"
+        "section": "隠蔽",
+        "title": "root アンマウント",
+        "on": "オン: NextZygisk が拒否リストのアプリから root をアンマウントします。推奨。",
+        "off": "オフ: 拒否リストのアプリは、別のモジュールが隠さない限り root マウントを認識できます。再起動後に反映されます。",
+        "confirmTitle": "root アンマウントをオフにしますか？",
+        "confirmMessage": "別のモジュールがアンマウントしない限り、拒否リストのアプリは root マウントを認識できます。アンマウントを別のモジュールが担う場合だけオフにしてください。再起動後に反映されます。",
+        "confirm": "オフにする",
+        "reboot": "保存しました。適用するには再起動してください。",
+        "failed": "設定を変更できませんでした"
       }
     },
     "modules": {
       "title": "モジュール",
       "notAvaliable": "Zygisk を使用するモジュールはありません。",
-      "count": "{count} Zygisk modules",
-      "search": "Search modules",
-      "noResults": "No modules match your search.",
-      "emptyHint": "Install a Zygisk module and reboot to see it here.",
-      "disabled": "Disabled",
-      "pendingRemoval": "Removal pending",
-      "by": "by",
-      "versionCode": "Version code",
-      "path": "Path",
-      "copyId": "Copy ID",
-      "countWorking": "{count} working",
-      "countIssues": "{count} with issues",
+      "count": "Zygisk モジュール {count} 個",
+      "search": "モジュールを検索",
+      "noResults": "検索に一致するモジュールはありません。",
+      "emptyHint": "Zygisk モジュールを入れて再起動すると、ここに表示されます。",
+      "disabled": "無効",
+      "pendingRemoval": "削除待ち",
+      "by": "より",
+      "versionCode": "バージョンコード",
+      "path": "パス",
+      "copyId": "IDをコピー",
+      "countWorking": "{count} 個が動作中",
+      "countIssues": "問題あり {count} 個",
       "filter": {
-        "all": "All",
-        "working": "Working",
-        "issues": "Issues"
+        "all": "すべて",
+        "working": "動作中",
+        "issues": "問題"
       },
       "status": {
-        "working": "Working",
-        "partial": "Partial",
-        "notLoaded": "Not working",
-        "disabled": "Disabled",
-        "removal": "Removing",
-        "unknown": "Unknown",
-        "pending": "Reboot needed"
+        "working": "動作中",
+        "partial": "一部",
+        "notLoaded": "未動作",
+        "disabled": "無効",
+        "removal": "削除中",
+        "unknown": "不明",
+        "pending": "再起動が必要"
       },
       "reasons": {
-        "noLib": "No Zygisk library for this device ({abi}). The module does not support your architecture.",
-        "daemonDown": "NextZygiskd {bits}-bit is not running, so it could not load this module.",
-        "update": "An update is pending. Reboot to apply it.",
-        "failed": "Not loaded in {bits}-bit. It failed to load, was installed after boot, or was rejected. Reboot, then check the logs.",
-        "installed": "Installed. Reboot to activate it."
+        "noLib": "このデバイス用の Zygisk ライブラリがありません（{abi}）。このモジュールはお使いのアーキテクチャに対応していません。",
+        "daemonDown": "NextZygiskd {bits} ビットが動いていないため、このモジュールを読み込めませんでした。",
+        "update": "アップデートが保留中です。適用するには再起動してください。",
+        "failed": "{bits} ビットでは読み込まれていません。読み込み失敗、起動後のインストール、または拒否です。再起動してからログを確認してください。",
+        "installed": "インストール済み。有効にするには再起動してください。"
       },
       "lib": {
-        "missing": "Missing",
-        "loaded": "Loaded",
-        "notLoaded": "Not loaded"
+        "missing": "なし",
+        "loaded": "読込済み",
+        "notLoaded": "未読込"
       },
-      "updatePending": "Update pending"
+      "updatePending": "アップデート待ち"
     },
     "settings": {
       "title": "設定",
@@ -242,32 +242,32 @@
       "WebUIDevelopers": "WebUI の開発者",
       "orginalDevelopers": "オリジナルのモジュールの開発者",
       "moduleLicense": "モジュールのライセンス",
-      "basedOn": "Based on",
+      "basedOn": "ベース",
       "accent": {
-        "title": "Accent color",
-        "description": "Pick the highlight color used across the WebUI."
+        "title": "アクセントカラー",
+        "description": "WebUI 全体で使う強調色を選びます。"
       },
       "refresh": {
-        "title": "Auto refresh",
-        "description": "How often live pages re-read NextZygisk's state.",
-        "off": "Off"
+        "title": "自動更新",
+        "description": "ライブページが NextZygisk の状態を読み直す間隔です。",
+        "off": "オフ"
       },
-      "appearance": "Appearance",
-      "general": "General",
-      "about": "About",
-      "version": "Version",
-      "developer": "Developer",
+      "appearance": "外観",
+      "general": "一般",
+      "about": "情報",
+      "version": "バージョン",
+      "developer": "開発者",
       "mode": {
-        "title": "Mode",
-        "light": "Light",
-        "dark": "Dark",
+        "title": "モード",
+        "light": "ライト",
+        "dark": "ダーク",
         "amoled": "AMOLED",
-        "system": "System"
+        "system": "システム"
       },
       "colors": {
-        "colors": "Colors",
-        "mine": "From your palettes",
-        "soft": "Soft"
+        "colors": "色",
+        "mine": "自分のパレットから",
+        "soft": "ソフト"
       }
     },
     "mini_settings_language": {
@@ -281,43 +281,43 @@
         "amoled": "Amoled テーマ",
         "system_based": "システムに基づくテーマ"
       },
-      "section": "Appearance",
+      "section": "外観",
       "description": {
-        "system_based": "Follows your device's dark mode setting",
-        "dark": "Soft dark grey, easy on the eyes",
-        "amoled": "Pure black, saves battery on OLED screens",
-        "light": "Bright and clean"
+        "system_based": "デバイスのダークモード設定に従います",
+        "dark": "やわらかいダークグレーで、目にやさしい",
+        "amoled": "純黒。OLED 画面の電池を節約します",
+        "light": "明るくすっきり"
       }
     },
     "mini_actions_logs": {
-      "title": "Live logs",
-      "live": "Live",
-      "paused": "Paused",
-      "pause": "Pause",
-      "clear": "Clear",
-      "save": "Save",
-      "search": "Filter logs",
-      "all": "All",
-      "empty": "No NextZygisk logs right now. Release builds log only when something happens (an app starts with a module, a warning, an error), and Android drops old log lines after a while. An empty list does not mean NextZygisk stopped: the Home page shows whether it works.",
-      "saved": "Saved to {path}",
-      "saveFailed": "Failed to save logs",
-      "resume": "Resume"
+      "title": "ライブログ",
+      "live": "ライブ",
+      "paused": "一時停止中",
+      "pause": "一時停止",
+      "clear": "クリア",
+      "save": "保存",
+      "search": "ログを絞り込み",
+      "all": "すべて",
+      "empty": "今は NextZygisk のログがありません。リリースビルドは何かが起きたときだけ記録します（モジュール付きでアプリが起動、警告、エラー）。Android は古い行をしばらくすると捨てます。一覧が空でも NextZygisk が止まったわけではありません。ホームで動作状況を確認できます。",
+      "saved": "{path} に保存しました",
+      "saveFailed": "ログを保存できませんでした",
+      "resume": "再開"
     }
   },
   "globals": {
     "unknown": "不明",
-    "copy": "Copy",
-    "copied": "Copied to clipboard",
-    "cancel": "Cancel",
-    "updated": "Updated {time}",
-    "justNow": "just now",
-    "secondsAgo": "{n} ago",
-    "toggleMode": "Switch between light and dark",
-    "close": "Close",
-    "refreshNow": "Refresh",
-    "errorLoadingPage": "Error loading page",
-    "errorChangingPage": "Error while changing page.",
-    "errorSeeLog": "An error occurred. See log file.",
-    "errorLanguageList": "Error getting language list!"
+    "copy": "コピー",
+    "copied": "クリップボードにコピーしました",
+    "cancel": "キャンセル",
+    "updated": "{time}に更新",
+    "justNow": "たった今",
+    "secondsAgo": "{n}前",
+    "toggleMode": "ライトとダークを切り替え",
+    "close": "閉じる",
+    "refreshNow": "更新",
+    "errorLoadingPage": "ページを読み込めません",
+    "errorChangingPage": "ページの切り替え中にエラーが発生しました。",
+    "errorSeeLog": "エラーが発生しました。ログファイルを確認してください。",
+    "errorLanguageList": "言語一覧を取得できませんでした"
   }
 }

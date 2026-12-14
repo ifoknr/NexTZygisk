@@ -21,23 +21,23 @@
         }
       },
       "rootImpls": {
-        "multiple": "Multiple"
+        "multiple": "Nhiều"
       },
       "hero": {
-        "injected": "{working} of {expected} Zygotes injected",
-        "module": "1 module",
-        "modules": "{count} modules",
-        "noState": "No state reported yet. The monitor may not be running.",
+        "injected": "Đã can thiệp {working}/{expected} Zygotes",
+        "module": "1 mô-đun",
+        "modules": "{count} mô-đun",
+        "noState": "Chưa có trạng thái. Monitor có thể không chạy.",
         "zygotes": "Zygotes",
-        "query": "Query daemon",
-        "logs": "Live logs"
+        "query": "Truy vấn daemon",
+        "logs": "Nhật ký trực tiếp"
       },
       "issues": {
-        "monitor": "Monitor is not tracing",
+        "monitor": "Monitor không theo dõi",
         "daemon": "NextZygiskd {bits}-bit",
-        "modules": "{count} Zygisk modules not working",
-        "umountOff": "Root unmount is off",
-        "umountOffBody": "Apps on the denylist can see root mounts unless another module hides them.",
+        "modules": "{count} mô-đun Zygisk không hoạt động",
+        "umountOff": "Gỡ mount root đang tắt",
+        "umountOffBody": "Ứng dụng trong danh sách từ chối có thể thấy mount root, trừ khi mô-đun khác ẩn chúng.",
         "cacheFallback": "Bộ nhớ đệm Magisk đang tắt",
         "cacheFallbackBody": "Không tải được bộ nhớ đệm cơ sở dữ liệu, nên NextZygisk hỏi magisk trực tiếp. Cảnh báo này biến mất sau khi tải lại thành công.",
         "failedLoad": "Tải thất bại",
@@ -45,53 +45,53 @@
         "slowBody": "{count} yêu cầu lâu hơn 20 ms. Gần nhất: {name}"
       },
       "components": {
-        "title": "Components",
+        "title": "Thành phần",
         "monitor": "Monitor",
         "daemon": "NextZygiskd {bits}-bit",
-        "running": "Running",
-        "notRunning": "Not running",
-        "tracing": "Tracing",
-        "stopping": "Stopping",
-        "stopped": "Stopped",
-        "exited": "Exited",
-        "modules": "Zygisk modules",
-        "viewAll": "View all",
-        "modulesWorking": "{count} working"
+        "running": "Đang chạy",
+        "notRunning": "Không chạy",
+        "tracing": "Đang theo dõi",
+        "stopping": "Đang dừng",
+        "stopped": "Đã dừng",
+        "exited": "Đã thoát",
+        "modules": "Mô-đun Zygisk",
+        "viewAll": "Xem tất cả",
+        "modulesWorking": "{count} đang hoạt động"
       },
       "hiding": {
-        "title": "Hiding",
-        "active": "Active",
-        "notLoaded": "Not loaded",
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "none": "No hiding module detected",
-        "noneHint": "Root hiding modules such as Treat Wheel, Shamiko or Zygisk Assistant will show up here with their live status.",
-        "activeUntilRestart": "Active until restart",
-        "removed": "Removed",
-        "removedHint": "Removed, but still loaded. Restart to unload it.",
-        "disabledHint": "Disabled, but still loaded. Restart to unload it.",
-        "updateHint": "An update is waiting and will be installed at restart.",
-        "reinstallHint": "A newer copy is waiting and will reinstall it at restart. Remove it again after restarting.",
+        "title": "Ẩn",
+        "active": "Đang hoạt động",
+        "notLoaded": "Chưa tải",
+        "enabled": "Đã bật",
+        "disabled": "Đã tắt",
+        "none": "Không thấy mô-đun ẩn",
+        "noneHint": "Các mô-đun ẩn root như Treat Wheel, Shamiko hoặc Zygisk Assistant sẽ hiện ở đây cùng trạng thái trực tiếp.",
+        "activeUntilRestart": "Còn hoạt động đến khi khởi động lại",
+        "removed": "Đã gỡ",
+        "removedHint": "Đã gỡ nhưng vẫn được tải. Khởi động lại để gỡ tải.",
+        "disabledHint": "Đã tắt nhưng vẫn được tải. Khởi động lại để gỡ.",
+        "updateHint": "Bản cập nhật đang chờ và sẽ được cài khi khởi động lại.",
+        "reinstallHint": "Một bản sao mới hơn đang chờ và sẽ cài lại khi khởi động lại. Hãy gỡ lần nữa sau khi khởi động lại.",
         "roles": {
-          "treatwheel": "Hides the Zygisk and root environment",
-          "shamiko": "Hides root and Zygisk",
-          "assistant": "Hides root and Zygisk",
-          "nohello": "Hides root and Zygisk",
-          "tricky": "Keystore and attestation",
-          "pif": "Play Integrity verdicts",
-          "susfs": "Kernel level traces"
+          "treatwheel": "Ẩn môi trường Zygisk và root",
+          "shamiko": "Ẩn root và Zygisk",
+          "assistant": "Ẩn root và Zygisk",
+          "nohello": "Ẩn root và Zygisk",
+          "tricky": "Keystore và chứng thực",
+          "pif": "Kết luận Play Integrity",
+          "susfs": "Dấu vết cấp kernel"
         }
       },
       "device": {
-        "title": "Device",
-        "model": "Device",
+        "title": "Thiết bị",
+        "model": "Thiết bị",
         "sdk": "SDK {sdk}",
-        "patch": "Security patch",
-        "build": "Build",
+        "patch": "Bản vá bảo mật",
+        "build": "Bản dựng",
         "selinux": "SELinux",
         "abi": "ABI",
-        "uptime": "Uptime",
-        "pids": "Processes"
+        "uptime": "Thời gian hoạt động",
+        "pids": "Tiến trình"
       }
     },
     "actions": {
@@ -110,115 +110,115 @@
           "stop": "Dừng",
           "pause": "Tạm Dừng"
         },
-        "description": "Traces init to inject Zygote on every (re)start.",
-        "reason": "Reason",
-        "failed": "Failed to reach the monitor. Is it running?",
+        "description": "Theo dõi init để can thiệp Zygote mỗi lần khởi động và khởi động lại.",
+        "reason": "Lý do",
+        "failed": "Không liên lạc được với Monitor. Nó có đang chạy không?",
         "slowNone": "Không có yêu cầu cờ chậm",
         "slowSome": "{count} yêu cầu cờ chậm. Gần nhất: {name}",
         "failedLoad": "Tải thất bại: {names}",
         "cacheFallback": "Bộ nhớ đệm cơ sở dữ liệu Magisk đã chuyển sang magisk --sqlite",
         "confirmExit": {
-          "title": "Stop the monitor?",
-          "message": "The monitor will exit and cannot be started again until reboot. Already injected Zygotes keep working."
+          "title": "Dừng Monitor?",
+          "message": "Monitor sẽ thoát và không khởi động lại được cho đến khi khởi động lại máy. Các Zygotes đã can thiệp vẫn hoạt động."
         }
       },
       "daemon": {
         "title": "Daemon",
-        "run": "Query",
-        "description": "Query NextZygiskd for its PID, root implementation and loaded modules.",
-        "notRunning": "NextZygiskd is not responding."
+        "run": "Truy vấn",
+        "description": "Hỏi NextZygiskd về PID, cách triển khai root và các mô-đun đã tải.",
+        "notRunning": "NextZygiskd không phản hồi."
       },
       "tools": {
-        "title": "Tools",
+        "title": "Công cụ",
         "logs": {
-          "title": "Live logs",
-          "desc": "Stream NextZygisk logcat with filters"
+          "title": "Nhật ký trực tiếp",
+          "desc": "Xem logcat NextZygisk kèm bộ lọc"
         },
         "export": {
-          "title": "Export diagnostics",
-          "desc": "Save a full report to Download/NextZygisk",
-          "working": "Collecting diagnostics…",
-          "done": "Saved to {path}",
-          "failed": "Failed to export diagnostics"
+          "title": "Xuất chẩn đoán",
+          "desc": "Lưu báo cáo đầy đủ vào Download/NextZygisk",
+          "working": "Đang thu thập chẩn đoán…",
+          "done": "Đã lưu vào {path}",
+          "failed": "Không xuất được chẩn đoán"
         },
         "copyState": {
-          "title": "Copy state",
-          "desc": "Copy state.json to clipboard",
-          "failed": "state.json is not available"
+          "title": "Sao chép trạng thái",
+          "desc": "Sao chép state.json vào bộ nhớ tạm",
+          "failed": "state.json không có sẵn"
         },
         "copyReport": {
           "title": "Sao chép chẩn đoán",
           "desc": "Sao chép trạng thái, root, mô-đun, yêu cầu chậm và cảnh báo"
         },
         "restart": {
-          "title": "Soft reboot",
-          "desc": "Restart Zygote and the Android framework",
-          "confirmTitle": "Restart Zygote?",
-          "confirmMessage": "All apps will close and the Android framework will restart.",
-          "confirm": "Restart"
+          "title": "Khởi động lại nhẹ",
+          "desc": "Khởi động lại Zygote và framework Android",
+          "confirmTitle": "Khởi động lại Zygote?",
+          "confirmMessage": "Mọi ứng dụng sẽ đóng và framework Android sẽ khởi động lại.",
+          "confirm": "Khởi động lại"
         },
         "reboot": {
-          "title": "Reboot",
-          "desc": "Reboot the device",
-          "confirmTitle": "Reboot device?",
-          "confirmMessage": "Your device will reboot now.",
-          "confirm": "Reboot"
+          "title": "Khởi động lại",
+          "desc": "Khởi động lại thiết bị",
+          "confirmTitle": "Khởi động lại thiết bị?",
+          "confirmMessage": "Thiết bị sẽ khởi động lại ngay.",
+          "confirm": "Khởi động lại"
         }
       },
       "umount": {
-        "section": "Hiding",
-        "title": "Root unmount",
-        "on": "On: NextZygisk unmounts root for apps on the denylist. Recommended.",
-        "off": "Off: apps on the denylist can see root mounts unless another module hides them. Applies after reboot.",
-        "confirmTitle": "Turn off root unmount?",
-        "confirmMessage": "Apps on the denylist will be able to see root mounts unless another module unmounts them. Only do this if another module handles unmounting. Takes effect after reboot.",
-        "confirm": "Turn off",
-        "reboot": "Saved. Reboot to apply.",
-        "failed": "Failed to change the setting"
+        "section": "Ẩn",
+        "title": "Gỡ mount root",
+        "on": "Bật: NextZygisk gỡ mount root cho ứng dụng trong danh sách từ chối. Nên dùng.",
+        "off": "Tắt: ứng dụng trong danh sách từ chối có thể thấy mount root, trừ khi mô-đun khác ẩn chúng. Có hiệu lực sau khi khởi động lại.",
+        "confirmTitle": "Tắt gỡ mount root?",
+        "confirmMessage": "Ứng dụng trong danh sách từ chối sẽ thấy mount root, trừ khi mô-đun khác gỡ chúng. Chỉ tắt khi mô-đun khác lo việc gỡ mount. Có hiệu lực sau khi khởi động lại.",
+        "confirm": "Tắt",
+        "reboot": "Đã lưu. Khởi động lại để áp dụng.",
+        "failed": "Không đổi được cài đặt"
       }
     },
     "modules": {
       "title": "Mô Đun",
       "notAvaliable": "Không có mô-đun nào sử dụng Zygisk ở đây!",
-      "count": "{count} Zygisk modules",
-      "search": "Search modules",
-      "noResults": "No modules match your search.",
-      "emptyHint": "Install a Zygisk module and reboot to see it here.",
-      "disabled": "Disabled",
-      "pendingRemoval": "Removal pending",
-      "by": "by",
-      "versionCode": "Version code",
-      "path": "Path",
-      "copyId": "Copy ID",
-      "countWorking": "{count} working",
-      "countIssues": "{count} with issues",
+      "count": "{count} mô-đun Zygisk",
+      "search": "Tìm mô-đun",
+      "noResults": "Không có mô-đun nào khớp với tìm kiếm.",
+      "emptyHint": "Cài một mô-đun Zygisk và khởi động lại để thấy ở đây.",
+      "disabled": "Đã tắt",
+      "pendingRemoval": "Chờ gỡ",
+      "by": "bởi",
+      "versionCode": "Mã phiên bản",
+      "path": "Đường dẫn",
+      "copyId": "Sao chép ID",
+      "countWorking": "{count} đang hoạt động",
+      "countIssues": "{count} có sự cố",
       "filter": {
-        "all": "All",
-        "working": "Working",
-        "issues": "Issues"
+        "all": "Tất cả",
+        "working": "Đang hoạt động",
+        "issues": "Sự cố"
       },
       "status": {
-        "working": "Working",
-        "partial": "Partial",
-        "notLoaded": "Not working",
-        "disabled": "Disabled",
-        "removal": "Removing",
-        "unknown": "Unknown",
-        "pending": "Reboot needed"
+        "working": "Đang hoạt động",
+        "partial": "Một phần",
+        "notLoaded": "Không hoạt động",
+        "disabled": "Đã tắt",
+        "removal": "Đang gỡ",
+        "unknown": "Không xác định",
+        "pending": "Cần khởi động lại"
       },
       "reasons": {
-        "noLib": "No Zygisk library for this device ({abi}). The module does not support your architecture.",
-        "daemonDown": "NextZygiskd {bits}-bit is not running, so it could not load this module.",
-        "update": "An update is pending. Reboot to apply it.",
-        "failed": "Not loaded in {bits}-bit. It failed to load, was installed after boot, or was rejected. Reboot, then check the logs.",
-        "installed": "Installed. Reboot to activate it."
+        "noLib": "Không có thư viện Zygisk cho thiết bị này ({abi}). Mô-đun không hỗ trợ kiến trúc của bạn.",
+        "daemonDown": "NextZygiskd {bits}-bit không chạy, nên không tải được mô-đun này.",
+        "update": "Có bản cập nhật đang chờ. Khởi động lại để áp dụng.",
+        "failed": "Chưa tải ở {bits}-bit. Tải thất bại, được cài sau khi khởi động, hoặc bị từ chối. Khởi động lại, rồi xem nhật ký.",
+        "installed": "Đã cài. Khởi động lại để kích hoạt."
       },
       "lib": {
-        "missing": "Missing",
-        "loaded": "Loaded",
-        "notLoaded": "Not loaded"
+        "missing": "Thiếu",
+        "loaded": "Đã tải",
+        "notLoaded": "Chưa tải"
       },
-      "updatePending": "Update pending"
+      "updatePending": "Chờ cập nhật"
     },
     "settings": {
       "title": "Cài đặt",
@@ -242,32 +242,32 @@
       "WebUIDevelopers": "Những nhà phát triển WebUI",
       "orginalDevelopers": "Những nhà phát triển mô-đun gốc",
       "moduleLicense": "Giấy phép bản quyền mô-đun",
-      "basedOn": "Based on",
+      "basedOn": "Dựa trên",
       "accent": {
-        "title": "Accent color",
-        "description": "Pick the highlight color used across the WebUI."
+        "title": "Màu nhấn",
+        "description": "Chọn màu nhấn dùng trên toàn bộ WebUI."
       },
       "refresh": {
-        "title": "Auto refresh",
-        "description": "How often live pages re-read NextZygisk's state.",
-        "off": "Off"
+        "title": "Tự làm mới",
+        "description": "Các trang trực tiếp đọc lại trạng thái NextZygisk bao lâu một lần.",
+        "off": "Tắt"
       },
-      "appearance": "Appearance",
-      "general": "General",
-      "about": "About",
-      "version": "Version",
-      "developer": "Developer",
+      "appearance": "Giao diện",
+      "general": "Chung",
+      "about": "Giới thiệu",
+      "version": "Phiên bản",
+      "developer": "Nhà phát triển",
       "mode": {
-        "title": "Mode",
-        "light": "Light",
-        "dark": "Dark",
+        "title": "Chế độ",
+        "light": "Sáng",
+        "dark": "Tối",
         "amoled": "AMOLED",
-        "system": "System"
+        "system": "Hệ thống"
       },
       "colors": {
-        "colors": "Colors",
-        "mine": "From your palettes",
-        "soft": "Soft"
+        "colors": "Màu",
+        "mine": "Từ bảng màu của bạn",
+        "soft": "Mềm"
       }
     },
     "mini_settings_language": {
@@ -281,43 +281,43 @@
         "amoled": "Giao diện Amoled",
         "system_based": "Tự động theo hệ thống"
       },
-      "section": "Appearance",
+      "section": "Giao diện",
       "description": {
-        "system_based": "Follows your device's dark mode setting",
-        "dark": "Soft dark grey, easy on the eyes",
-        "amoled": "Pure black, saves battery on OLED screens",
-        "light": "Bright and clean"
+        "system_based": "Theo cài đặt chế độ tối của thiết bị",
+        "dark": "Xám đậm nhẹ, dễ nhìn",
+        "amoled": "Đen tuyệt đối, tiết kiệm pin trên màn OLED",
+        "light": "Sáng và gọn"
       }
     },
     "mini_actions_logs": {
-      "title": "Live logs",
-      "live": "Live",
-      "paused": "Paused",
-      "pause": "Pause",
-      "clear": "Clear",
-      "save": "Save",
-      "search": "Filter logs",
-      "all": "All",
-      "empty": "No NextZygisk logs right now. Release builds log only when something happens (an app starts with a module, a warning, an error), and Android drops old log lines after a while. An empty list does not mean NextZygisk stopped: the Home page shows whether it works.",
-      "saved": "Saved to {path}",
-      "saveFailed": "Failed to save logs",
-      "resume": "Resume"
+      "title": "Nhật ký trực tiếp",
+      "live": "Trực tiếp",
+      "paused": "Đã tạm dừng",
+      "pause": "Tạm dừng",
+      "clear": "Xóa",
+      "save": "Lưu",
+      "search": "Lọc nhật ký",
+      "all": "Tất cả",
+      "empty": "Hiện không có nhật ký NextZygisk. Bản phát hành chỉ ghi khi có việc xảy ra (ứng dụng khởi động cùng mô-đun, cảnh báo, lỗi), và Android sẽ bỏ các dòng cũ sau một lúc. Danh sách trống không có nghĩa NextZygisk đã dừng: trang chủ cho biết nó có hoạt động không.",
+      "saved": "Đã lưu vào {path}",
+      "saveFailed": "Không lưu được nhật ký",
+      "resume": "Tiếp tục"
     }
   },
   "globals": {
     "unknown": "Không xác định",
-    "copy": "Copy",
-    "copied": "Copied to clipboard",
-    "cancel": "Cancel",
-    "updated": "Updated {time}",
-    "justNow": "just now",
-    "secondsAgo": "{n} ago",
-    "toggleMode": "Switch between light and dark",
-    "close": "Close",
-    "refreshNow": "Refresh",
-    "errorLoadingPage": "Error loading page",
-    "errorChangingPage": "Error while changing page.",
-    "errorSeeLog": "An error occurred. See log file.",
-    "errorLanguageList": "Error getting language list!"
+    "copy": "Sao chép",
+    "copied": "Đã sao chép vào bộ nhớ tạm",
+    "cancel": "Hủy",
+    "updated": "Cập nhật {time}",
+    "justNow": "vừa xong",
+    "secondsAgo": "{n} trước",
+    "toggleMode": "Chuyển giữa sáng và tối",
+    "close": "Đóng",
+    "refreshNow": "Làm mới",
+    "errorLoadingPage": "Lỗi khi tải trang",
+    "errorChangingPage": "Lỗi khi chuyển trang.",
+    "errorSeeLog": "Đã xảy ra lỗi. Xem tệp nhật ký.",
+    "errorLanguageList": "Lỗi khi lấy danh sách ngôn ngữ!"
   }
 }
