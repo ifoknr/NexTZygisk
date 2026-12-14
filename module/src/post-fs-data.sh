@@ -14,7 +14,7 @@ cd "$MODDIR"
 
 if [ "$(which magisk)" ]; then
   for file in ../*; do
-    if [ -d "$file" ] && [ -d "$file/zygisk" ] && ! [ -f "$file/disable" ]; then
+    if [ -d "$file" ] && [ -d "$file/zygisk" ] && ! [ -f "$file/disable" ] && ! [ -f "$file/remove" ]; then
       if [ -f "$file/post-fs-data.sh" ]; then
         cd "$file"
         log -p i -t "zygisk-sh" "Manually trigger post-fs-data.sh for $file"
