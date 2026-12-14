@@ -20,25 +20,30 @@ fi
 
 cd "$MODDIR"
 
+# shellcheck source=script_watchdog.sh
+. "$MODDIR/script_watchdog.sh"
+
 if [ "$(which magisk)" ]; then
   for file in ../*; do
-    if [ -d "$file" ] && [ -d "$file/zygisk" ] && ! [ -f "$file/disable" ]; then
+    if [ -d "$file" ] && [ -d "$file/zygisk" ] && ! [ -f "$file/disable" ] && ! [ -f "$file/remove" ]; then
       if [ -f "$file/service.sh" ]; then
         cd "$file"
         log -p i -t "zygisk-sh" "Manually trigger service.sh for $file"
 
-        # INFO: Don't propagate errexit
+        # INFO: Parallel, but each script still dies after about 10 seconds.
+        #         Waiting below only lasts as long as the slowest one.
         set +e
-
-        sh "$(realpath ./service.sh)" &
-
-        # INFO: Re-enable errexit
+        run_bounded 10 "$file" sh "$(realpath ./service.sh)" &
         set -e
 
         cd "$MODDIR"
       fi
     fi
   done
+
+  set +e
+  wait
+  set -e
 fi
 
 exit 0
