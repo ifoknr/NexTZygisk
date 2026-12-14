@@ -7,6 +7,7 @@
 #include <pthread.h>
 #include <signal.h>
 #include <sys/socket.h>
+#include <sys/time.h>
 
 #include "logging.h"
 #include "misc.h"
@@ -129,7 +130,16 @@ void rezygiskd_drop_process_flags(void) {
   pthread_mutex_unlock(&flags_mu);
 }
 
+static void flags_bound_io(int fd) {
+  struct timeval tv = { .tv_sec = 2, .tv_usec = 0 };
+
+  setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
+  setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &tv, sizeof(tv));
+}
+
 static int flags_exchange(int fd, uid_t uid, const char *process, uint32_t *out) {
+  flags_bound_io(fd);
+
   /* INFO: A peer that closed the socket must return EPIPE, not kill zygote. */
   sigset_t block, old;
   sigemptyset(&block);
