@@ -20,6 +20,7 @@
 
 #include <linux/limits.h>
 #include <sched.h>
+#include <time.h>
 #include <unistd.h>
 
 #include "root_impl/common.h"
@@ -414,6 +415,11 @@ ssize_t read_string(int fd, char *restrict buf, size_t buf_size) {
   return read_bytes;
 }
 
+static long mono_ms(void);
+static bool reap_within(pid_t pid, int *status, long deadline);
+static ssize_t read_within(int fd, void *buf, size_t len, long deadline);
+#define CMD_LIMIT_MS 2000
+
 char *exec_command_output(const char *restrict file, const char *const argv[], size_t max_len) {
   int link[2];
   if (pipe2(link, O_CLOEXEC) == -1) {
@@ -446,7 +452,9 @@ char *exec_command_output(const char *restrict file, const char *const argv[], s
   size_t capacity = 4096 > max_len ? max_len : 4096;
   size_t length = 0;
   bool truncated = false;
+  bool timed_out = false;
   char *output = malloc(capacity);
+  long deadline = mono_ms() + CMD_LIMIT_MS;
 
   while (output) {
     if (length + 1 >= capacity) {
@@ -469,8 +477,13 @@ char *exec_command_output(const char *restrict file, const char *const argv[], s
       capacity = new_capacity;
     }
 
-    ssize_t nbytes = read(link[0], output + length, capacity - length - 1);
+    ssize_t nbytes = read_within(link[0], output + length, capacity - length - 1, deadline);
     if (nbytes == -1 && errno == EINTR) continue;
+    if (nbytes == -1 && errno == ETIMEDOUT) {
+      timed_out = true;
+
+      break;
+    }
     if (nbytes <= 0) break;
 
     length += (size_t)nbytes;
@@ -479,7 +492,15 @@ char *exec_command_output(const char *restrict file, const char *const argv[], s
   close(link[0]);
 
   int status = 0;
-  while (waitpid(pid, &status, 0) == -1 && errno == EINTR);
+  bool finished = reap_within(pid, &status, deadline);
+
+  if (!finished || timed_out) {
+    LOGE("Command %s exceeded %d ms", file, CMD_LIMIT_MS);
+
+    free(output);
+
+    return NULL;
+  }
 
   if (!output) {
     LOGE("Failed to allocate memory for command output");
@@ -642,6 +663,61 @@ bool dir_watch_changed(struct dir_watch *w) {
   return changed;
 }
 
+/* INFO: A hung external command must not freeze app launches. Two seconds, then kill it. */
+static long mono_ms(void) {
+  struct timespec ts;
+  if (clock_gettime(CLOCK_MONOTONIC, &ts) == -1) return 0;
+
+  return (long)ts.tv_sec * 1000L + (long)(ts.tv_nsec / 1000000L);
+}
+
+static bool reap_within(pid_t pid, int *status, long deadline) {
+  for (;;) {
+    pid_t got = waitpid(pid, status, WNOHANG);
+    if (got == pid) return true;
+    if (got == -1) {
+      if (errno == EINTR) continue;
+
+      return false;
+    }
+
+    if (mono_ms() >= deadline) {
+      kill(pid, SIGKILL);
+      while (waitpid(pid, status, 0) == -1 && errno == EINTR);
+
+      return false;
+    }
+
+    struct timespec pause = { .tv_sec = 0, .tv_nsec = 20000000L };
+    nanosleep(&pause, NULL);
+  }
+}
+
+static ssize_t read_within(int fd, void *buf, size_t len, long deadline) {
+  for (;;) {
+    long left = deadline - mono_ms();
+    if (left <= 0) {
+      errno = ETIMEDOUT;
+
+      return -1;
+    }
+
+    struct pollfd pfd = { .fd = fd, .events = POLLIN };
+    int pr = poll(&pfd, 1, left > 250 ? 250 : (int)left);
+    if (pr == -1) {
+      if (errno == EINTR) continue;
+
+      return -1;
+    }
+    if (pr == 0) continue;
+
+    ssize_t n = read(fd, buf, len);
+    if (n == -1 && errno == EINTR) continue;
+
+    return n;
+  }
+}
+
 /* INFO: Cannot use restrict here as execv does not have restrict */
 bool exec_command(char *restrict buf, size_t len, const char *restrict file, const char *const argv[]) {
   int link[2];
@@ -677,14 +753,22 @@ bool exec_command(char *restrict buf, size_t len, const char *restrict file, con
   } else {
     close(link[1]);
 
-    ssize_t nbytes = read(link[0], buf, len);
+    long deadline = mono_ms() + CMD_LIMIT_MS;
+    ssize_t nbytes = read_within(link[0], buf, len, deadline);
     if (nbytes > 0) buf[nbytes - 1] = '\0';
     /* INFO: If something went wrong, at least we must ensure it is NULL-terminated */
     else buf[0] = '\0';
 
-    wait(NULL);
+    int status = 0;
+    bool finished = reap_within(pid, &status, deadline);
 
     close(link[0]);
+
+    if (!finished) {
+      LOGE("Command %s exceeded %d ms", file, CMD_LIMIT_MS);
+
+      return false;
+    }
   }
 
   return true;
