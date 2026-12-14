@@ -62,7 +62,7 @@ static pthread_mutex_t modules_lock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t modules_cv = PTHREAD_COND_INITIALIZER;
 static int companion_jobs = 0;
 static unsigned int zygote_generation = 0;
-static char **daemon_argv = NULL;
+static char *restrict *daemon_argv = NULL;
 
 static bool status_fallback = false;
 static uint32_t status_slow_count = 0;
