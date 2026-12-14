@@ -76,6 +76,8 @@ struct zygisk_context {
   int pid;
   uint32_t flags;
   uint32_t info_flags;
+  /* INFO: Set when GetProcessFlags already ran in this process (zygote, before fork). */
+  bool process_flags_ready;
   uint8_t allowed_fds[MAX_FD_SIZE];
   int exempted_fds[MAX_EXEMPTED_FDS];
   size_t exempted_fds_count;
@@ -998,6 +1000,10 @@ static void rz_fork_pre(struct zygisk_context *ctx) {
   */
   sigmask(SIG_BLOCK, SIGCHLD);
   ctx->pid = old_fork();
+  /* INFO: The child must not keep zygote's daemon socket. Close it before the fd
+             snapshot, so it is not treated as allowed and not left in the app.
+             pthread_atfork does the same inside fork(); this covers that hook. */
+  if (ctx->pid == 0) rezygiskd_drop_process_flags();
   if (ctx->pid != 0 || FLAG_GET(ctx, SKIP_FD_SANITIZATION)) return;
 
   /* INFO: Record all open fds */
@@ -1127,9 +1133,9 @@ static bool load_modules_only(void) {
 
       /* INFO: In case a module failed to load, update the list of available modules
            in ReZygiskd to avoid a mismatch between the loaded modules in ReZygisk
-           Zygote library and the available modules in ReZygiskd. */
-      /* TODO: Update the list of modules for ReZygisk monitor, so that it can update
-                 for WebUI. That is simply cosmetic, though. */
+           Zygote library and the available modules in ReZygiskd. The daemon tells
+           the monitor, which drops the module from state.json so the WebUI stops
+           showing it as loaded. */
       /* INFO: Earlier removals shift ReZygiskd's list, so the failed module sits right
                  after the ones loaded so far, not at its original index. */
       rezygiskd_remove_module(zygisk_module_length);
@@ -1217,8 +1223,11 @@ static void rz_run_modules_post(struct zygisk_context *ctx) {
     LOGD("Modules unloaded: %zu/%zu", modules_unloaded, zygisk_module_length);
 }
 
-static void rz_app_specialize_pre(struct zygisk_context *ctx) {
-  FLAG_SET(ctx, APP_SPECIALIZE);
+/* INFO: Resolve the uid and ask ReZygiskd once. ForkAndSpecialize calls this in
+           zygote before fork, so later specializes reuse that socket. Returns false
+           on the same isolated-service failures that used to skip the rest of pre. */
+static bool rz_fetch_process_flags(struct zygisk_context *ctx) {
+  if (ctx->process_flags_ready) return true;
 
   /* INFO: Isolated services have different UIDs than the main apps. Because
               numerous root implementations base themselves in the UID of the
@@ -1242,7 +1251,7 @@ static void rz_app_specialize_pre(struct zygisk_context *ctx) {
     if (!data_dir) {
       LOGE("Failed to get app data directory");
 
-      return;
+      return false;
     }
 
     struct stat st;
@@ -1251,7 +1260,7 @@ static void rz_app_specialize_pre(struct zygisk_context *ctx) {
 
       (*ctx->env)->ReleaseStringUTFChars(ctx->env, *ctx->args.app->app_data_dir, data_dir);
 
-      return;
+      return false;
     }
 
     uid = st.st_uid;
@@ -1261,6 +1270,22 @@ static void rz_app_specialize_pre(struct zygisk_context *ctx) {
   }
 
   ctx->info_flags = rezygiskd_get_process_flags(uid, ctx->process);
+  ctx->process_flags_ready = true;
+
+  return true;
+}
+
+/* INFO: An app must not keep the daemon socket. A child zygote will fork more
+           apps and reuses the connection, so it keeps it. */
+static void rz_drop_flags_unless_child_zygote(struct zygisk_context *ctx) {
+  bool child_zygote = ctx->args.app->is_child_zygote && *ctx->args.app->is_child_zygote;
+  if (!child_zygote) rezygiskd_drop_process_flags();
+}
+
+static void rz_app_specialize_pre(struct zygisk_context *ctx) {
+  FLAG_SET(ctx, APP_SPECIALIZE);
+
+  if (!rz_fetch_process_flags(ctx)) return;
   /* INFO: To ensure we are really using a clean mount namespace, we use
               the first process it as reference for clean mount namespace,
               before it even does something, so that it will be clean yet
@@ -1348,6 +1373,9 @@ static void rz_nativeSpecializeAppProcess_pre(struct zygisk_context *ctx) {
 static void rz_nativeSpecializeAppProcess_post(struct zygisk_context *ctx) {
   LOGV("post specialize [%s]", ctx->process);
   rz_app_specialize_post(ctx);
+  /* INFO: This process is already the app (USAP). Close the socket opened for
+             its own flags request so it does not leak into the app. */
+  rz_drop_flags_unless_child_zygote(ctx);
 }
 
 static void rz_nativeForkSystemServer_pre(struct zygisk_context *ctx) {
@@ -1377,6 +1405,11 @@ static void rz_nativeForkAndSpecialize_pre(struct zygisk_context *ctx) {
   LOGV("pre forkAndSpecialize [%s]", ctx->process);
   FLAG_SET(ctx, APP_FORK_AND_SPECIALIZE);
 
+  /* INFO: Fetch flags in zygote before fork. This process keeps the daemon
+             socket; rz_fork_pre closes the child's copy. If the fetch fails,
+             the child retries inside specialize pre. */
+  rz_fetch_process_flags(ctx);
+
   rz_fork_pre(ctx);
   if (!is_zygote_child(ctx)) return;
 
@@ -1388,6 +1421,9 @@ static void rz_nativeForkAndSpecialize_post(struct zygisk_context *ctx) {
   if (ctx->pid == 0) {
     LOGV("post forkAndSpecialize [%s]", ctx->process);
     rz_app_specialize_post(ctx);
+    /* INFO: If the child had to open its own socket (the pre-fork fetch failed),
+               do not leave it in the app. Zygote's socket was already closed at fork. */
+    rz_drop_flags_unless_child_zygote(ctx);
   }
 
   rz_fork_post(ctx);

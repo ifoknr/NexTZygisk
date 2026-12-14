@@ -18,6 +18,10 @@ ui_print " "
 ui_print "  Standalone Zygisk  ·  fast  ·  robust  ·  hides accurately"
 ui_print "  Based on ReZygisk by The PerformanC Organization"
 ui_print " "
+ui_print "! A bad build can stop the device from booting."
+ui_print "! Before installing, keep a way to remove modules:"
+ui_print "! safe mode, or your root manager's recovery."
+ui_print " "
 
 if [ "$BOOTMODE" ] && [ "$KSU" ]; then
   ui_print "- Installing from KernelSU app"

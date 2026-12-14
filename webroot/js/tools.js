@@ -13,14 +13,18 @@ import {
   copyText,
   escapeHTML,
   getPtracer,
+  getState,
   haptic,
-  run
+  run,
+  summarizeState,
+  buildDiagnosticReport
 } from './rz.js'
 
 const TOOLS = [
   { id: 'logs', iconName: 'terminal' },
   { id: 'export', iconName: 'download' },
   { id: 'copyState', iconName: 'copy' },
+  { id: 'copyReport', iconName: 'copy' },
   { id: 'restart', iconName: 'rotate-ccw', danger: true },
   { id: 'reboot', iconName: 'power', danger: true }
 ]
@@ -113,6 +117,12 @@ export async function runTool(tool, strings) {
       if (!result.ok) return toast(strings.tools.copyState.failed)
 
       await copyText(result.stdout, strings.copied)
+
+      break
+    }
+    case 'copyReport': {
+      const summary = summarizeState(await getState())
+      await copyText(buildDiagnosticReport(summary), strings.copied)
 
       break
     }

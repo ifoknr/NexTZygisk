@@ -15,6 +15,11 @@ jobs:
           submodules: "recursive"
           fetch-depth: 0
 
+      # INFO: Host checks (denylist matching, module order, boot-script watchdog).
+      #         clean-tests.yml only deletes "(test)" GitHub releases, so these live here.
+      - name: Host tests
+        run: make test
+
       - name: Check shared design kit
         run: sh .github/scripts/kit-check.sh webroot/kit
 

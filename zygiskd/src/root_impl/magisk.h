@@ -13,4 +13,7 @@ bool magisk_uid_is_manager(uid_t uid);
 
 void magisk_new_request(void);
 
+/* INFO: Sticky until a later cache reload succeeds. The daemon publishes it once per change. */
+bool magisk_sqlite_fallback(void);
+
 #endif

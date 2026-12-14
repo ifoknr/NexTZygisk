@@ -151,22 +151,119 @@ static struct packages_config cached_config = { 0 };
 static struct file_stamp cached_config_stamp = { 0 };
 static bool cached_config_valid = false;
 
-static const struct packages_config *_apatch_get_cached_package_config(void) {
-  struct file_stamp stamp;
-  file_stamp_get(APATCH_PACKAGE_CONFIG, &stamp);
+/* INFO: First matching row for a uid wins, same as the old linear scan. Sorted by
+           uid, then by the original index, so binary search can land on that row. */
+struct apatch_uid_ref {
+  uid_t uid;
+  size_t index;
+};
 
-  if (cached_config_valid && file_stamp_equal(&stamp, &cached_config_stamp)) return &cached_config;
+static struct apatch_uid_ref *apatch_uid_index = NULL;
+static size_t apatch_uid_index_len = 0;
+static struct dir_watch apatch_watch = { .fd = -1 };
 
+static int cmp_apatch_uid(const void *a, const void *b) {
+  const struct apatch_uid_ref *ra = a;
+  const struct apatch_uid_ref *rb = b;
+  if (ra->uid < rb->uid) return -1;
+  if (ra->uid > rb->uid) return 1;
+  if (ra->index < rb->index) return -1;
+  if (ra->index > rb->index) return 1;
+
+  return 0;
+}
+
+static void apatch_uid_index_clear(void) {
+  free(apatch_uid_index);
+  apatch_uid_index = NULL;
+  apatch_uid_index_len = 0;
+}
+
+static void apatch_uid_index_build(const struct packages_config *config) {
+  apatch_uid_index_clear();
+  if (config->size == 0) return;
+
+  apatch_uid_index = malloc(config->size * sizeof(*apatch_uid_index));
+  if (!apatch_uid_index) return;
+
+  for (size_t i = 0; i < config->size; i++) {
+    apatch_uid_index[i].uid = config->configs[i].uid;
+    apatch_uid_index[i].index = i;
+  }
+
+  apatch_uid_index_len = config->size;
+  qsort(apatch_uid_index, apatch_uid_index_len, sizeof(*apatch_uid_index), cmp_apatch_uid);
+}
+
+/* INFO: (size_t)-1 when the uid is absent. Otherwise the earliest row, matching
+           the old loop's first hit. */
+static size_t apatch_uid_find(uid_t uid) {
+  size_t lo = 0;
+  size_t hi = apatch_uid_index_len;
+
+  while (lo < hi) {
+    size_t mid = lo + (hi - lo) / 2;
+    if (apatch_uid_index[mid].uid < uid) lo = mid + 1;
+    else hi = mid;
+  }
+
+  if (lo < apatch_uid_index_len && apatch_uid_index[lo].uid == uid) return apatch_uid_index[lo].index;
+
+  return (size_t)-1;
+}
+
+static void apatch_cache_drop(void) {
   if (cached_config_valid) {
     _apatch_free_package_config(&cached_config);
     cached_config_valid = false;
   }
 
+  apatch_uid_index_clear();
+}
+
+static bool apatch_cache_load(void) {
+  if (!_apatch_get_package_config(&cached_config)) return false;
+
+  cached_config_valid = true;
+  apatch_uid_index_build(&cached_config);
+
+  return true;
+}
+
+static void apatch_watch_init(void) {
+  if (apatch_watch.ready || apatch_watch.failed) return;
+
+  const char *names[] = { "package_config" };
+  dir_watch_open(&apatch_watch, "/data/adb/ap", names, 1);
+}
+
+static const struct packages_config *_apatch_get_cached_package_config(void) {
+  apatch_watch_init();
+  if (apatch_watch.ready && !apatch_watch.failed) {
+    bool changed = dir_watch_changed(&apatch_watch);
+    if (!apatch_watch.failed) {
+      if (cached_config_valid && !changed) return &cached_config;
+
+      /* INFO: Events drained before the parse. A write during the parse is seen
+                 on the next request, same as taking the stamp first. */
+      apatch_cache_drop();
+      if (!apatch_cache_load()) return NULL;
+
+      return &cached_config;
+    }
+  }
+
+  struct file_stamp stamp;
+  file_stamp_get(APATCH_PACKAGE_CONFIG, &stamp);
+
+  if (cached_config_valid && file_stamp_equal(&stamp, &cached_config_stamp)) return &cached_config;
+
+  apatch_cache_drop();
+
   /* INFO: Stamp taken before parsing: a concurrent write only triggers one more reload. */
-  if (!_apatch_get_package_config(&cached_config)) return NULL;
+  if (!apatch_cache_load()) return NULL;
 
   cached_config_stamp = stamp;
-  cached_config_valid = true;
 
   return &cached_config;
 }
@@ -174,6 +271,13 @@ static const struct packages_config *_apatch_get_cached_package_config(void) {
 bool apatch_uid_granted_root(uid_t uid) {
   const struct packages_config *config = _apatch_get_cached_package_config();
   if (!config) return false;
+
+  if (apatch_uid_index) {
+    size_t idx = apatch_uid_find(APP_ID(uid));
+    if (idx == (size_t)-1) return false;
+
+    return config->configs[idx].root_granted;
+  }
 
   for (size_t i = 0; i < config->size; i++) {
     if (config->configs[i].uid != APP_ID(uid)) continue;
@@ -188,10 +292,15 @@ bool apatch_uid_should_umount(uid_t uid, const char *const process) {
   const struct packages_config *config = _apatch_get_cached_package_config();
   if (!config) return false;
 
-  for (size_t i = 0; i < config->size; i++) {
-    if (config->configs[i].uid != APP_ID(uid)) continue;
+  if (apatch_uid_index) {
+    size_t idx = apatch_uid_find(APP_ID(uid));
+    if (idx != (size_t)-1) return config->configs[idx].umount_needed;
+  } else {
+    for (size_t i = 0; i < config->size; i++) {
+      if (config->configs[i].uid != APP_ID(uid)) continue;
 
-    return config->configs[i].umount_needed;
+      return config->configs[i].umount_needed;
+    }
   }
 
   /* INFO: Isolated services have different UIDs than the main app, and

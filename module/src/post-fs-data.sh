@@ -9,6 +9,9 @@ fi
 
 cd "$MODDIR"
 
+# shellcheck source=script_watchdog.sh
+. "$MODDIR/script_watchdog.sh"
+
 if [ "$(which magisk)" ]; then
   for file in ../*; do
     if [ -d "$file" ] && [ -d "$file/zygisk" ] && ! [ -f "$file/disable" ]; then
@@ -16,12 +19,10 @@ if [ "$(which magisk)" ]; then
         cd "$file"
         log -p i -t "zygisk-sh" "Manually trigger post-fs-data.sh for $file"
 
-        # INFO: Don't propagate errexit
+        # INFO: Don't propagate errexit. A hung or failing module script must not
+        #         stop NextZygisk from starting. About 10 seconds, then kill it.
         set +e
-
-        sh "$(realpath ./post-fs-data.sh)"
-
-        # INFO: Re-enable errexit
+        run_bounded 10 "$file" sh "$(realpath ./post-fs-data.sh)" || true
         set -e
 
         cd "$MODDIR"

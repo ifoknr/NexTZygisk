@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdbool.h>
 #include <string.h>
 #include <errno.h>
 
@@ -22,6 +23,19 @@ struct companion_module_thread_args {
   int fd;
   zygisk_companion_entry entry;
 };
+
+/* INFO: A module that blocks in its companion entry must not be able to create
+           threads without limit. Past the cap, that one client is dropped. */
+#define COMPANION_MAX_THREADS 32
+
+static int companion_threads = 0;
+static pthread_mutex_t companion_threads_mu = PTHREAD_MUTEX_INITIALIZER;
+
+static void companion_thread_done(void) {
+  pthread_mutex_lock(&companion_threads_mu);
+  if (companion_threads > 0) companion_threads--;
+  pthread_mutex_unlock(&companion_threads_mu);
+}
 
 zygisk_companion_entry load_module(int fd) {
   char path[PATH_MAX];
@@ -58,6 +72,7 @@ void *entry_thread(void *arg) {
     LOGE(" - Failed to get initial client fd stats: %s", strerror(errno));
 
     free(args);
+    companion_thread_done();
 
     return NULL;
   }
@@ -76,15 +91,15 @@ void *entry_thread(void *arg) {
   }
 
   free(args);
+  companion_thread_done();
 
   return NULL;
 }
 
 /* WARNING: Dynamic memory based */
 void companion_entry(int fd) {
-  /* INFO: stdout is a pipe nobody reads once ReZygiskd's helper exits, so any output
-             (our logs, or a module's constructor printing during dlopen) would raise
-             SIGPIPE and kill the companion. Ignore it before anything can print. */
+  /* INFO: stdout is the companion log. Ignore SIGPIPE so a write after that
+             descriptor is closed cannot kill the process during dlopen. */
   struct sigaction sa = { .sa_handler = SIG_IGN };
   sigaction(SIGPIPE, &sa, NULL);
 
@@ -154,10 +169,26 @@ void companion_entry(int fd) {
 
     LOGI("New companion request.\n - Module name: %s\n - Client fd: %d\n", name, client_fd);
 
+    pthread_mutex_lock(&companion_threads_mu);
+    bool capped = companion_threads >= COMPANION_MAX_THREADS;
+    if (!capped) companion_threads++;
+    pthread_mutex_unlock(&companion_threads_mu);
+
+    if (capped) {
+      LOGE(" - Companion thread cap (%d) reached, closing this client", COMPANION_MAX_THREADS);
+
+      free(args);
+      close(client_fd);
+
+      /* INFO: The companion process stays up. Other in-flight entries keep running. */
+      continue;
+    }
+
     ret = write_uint8_t(client_fd, 1);
     if (ret != sizeof(uint8_t)) {
       LOGE("Failed to send client_fd in ZygiskdCompanion: Expected %zu, got %zd", sizeof(uint8_t), ret);
 
+      companion_thread_done();
       free(args);
       close(client_fd);
 
@@ -170,10 +201,12 @@ void companion_entry(int fd) {
     if (pthread_create(&thread, NULL, entry_thread, (void *)args) != 0) {
       LOGE(" - Failed to create thread for companion module");
 
+      companion_thread_done();
       close(client_fd);
       free(args);
 
-      break;
+      /* INFO: Creating one thread failed. Do not exit and take the others with it. */
+      continue;
     }
 
     pthread_detach(thread);

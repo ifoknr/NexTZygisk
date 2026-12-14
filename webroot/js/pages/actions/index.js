@@ -24,6 +24,11 @@ function isActive() {
   return /^(actions$|mini_actions_)/.test(whichCurrentPage() || '')
 }
 
+/* INFO: Function replacement so a module name that contains `$` is not treated as a pattern. */
+function fill(template, values) {
+  return String(template || '').replace(/\{(\w+)\}/g, (_, key) => (values[key] !== undefined ? String(values[key]) : ''))
+}
+
 function renderMonitor(summary, strings) {
   const pill = document.getElementById('monitor_status')
   const text = document.getElementById('monitor_status_text')
@@ -45,6 +50,32 @@ function renderMonitor(summary, strings) {
   reason.textContent = summary.monitor.reason
     ? `${strings.monitor.reason}: ${summary.monitor.reason}`
     : strings.monitor.description
+
+  const extra = document.getElementById('monitor_extra')
+  if (extra) {
+    const lines = []
+    if (summary.slowRequests > 0) {
+      lines.push(fill(strings.monitor.slowSome, {
+        count: summary.slowRequests,
+        name: summary.lastSlowProcess || ''
+      }))
+    } else {
+      lines.push(strings.monitor.slowNone)
+    }
+
+    if (summary.failedModules.length) {
+      lines.push(fill(strings.monitor.failedLoad, { names: summary.failedModules.join(', ') }))
+    }
+
+    if (summary.magiskCacheFallback) lines.push(strings.monitor.cacheFallback)
+
+    extra.replaceChildren(...lines.map((line) => {
+      const row = document.createElement('div')
+      row.textContent = line
+
+      return row
+    }))
+  }
 
   const state = summary.monitor.state
   const exited = state === MONITOR_STATE.EXITING || state === null

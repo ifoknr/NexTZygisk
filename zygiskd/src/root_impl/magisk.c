@@ -10,6 +10,7 @@
 
 #include "../utils.h"
 #include "common.h"
+#include "denylist_match.h"
 
 #define SBIN_MAGISK LP_SELECT("/sbin/magisk32", "/sbin/magisk64")
 #define BITLESS_SBIN_MAGISK "/sbin/magisk"
@@ -77,7 +78,46 @@ static struct {
   size_t denylist_len;
 } magisk_cache = { 0 };
 
+/* INFO: Literal denylist entries (no '%' or '_') are a prefix trie. Entries that
+           contain those characters stay on a side list and use sqlite_like, so the
+           match result does not change. */
+struct denylist_node {
+  struct denylist_node *sibling;
+  struct denylist_node *child;
+  unsigned char ch;
+  bool terminal;
+};
+
+static struct denylist_node *denylist_trie = NULL;
+static char **denylist_patterns = NULL;
+static size_t denylist_patterns_len = 0;
+static bool denylist_empty_literal = false;
+static bool denylist_indexed = false;
+static bool sqlite_fallback = false;
+static struct dir_watch magisk_watch = { .fd = -1 };
+
+static void denylist_trie_free(struct denylist_node *node) {
+  while (node) {
+    struct denylist_node *next = node->sibling;
+    denylist_trie_free(node->child);
+    free(node);
+    node = next;
+  }
+}
+
+static void magisk_denylist_index_clear(void) {
+  denylist_trie_free(denylist_trie);
+  denylist_trie = NULL;
+  free(denylist_patterns);
+  denylist_patterns = NULL;
+  denylist_patterns_len = 0;
+  denylist_empty_literal = false;
+  denylist_indexed = false;
+}
+
 static void magisk_cache_free(void) {
+  magisk_denylist_index_clear();
+
   free(magisk_cache.root_uids);
 
   for (size_t i = 0; i < magisk_cache.denylist_len; i++) {
@@ -86,6 +126,10 @@ static void magisk_cache_free(void) {
   free(magisk_cache.denylist);
 
   memset(&magisk_cache, 0, sizeof(magisk_cache));
+}
+
+bool magisk_sqlite_fallback(void) {
+  return sqlite_fallback;
 }
 
 static char *magisk_sqlite(const char *query) {
@@ -140,26 +184,114 @@ void magisk_new_request(void) {
   magisk_cache_checked = false;
 }
 
-static bool magisk_cache_reload(void) {
-  struct file_stamp db, wal, journal;
-  file_stamp_get(MAGISK_DB, &db);
-  file_stamp_get(MAGISK_DB_WAL, &wal);
-  file_stamp_get(MAGISK_DB_JOURNAL, &journal);
+static int cmp_root_uid(const void *a, const void *b) {
+  uid_t ua = *(const uid_t *)a;
+  uid_t ub = *(const uid_t *)b;
+  if (ua < ub) return -1;
+  if (ua > ub) return 1;
 
-  if (!db.exists) {
-    if (magisk_cache.valid) magisk_cache_free();
+  return 0;
+}
+
+static bool denylist_trie_insert(const char *entry) {
+  if (entry[0] == '\0') {
+    denylist_empty_literal = true;
+
+    return true;
+  }
+
+  struct denylist_node **link = &denylist_trie;
+  for (const unsigned char *p = (const unsigned char *)entry; *p; p++) {
+    unsigned char ch = (unsigned char)tolower(*p);
+    struct denylist_node *node = *link;
+    while (node && node->ch != ch) node = node->sibling;
+
+    if (!node) {
+      node = calloc(1, sizeof(*node));
+      if (!node) return false;
+
+      node->ch = ch;
+      node->sibling = *link;
+      *link = node;
+    }
+
+    if (p[1] == '\0') node->terminal = true;
+
+    link = &node->child;
+  }
+
+  return true;
+}
+
+static bool denylist_trie_match(const char *process) {
+  const struct denylist_node *node = denylist_trie;
+
+  for (const unsigned char *p = (const unsigned char *)process; *p; p++) {
+    unsigned char ch = (unsigned char)tolower(*p);
+    while (node && node->ch != ch) node = node->sibling;
+    if (!node) return false;
+    if (node->terminal) return true;
+
+    node = node->child;
+  }
+
+  return false;
+}
+
+static bool denylist_add_pattern(const char *entry) {
+  char **tmp = realloc(denylist_patterns, (denylist_patterns_len + 1) * sizeof(char *));
+  if (!tmp) return false;
+
+  denylist_patterns = tmp;
+  denylist_patterns[denylist_patterns_len++] = (char *)entry;
+
+  return true;
+}
+
+/* INFO: Index after the rows are loaded. A failure here keeps the linear scan,
+           which has the same answers. */
+static void magisk_denylist_build_index(void) {
+  magisk_denylist_index_clear();
+
+  for (size_t i = 0; i < magisk_cache.denylist_len; i++) {
+    const char *entry = magisk_cache.denylist[i];
+    if (strpbrk(entry, "%_") != NULL) {
+      if (!denylist_add_pattern(entry)) goto fail;
+    } else if (!denylist_trie_insert(entry)) {
+      goto fail;
+    }
+  }
+
+  denylist_indexed = true;
+
+  return;
+
+  fail:
+    magisk_denylist_index_clear();
+}
+
+static bool magisk_denylist_hit(const char *process) {
+  if (!denylist_indexed) {
+    for (size_t i = 0; i < magisk_cache.denylist_len; i++) {
+      if (denylist_entry_matches(magisk_cache.denylist[i], process)) return true;
+    }
 
     return false;
   }
 
-  if (magisk_cache.valid && file_stamp_equal(&db, &magisk_cache.db) &&
-      file_stamp_equal(&wal, &magisk_cache.wal) && file_stamp_equal(&journal, &magisk_cache.journal))
-    return true;
+  if (denylist_empty_literal) return true;
+  if (denylist_trie_match(process)) return true;
 
-  magisk_cache_free();
+  for (size_t i = 0; i < denylist_patterns_len; i++) {
+    if (denylist_entry_matches(denylist_patterns[i], process)) return true;
+  }
 
-  /* INFO: The stamps are taken BEFORE reading, so a write racing with us only
-             causes one extra reload on the next call, never stale data. */
+  return false;
+}
+
+/* INFO: Reads the three tables. Does not stat. Caller decides whether the watch
+           or the stamps said a read is needed. */
+static bool magisk_cache_fill(void) {
   char *output = magisk_sqlite("select value from strings where key=\"requester\" limit 1");
   if (!output) return false;
 
@@ -186,9 +318,10 @@ static bool magisk_cache_reload(void) {
   free(output);
   if (!ok) goto fail;
 
-  magisk_cache.db = db;
-  magisk_cache.wal = wal;
-  magisk_cache.journal = journal;
+  if (magisk_cache.root_uids_len > 1)
+    qsort(magisk_cache.root_uids, magisk_cache.root_uids_len, sizeof(uid_t), cmp_root_uid);
+
+  magisk_denylist_build_index();
   magisk_cache.valid = true;
 
   LOGI("Magisk cache loaded: %zu root uids, %zu denylist entries", magisk_cache.root_uids_len, magisk_cache.denylist_len);
@@ -203,77 +336,78 @@ static bool magisk_cache_reload(void) {
     return false;
 }
 
+/* INFO: Stamp path, used only when inotify could not be set up. Stamps are taken
+           BEFORE the read, so a write racing with us only causes one extra reload. */
+static bool magisk_cache_reload(void) {
+  struct file_stamp db, wal, journal;
+  file_stamp_get(MAGISK_DB, &db);
+  file_stamp_get(MAGISK_DB_WAL, &wal);
+  file_stamp_get(MAGISK_DB_JOURNAL, &journal);
+
+  if (!db.exists) {
+    if (magisk_cache.valid) magisk_cache_free();
+
+    return false;
+  }
+
+  if (magisk_cache.valid && file_stamp_equal(&db, &magisk_cache.db) &&
+      file_stamp_equal(&wal, &magisk_cache.wal) && file_stamp_equal(&journal, &magisk_cache.journal))
+    return true;
+
+  magisk_cache_free();
+
+  if (!magisk_cache_fill()) return false;
+
+  magisk_cache.db = db;
+  magisk_cache.wal = wal;
+  magisk_cache.journal = journal;
+
+  return true;
+}
+
+static void magisk_watch_init(void) {
+  if (magisk_watch.ready || magisk_watch.failed) return;
+
+  const char *names[] = { "magisk.db", "magisk.db-wal", "magisk.db-journal" };
+  dir_watch_open(&magisk_watch, "/data/adb", names, 3);
+}
+
 /* INFO: Returns true when the cache can be used. On any failure the callers fall
-           back to querying magisk directly, exactly like before. */
+           back to querying magisk directly, exactly like before. A healthy inotify
+           watch does not stat. sqlite_fallback stays set until a later reload works. */
 static bool magisk_cache_refresh(void) {
   if (!magisk_cache_checked) {
     magisk_cache_checked = true;
 
-    magisk_cache_reload();
+    bool ok = false;
+    magisk_watch_init();
+    if (magisk_watch.ready && !magisk_watch.failed) {
+      bool changed = dir_watch_changed(&magisk_watch);
+      if (magisk_watch.failed) {
+        ok = magisk_cache_reload();
+      } else if (magisk_cache.valid && !changed) {
+        ok = true;
+      } else {
+        /* INFO: Events were drained before the read. A write during the read is
+                   pending for the next request, same as a stamp taken first. */
+        magisk_cache_free();
+        ok = magisk_cache_fill();
+      }
+    } else {
+      ok = magisk_cache_reload();
+    }
+
+    sqlite_fallback = !ok;
   }
 
   return magisk_cache.valid;
 }
 
-/* INFO: SQLite LIKE: ASCII case-insensitive, '%' matches any sequence, '_' any char. */
-static bool sqlite_like(const char *pattern, const char *str) {
-  const char *star_pattern = NULL;
-  const char *star_str = NULL;
-
-  while (*str) {
-    if (*pattern == '%') {
-      while (*pattern == '%') pattern++;
-      if (*pattern == '\0') return true;
-
-      star_pattern = pattern;
-      star_str = str;
-
-      continue;
-    }
-
-    if (*pattern != '\0' && (*pattern == '_' || tolower((unsigned char)*pattern) == tolower((unsigned char)*str))) {
-      pattern++;
-      str++;
-
-      continue;
-    }
-
-    if (star_pattern) {
-      pattern = star_pattern;
-      str = ++star_str;
-
-      continue;
-    }
-
-    return false;
-  }
-
-  while (*pattern == '%') pattern++;
-
-  return *pattern == '\0';
-}
-
-/* INFO: Mirrors `"<process>" LIKE process || '%'`: the denylist entry is a prefix pattern. */
-static bool denylist_entry_matches(const char *entry, const char *process) {
-  size_t entry_len = strlen(entry);
-
-  char pattern[PROCESS_NAME_MAX_LEN + 2];
-  if (entry_len + 2 > sizeof(pattern)) return false;
-
-  memcpy(pattern, entry, entry_len);
-  pattern[entry_len] = '%';
-  pattern[entry_len + 1] = '\0';
-
-  return sqlite_like(pattern, process);
-}
-
 bool magisk_uid_granted_root(uid_t uid) {
   if (magisk_cache_refresh()) {
-    for (size_t i = 0; i < magisk_cache.root_uids_len; i++) {
-      if (magisk_cache.root_uids[i] == uid) return true;
-    }
+    if (magisk_cache.root_uids_len == 0) return false;
 
-    return false;
+    return bsearch(&uid, magisk_cache.root_uids, magisk_cache.root_uids_len, sizeof(uid_t), cmp_root_uid) != NULL;
   }
 
   char sqlite_cmd[256];
@@ -292,13 +426,7 @@ bool magisk_uid_granted_root(uid_t uid) {
 }
 
 bool magisk_uid_should_umount(const char *const process) {
-  if (magisk_cache_refresh()) {
-    for (size_t i = 0; i < magisk_cache.denylist_len; i++) {
-      if (denylist_entry_matches(magisk_cache.denylist[i], process)) return true;
-    }
-
-    return false;
-  }
+  if (magisk_cache_refresh()) return magisk_denylist_hit(process);
 
   /* INFO: Escape double quotes, so a crafted process name can never break out of
              the SQL string literal. */

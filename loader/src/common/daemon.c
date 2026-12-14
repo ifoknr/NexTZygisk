@@ -4,6 +4,8 @@
 #include <string.h>
 
 #include <linux/un.h>
+#include <pthread.h>
+#include <signal.h>
 #include <sys/socket.h>
 
 #include "logging.h"
@@ -87,18 +89,96 @@ bool rezygiskd_zygote_injected() {
   return true;
 }
 
-uint32_t rezygiskd_get_process_flags(uid_t uid, const char *const process) {
-  int fd = rezygiskd_connect(1);
-  if (fd == -1) return 0;
+/* INFO: One socket per process for the specialize hot path. Other daemon calls
+           stay one-shot. The mutex covers zygote threads that specialize together.
+           pthread_atfork closes the fd in the child only; the parent keeps it. */
+static int flags_fd = -1;
+static pthread_mutex_t flags_mu = PTHREAD_MUTEX_INITIALIZER;
+static pthread_once_t flags_once = PTHREAD_ONCE_INIT;
 
-  safe_write(write_uint8_t(fd, (uint8_t)GetProcessFlags), "GetProcessFlags action", return 0);
-  safe_write(write_uint32_t(fd, (uint32_t)uid), "uid", return 0);
-  safe_write(write_string(fd, process), "process name", return 0);
+static void flags_atfork_prepare(void) {
+  pthread_mutex_lock(&flags_mu);
+}
+
+static void flags_atfork_parent(void) {
+  pthread_mutex_unlock(&flags_mu);
+}
+
+static void flags_atfork_child(void) {
+  if (flags_fd >= 0) close(flags_fd);
+
+  flags_fd = -1;
+  pthread_mutex_init(&flags_mu, NULL);
+}
+
+static void flags_atfork_setup(void) {
+  pthread_atfork(flags_atfork_prepare, flags_atfork_parent, flags_atfork_child);
+}
+
+static void flags_ensure_atfork(void) {
+  pthread_once(&flags_once, flags_atfork_setup);
+}
+
+void rezygiskd_drop_process_flags(void) {
+  flags_ensure_atfork();
+
+  pthread_mutex_lock(&flags_mu);
+  if (flags_fd >= 0) close(flags_fd);
+
+  flags_fd = -1;
+  pthread_mutex_unlock(&flags_mu);
+}
+
+static int flags_exchange(int fd, uid_t uid, const char *process, uint32_t *out) {
+  /* INFO: A peer that closed the socket must return EPIPE, not kill zygote. */
+  sigset_t block, old;
+  sigemptyset(&block);
+  sigaddset(&block, SIGPIPE);
+  pthread_sigmask(SIG_BLOCK, &block, &old);
+
+  int rc = 0;
+  if (write_uint8_t(fd, (uint8_t)GetProcessFlags) != (ssize_t)sizeof(uint8_t)) rc = -1;
+  else if (write_uint32_t(fd, (uint32_t)uid) != (ssize_t)sizeof(uint32_t)) rc = -1;
+  else if (write_string(fd, process) == -1) rc = -1;
+  else if (read_uint32_t(fd, out) != (ssize_t)sizeof(uint32_t)) rc = -1;
+
+  pthread_sigmask(SIG_SETMASK, &old, NULL);
+
+  return rc;
+}
+
+static void flags_close_locked(void) {
+  if (flags_fd >= 0) close(flags_fd);
+
+  flags_fd = -1;
+}
+
+uint32_t rezygiskd_get_process_flags(uid_t uid, const char *const process) {
+  flags_ensure_atfork();
+
+  pthread_mutex_lock(&flags_mu);
 
   uint32_t res = 0;
-  safe_read(read_uint32_t(fd, &res), sizeof(res), "process flags", return 0);
+  if (flags_fd < 0) flags_fd = rezygiskd_connect(1);
+  if (flags_fd < 0) {
+    pthread_mutex_unlock(&flags_mu);
 
-  close(fd);
+    return 0;
+  }
+
+  if (flags_exchange(flags_fd, uid, process, &res) != 0) {
+    /* INFO: The socket is desynced. Drop it and try once on a new connection. */
+    flags_close_locked();
+    flags_fd = rezygiskd_connect(1);
+    if (flags_fd < 0 || flags_exchange(flags_fd, uid, process, &res) != 0) {
+      flags_close_locked();
+      pthread_mutex_unlock(&flags_mu);
+
+      return 0;
+    }
+  }
+
+  pthread_mutex_unlock(&flags_mu);
 
   return res;
 }
