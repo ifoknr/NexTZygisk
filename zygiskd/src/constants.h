@@ -18,6 +18,9 @@
 #define ZYGOTE_INJECTED LP_SELECT(5, 4)
 #define DAEMON_SET_INFO LP_SELECT(7, 6)
 #define DAEMON_SET_ERROR_INFO LP_SELECT(9, 8)
+/* INFO: Must match loader/src/ptracer/monitor.h. 64-bit sends the even value. */
+#define DAEMON_MODULE_UNLOADED LP_SELECT(11, 10)
+#define DAEMON_SET_STATS LP_SELECT(13, 12)
 
 enum DaemonSocketAction {
   ZygoteInjected         = 0,

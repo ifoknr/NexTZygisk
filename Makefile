@@ -35,6 +35,17 @@ MODULE_INPUTS = scripts/sign.py \
         $(shell find webroot -type f | sort) \
         $(wildcard module/private_key module/public_key)
 
+HOST_CC ?= cc
+
+.PHONY: test
+test:
+	mkdir -p $(BUILD_DIR)/host
+	$(HOST_CC) -std=c11 -Wall -Wextra -Werror -Izygiskd/src -Izygiskd/src/root_impl -o $(BUILD_DIR)/host/denylist_test tests/denylist_test.c
+	$(BUILD_DIR)/host/denylist_test
+	$(HOST_CC) -std=c11 -Wall -Wextra -Werror -Izygiskd/src -o $(BUILD_DIR)/host/module_sort_test tests/module_sort_test.c
+	$(BUILD_DIR)/host/module_sort_test
+	sh scripts/test-watchdog.sh
+
 .PHONY: debug release build clean updateWebUI                             \
         installKsu installMagisk installAPatch                            \
         installKsuAndReboot installMagiskAndReboot installAPatchAndReboot \
@@ -72,7 +83,7 @@ $(MODULE_DONE): $(LOADER_DONE) $(ZYGISKD_DONE) $(MODULE_INPUTS)
 
 
 	@echo "Copying module files..."
-	@cp module/src/verify.sh module/src/sepolicy.rule module/src/rezygisk.sh module/src/action.sh module/src/banner.png $(MODULE_OUT)/
+	@cp module/src/verify.sh module/src/sepolicy.rule module/src/rezygisk.sh module/src/action.sh module/src/script_watchdog.sh module/src/banner.png $(MODULE_OUT)/
 
 	@echo "Customizing module.prop..."
 	@sed -e 's/$${moduleId}/$(MODULE_ID)/g'                                             \

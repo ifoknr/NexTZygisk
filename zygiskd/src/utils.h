@@ -6,6 +6,8 @@
 #include <time.h>
 #include <sys/types.h>
 
+#include <linux/limits.h>
+
 #include <android/log.h>
 
 #include "constants.h"
@@ -118,6 +120,26 @@ bool is_umount_disabled(void);
 void file_stamp_get(const char *restrict path, struct file_stamp *restrict stamp);
 
 bool file_stamp_equal(const struct file_stamp *a, const struct file_stamp *b);
+
+/* INFO: inotify watch on one directory, filtered to a few file names. The request
+           path drains events instead of statting. If setup fails, ready stays false
+           and the caller keeps the stamp check. */
+#define DIR_WATCH_NAMES 4
+
+struct dir_watch {
+  int fd;
+  bool failed;
+  bool ready;
+  char dir[PATH_MAX];
+  char names[DIR_WATCH_NAMES][256];
+  size_t name_count;
+};
+
+bool dir_watch_open(struct dir_watch *w, const char *dir, const char *const *names, size_t name_count);
+
+/* INFO: true when a watched name changed, or the queue overflowed (treat as dirty
+           so a missed event cannot leave a stale allow/deny answer). */
+bool dir_watch_changed(struct dir_watch *w);
 
 bool check_unix_socket(int fd, bool block);
 

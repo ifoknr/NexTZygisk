@@ -51,6 +51,11 @@ bool rezygiskd_zygote_injected();
 
 uint32_t rezygiskd_get_process_flags(uid_t uid, const char *const process);
 
+/* INFO: Drop this process's persistent GetProcessFlags socket. A forked child
+           must call it so it does not share or leak zygote's connection. The
+           parent keeps its own fd. Safe to call when no socket is open. */
+void rezygiskd_drop_process_flags(void);
+
 void rezygiskd_get_info(struct rezygisk_info *info);
 
 void free_rezygisk_info(struct rezygisk_info *info);

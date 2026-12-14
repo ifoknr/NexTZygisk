@@ -13,6 +13,61 @@ export const STATE_FILE = `${STATE_DIR}/state.json`
 export const LANGUAGE_KEY = '/ReZygisk/language'
 const OLD_LANGUAGE_KEY = '/TreatWheel/language'
 
+let languageIndex = null
+let languageIndexLoaded = false
+
+/* INFO: Synchronous so the first paint can set dir/lang before any await.
+           A saved choice is never written here, so changing the device language
+           still applies until the user picks one in Settings. */
+function readLanguageIndex() {
+  if (languageIndexLoaded) return languageIndex
+
+  languageIndexLoaded = true
+
+  try {
+    const xhr = new XMLHttpRequest()
+    xhr.open('GET', 'lang/index.json', false)
+    xhr.send(null)
+    if (xhr.status === 200 || xhr.status === 0) languageIndex = JSON.parse(xhr.responseText)
+  } catch {
+    languageIndex = null
+  }
+
+  return languageIndex
+}
+
+function matchDeviceLanguage(index) {
+  if (!index || typeof index !== 'object') return 'en_US'
+
+  const codes = Object.keys(index)
+  const locales = []
+  if (typeof navigator !== 'undefined' && Array.isArray(navigator.languages)) locales.push(...navigator.languages)
+  if (typeof navigator !== 'undefined' && navigator.language) locales.push(navigator.language)
+
+  for (const locale of locales) {
+    if (!locale || typeof locale !== 'string') continue
+
+    const norm = locale.replace(/-/g, '_')
+    const exact = codes.find((code) => code.toLowerCase() === norm.toLowerCase())
+    if (exact) return exact
+
+    const lang = norm.split('_')[0].toLowerCase()
+    if (!lang) continue
+
+    const byLang = codes.filter((code) => code.toLowerCase().split('_')[0] === lang)
+    if (byLang.length === 1) return byLang[0]
+    if (byLang.length > 1) {
+      const region = (norm.split('_')[1] || '').toLowerCase()
+      const regionHit = region && byLang.find((code) => code.toLowerCase().endsWith(`_${region}`))
+      if (regionHit) return regionHit
+
+      return byLang[0]
+    }
+  }
+
+  return codes.includes('en_US') ? 'en_US' : 'en_US'
+}
+
 export function getLanguage() {
   try {
     let langId = localStorage.getItem(LANGUAGE_KEY)
@@ -21,7 +76,10 @@ export function getLanguage() {
       if (langId !== null) localStorage.setItem(LANGUAGE_KEY, langId)
     }
 
-    return langId || 'en_US'
+    /* INFO: A stored id is the user's choice. Do not replace it with the device locale. */
+    if (langId) return langId
+
+    return matchDeviceLanguage(readLanguageIndex())
   } catch {
     return 'en_US'
   }
@@ -161,6 +219,10 @@ export function summarizeState(state) {
     daemons: [],
     zygotes: [],
     modules: [],
+    failedModules: [],
+    magiskCacheFallback: false,
+    slowRequests: 0,
+    lastSlowProcess: null,
     expected: 0,
     working: 0
   }
@@ -183,6 +245,16 @@ export function summarizeState(state) {
         if (!moduleMap.has(id)) moduleMap.set(id, [])
         moduleMap.get(id).push(bits)
       })
+
+      ;(Array.isArray(daemon.failed_modules) ? daemon.failed_modules : []).forEach((id) => {
+        if (id && !summary.failedModules.includes(id)) summary.failedModules.push(id)
+      })
+
+      if (daemon.magisk_cache_fallback) summary.magiskCacheFallback = true
+
+      const slow = Number(daemon.slow_requests) || 0
+      summary.slowRequests += slow
+      if (slow > 0 && daemon.last_slow_process) summary.lastSlowProcess = String(daemon.last_slow_process)
     }
 
     /* INFO: Older monitors only wrote zygote["32"] when injected, so a supported
@@ -304,6 +376,40 @@ export function timeAgo(date, strings) {
   if (seconds < 5) return strings?.justNow || 'just now'
 
   return (strings?.secondsAgo || '{n}s ago').replace('{n}', seconds < 60 ? `${seconds}s` : `${Math.floor(seconds / 60)}m`)
+}
+
+function oneLine(value) {
+  return String(value ?? '').replace(/[\r\n\t]/g, ' ').slice(0, 200)
+}
+
+/* INFO: Plain text for the clipboard. Untrusted names are flattened to one line. */
+export function buildDiagnosticReport(summary) {
+  const lines = [
+    'NextZygisk diagnostics',
+    `root: ${oneLine(summary?.root)}`,
+    `monitor_state: ${summary?.monitor?.state ?? ''}`,
+    `monitor_reason: ${oneLine(summary?.monitor?.reason)}`,
+    `magisk_cache_fallback: ${summary?.magiskCacheFallback ? 'yes' : 'no'}`,
+    `slow_requests: ${summary?.slowRequests || 0}`,
+    `last_slow_process: ${oneLine(summary?.lastSlowProcess)}`,
+    'modules:'
+  ]
+
+  const modules = summary?.modules || []
+  if (modules.length === 0) lines.push('  (none)')
+  else modules.forEach((mod) => lines.push(`  ${oneLine(mod.id)} (${(mod.bits || []).join(',')})`))
+
+  lines.push('failed_modules:')
+  const failed = summary?.failedModules || []
+  if (failed.length === 0) lines.push('  (none)')
+  else failed.forEach((id) => lines.push(`  ${oneLine(id)}`))
+
+  lines.push('daemons:')
+  ;(summary?.daemons || []).forEach((daemon) => {
+    lines.push(`  ${daemon.bits}: ${daemon.running ? 'running' : 'down'} ${oneLine(daemon.reason)}`)
+  })
+
+  return lines.join('\n')
 }
 
 export async function copyText(text, successMessage = 'Copied') {

@@ -49,6 +49,11 @@ struct rezygiskd_status {
   pid_t daemon_pid;
   char *daemon_info;
   char *daemon_error_info;
+  char **failed_modules;
+  uint32_t failed_len;
+  bool magisk_cache_fallback;
+  uint32_t slow_requests;
+  char *last_slow_process;
 };
 
 struct rezygiskd_status status64 = {
@@ -67,6 +72,55 @@ struct rezygiskd_status status32 = {
   .daemon_info = NULL,
   .daemon_error_info = NULL
 };
+
+static void clear_failed_modules(struct rezygiskd_status *status) {
+  for (uint32_t i = 0; i < status->failed_len; i++) {
+    free(status->failed_modules[i]);
+  }
+
+  free(status->failed_modules);
+  status->failed_modules = NULL;
+  status->failed_len = 0;
+}
+
+static void reset_daemon_runtime(struct rezygiskd_status *status) {
+  clear_failed_modules(status);
+  status->magisk_cache_fallback = false;
+  status->slow_requests = 0;
+  free(status->last_slow_process);
+  status->last_slow_process = NULL;
+}
+
+static void remember_failed_module(struct rezygiskd_status *status, const char *name) {
+  for (uint32_t i = 0; i < status->failed_len; i++) {
+    if (strcmp(status->failed_modules[i], name) == 0) return;
+  }
+
+  char **tmp = realloc(status->failed_modules, (status->failed_len + 1) * sizeof(char *));
+  if (!tmp) return;
+
+  status->failed_modules = tmp;
+  status->failed_modules[status->failed_len] = strdup(name);
+  if (!status->failed_modules[status->failed_len]) return;
+
+  status->failed_len++;
+}
+
+static void unload_module_name(struct environment_information *env, struct rezygiskd_status *status, const char *name) {
+  if (env->modules) {
+    for (uint32_t i = 0; i < env->modules_len; i++) {
+      if (strcmp(env->modules[i], name) != 0) continue;
+
+      free(env->modules[i]);
+      memmove(&env->modules[i], &env->modules[i + 1], (env->modules_len - i - 1) * sizeof(char *));
+      env->modules_len--;
+
+      break;
+    }
+  }
+
+  remember_failed_module(status, name);
+}
 
 int monitor_epoll_fd;
 bool monitor_events_running = true;
@@ -295,6 +349,9 @@ void rezygiskd_listener_callback() {
         }
 
         struct environment_information *environment_information = msg->cmd == DAEMON64_SET_INFO ? &environment_information64 : &environment_information32;
+        struct rezygiskd_status *fresh = msg->cmd == DAEMON64_SET_INFO ? &status64 : &status32;
+        /* INFO: A new daemon start replaces the module list. Drop runtime stats from the previous one. */
+        reset_daemon_runtime(fresh);
         if (environment_information->root_impl) {
           LOGD("freeing old %s root impl", daemon_name);
 
@@ -403,6 +460,53 @@ void rezygiskd_listener_callback() {
         }
         LOGD("%s error info: %s", daemon_name, status->daemon_error_info);
 
+        update_status(NULL);
+
+        break;
+      }
+      case DAEMON64_MODULE_UNLOADED:
+      case DAEMON32_MODULE_UNLOADED: {
+        const char *daemon_name = msg->cmd == DAEMON64_MODULE_UNLOADED ? "NextZygiskd64" : "NextZygiskd32";
+        if (msg->len == 0 || msg->len != (size_t)nread - sizeof(struct rzd_msg_header) || msg->data[msg->len - 1] != '\0') {
+          LOGE("truncated %s module unload", daemon_name);
+
+          break;
+        }
+
+        struct environment_information *environment_information = msg->cmd == DAEMON64_MODULE_UNLOADED ? &environment_information64 : &environment_information32;
+        struct rezygiskd_status *status = msg->cmd == DAEMON64_MODULE_UNLOADED ? &status64 : &status32;
+        unload_module_name(environment_information, status, msg->data);
+        LOGI("%s module failed to load: %s", daemon_name, msg->data);
+        update_status(NULL);
+
+        break;
+      }
+      case DAEMON64_SET_STATS:
+      case DAEMON32_SET_STATS: {
+        const char *daemon_name = msg->cmd == DAEMON64_SET_STATS ? "NextZygiskd64" : "NextZygiskd32";
+        /* INFO: uint8 fallback, uint32 count, then a NUL-terminated process name. */
+        if (msg->len < 1 + sizeof(uint32_t) + 1 || msg->len != (size_t)nread - sizeof(struct rzd_msg_header)) {
+          LOGE("truncated %s stats", daemon_name);
+
+          break;
+        }
+
+        if (msg->data[msg->len - 1] != '\0') {
+          LOGE("unterminated %s stats name", daemon_name);
+
+          break;
+        }
+
+        struct rezygiskd_status *status = msg->cmd == DAEMON64_SET_STATS ? &status64 : &status32;
+        status->magisk_cache_fallback = msg->data[0] != 0;
+
+        uint32_t slow = 0;
+        memcpy(&slow, msg->data + 1, sizeof(slow));
+        status->slow_requests = slow;
+
+        const char *slow_name = msg->data + 1 + sizeof(uint32_t);
+        free(status->last_slow_process);
+        status->last_slow_process = strdup(slow_name);
         update_status(NULL);
 
         break;
@@ -920,7 +1024,20 @@ static void write_json_daemon(FILE *json, const char *abi, struct rezygiskd_stat
     write_json_string(json, modules[i]);
   }
 
-  fprintf(json, "]\n");
+  fprintf(json, "],\n");
+  fprintf(json, "      \"failed_modules\": [");
+  for (uint32_t i = 0; i < status->failed_len; i++) {
+    if (i > 0) fprintf(json, ", ");
+    write_json_string(json, status->failed_modules[i]);
+  }
+  fprintf(json, "],\n");
+  fprintf(json, "      \"magisk_cache_fallback\": %d,\n", status->magisk_cache_fallback ? 1 : 0);
+  fprintf(json, "      \"slow_requests\": %u", status->slow_requests);
+  if (status->last_slow_process && status->last_slow_process[0]) {
+    fprintf(json, ",\n      \"last_slow_process\": ");
+    write_json_string(json, status->last_slow_process);
+  }
+  fprintf(json, "\n");
   fprintf(json, "    }");
 }
 
@@ -1138,6 +1255,10 @@ void init_monitor() {
   if (status64.daemon_error_info) free(status64.daemon_error_info);
   if (status32.daemon_info) free(status32.daemon_info);
   if (status32.daemon_error_info) free(status32.daemon_error_info);
+  clear_failed_modules(&status64);
+  clear_failed_modules(&status32);
+  free(status64.last_slow_process);
+  free(status32.last_slow_process);
 
   if (environment_information64.root_impl) free((void *)environment_information64.root_impl);
   if (environment_information64.modules) {

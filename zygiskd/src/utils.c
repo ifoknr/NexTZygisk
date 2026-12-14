@@ -1,11 +1,13 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdint.h>
 #include <string.h>
 #include <errno.h>
 
 #include <fcntl.h>
 #include <poll.h>
 #include <signal.h>
+#include <sys/inotify.h>
 #include <sys/mount.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
@@ -256,10 +258,14 @@ ssize_t write_fd(int fd, int sendfd) {
 int read_fd(int fd) {
   char cmsgbuf[CMSG_SPACE(sizeof(int))];
 
-  int cnt = 1;
+  /* INFO: write_fd sends one byte plus the optional SCM_RIGHTS fd. Asking for
+             sizeof(int) bytes on a stream socket waits until more data or a close.
+             One byte is the whole message: success carries the fd, failure is the
+             byte alone (GetModuleDir uses that when open fails). */
+  char byte = 0;
   struct iovec iov = {
-    .iov_base = &cnt,
-    .iov_len = sizeof(cnt)
+    .iov_base = &byte,
+    .iov_len = 1
   };
 
   struct msghdr msg = {
@@ -527,6 +533,113 @@ void file_stamp_get(const char *restrict path, struct file_stamp *restrict stamp
 bool file_stamp_equal(const struct file_stamp *a, const struct file_stamp *b) {
   return a->exists == b->exists && a->ino == b->ino && a->size == b->size &&
          a->mtime.tv_sec == b->mtime.tv_sec && a->mtime.tv_nsec == b->mtime.tv_nsec;
+}
+
+#define DIR_WATCH_MASK (IN_CLOSE_WRITE | IN_MODIFY | IN_CREATE | IN_DELETE | IN_MOVED_TO | IN_MOVED_FROM | IN_ATTRIB | IN_DELETE_SELF | IN_MOVE_SELF)
+
+bool dir_watch_open(struct dir_watch *w, const char *dir, const char *const *names, size_t name_count) {
+  memset(w, 0, sizeof(*w));
+  w->fd = -1;
+
+  if (name_count > DIR_WATCH_NAMES) name_count = DIR_WATCH_NAMES;
+
+  snprintf(w->dir, sizeof(w->dir), "%s", dir);
+  w->name_count = name_count;
+  for (size_t i = 0; i < name_count; i++) {
+    snprintf(w->names[i], sizeof(w->names[i]), "%s", names[i]);
+  }
+
+  int fd = inotify_init1(IN_NONBLOCK | IN_CLOEXEC);
+  if (fd < 0) {
+    w->failed = true;
+
+    return false;
+  }
+
+  if (inotify_add_watch(fd, dir, DIR_WATCH_MASK) < 0) {
+    close(fd);
+    w->failed = true;
+
+    return false;
+  }
+
+  w->fd = fd;
+  w->ready = true;
+
+  return true;
+}
+
+static bool dir_watch_name_relevant(const struct dir_watch *w, const char *name, uint32_t len) {
+  if (len == 0) return false;
+
+  /* INFO: The kernel NUL-terminates the name inside len. Don't walk past it. */
+  size_t n = strnlen(name, len);
+  if (n == len) return false;
+
+  for (size_t i = 0; i < w->name_count; i++) {
+    if (strcmp(w->names[i], name) == 0) return true;
+  }
+
+  return false;
+}
+
+bool dir_watch_changed(struct dir_watch *w) {
+  if (!w->ready || w->fd < 0) return false;
+
+  bool changed = false;
+  /* INFO: inotify_event must be aligned. A char buffer alone is not. */
+  union {
+    char buf[4096];
+    struct inotify_event align;
+  } storage;
+
+  while (1) {
+    ssize_t n = read(w->fd, storage.buf, sizeof(storage.buf));
+    if (n < 0) {
+      if (errno == EAGAIN || errno == EWOULDBLOCK) break;
+
+      close(w->fd);
+      w->fd = -1;
+      w->ready = false;
+      w->failed = true;
+
+      return false;
+    }
+
+    if (n == 0) break;
+
+    size_t off = 0;
+    while (off < (size_t)n) {
+      if (sizeof(struct inotify_event) > (size_t)n - off) break;
+
+      struct inotify_event *ev = (struct inotify_event *)(storage.buf + off);
+      if ((size_t)ev->len > (size_t)n - off - sizeof(struct inotify_event)) break;
+
+      if (ev->mask & IN_Q_OVERFLOW) {
+        /* INFO: A missed event must reload. Serving the old cache here would be staler
+                   than the stamp-before-read path. */
+        changed = true;
+      } else if (ev->len > 0 && dir_watch_name_relevant(w, ev->name, ev->len)) {
+        changed = true;
+      } else if (ev->mask & (IN_DELETE_SELF | IN_MOVE_SELF | IN_IGNORED)) {
+        int wd = inotify_add_watch(w->fd, w->dir, DIR_WATCH_MASK);
+        if (wd < 0) {
+          close(w->fd);
+          w->fd = -1;
+          w->ready = false;
+          w->failed = true;
+
+          return false;
+        }
+
+        changed = true;
+      }
+
+      off += sizeof(struct inotify_event) + (size_t)ev->len;
+    }
+  }
+
+  return changed;
 }
 
 /* INFO: Cannot use restrict here as execv does not have restrict */

@@ -37,7 +37,12 @@
         "daemon": "NextZygiskd {bits}-bit",
         "modules": "{count} Zygisk modules not working",
         "umountOff": "Root unmount is off",
-        "umountOffBody": "Apps on the denylist can see root mounts unless another module hides them."
+        "umountOffBody": "Apps on the denylist can see root mounts unless another module hides them.",
+        "cacheFallback": "Magisk cache is off",
+        "cacheFallbackBody": "The database cache failed to load, so NextZygisk is asking magisk directly. This warning clears after a successful reload.",
+        "failedLoad": "Failed to load",
+        "slow": "Slow flag requests",
+        "slowBody": "{count} took longer than 20 ms. Last: {name}"
       },
       "components": {
         "title": "Components",
@@ -108,6 +113,10 @@
         "description": "Traces init to inject Zygote on every (re)start.",
         "reason": "Reason",
         "failed": "Failed to reach the monitor. Is it running?",
+        "slowNone": "No slow flag requests",
+        "slowSome": "{count} slow flag requests. Last: {name}",
+        "failedLoad": "Failed to load: {names}",
+        "cacheFallback": "Magisk database cache fell back to magisk --sqlite",
         "confirmExit": {
           "title": "Stop the monitor?",
           "message": "The monitor will exit and cannot be started again until reboot. Already injected Zygotes keep working."
@@ -136,6 +145,10 @@
           "title": "Copy state",
           "desc": "Copy state.json to clipboard",
           "failed": "state.json is not available"
+        },
+        "copyReport": {
+          "title": "Copy diagnostics",
+          "desc": "Copy status, root, modules, slow requests, and warnings"
         },
         "restart": {
           "title": "Soft reboot",

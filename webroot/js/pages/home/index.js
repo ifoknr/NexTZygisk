@@ -210,6 +210,22 @@ function renderIssues(summary, strings) {
     })
   }
 
+  if (summary.magiskCacheFallback) {
+    issues.push({
+      tone: 'warn',
+      title: strings.issues.cacheFallback,
+      body: strings.issues.cacheFallbackBody
+    })
+  }
+
+  if (summary.failedModules.length) {
+    issues.push({
+      tone: 'warn',
+      title: strings.issues.failedLoad,
+      bodyHTML: summary.failedModules.map((id) => `<bdi>${escapeHTML(id)}</bdi>`).join(document.documentElement.dir === 'rtl' ? '، ' : ', ')
+    })
+  }
+
   const broken = (zygiskModules || []).filter((mod) => mod.status === 'notLoaded' || mod.status === 'partial')
   if (broken.length) {
     issues.push({
@@ -568,7 +584,7 @@ export async function load() {
 
   if (actionStrings) {
     document.getElementById('home_tools_title').textContent = actionStrings.tools.title
-    document.getElementById('home_tools').innerHTML = toolsHTML(actionStrings, [ 'logs', 'export', 'copyState', 'restart' ])
+    document.getElementById('home_tools').innerHTML = toolsHTML(actionStrings, [ 'logs', 'export', 'copyState', 'copyReport', 'restart' ])
 
     utils.addListener(document.getElementById('home_tools'), 'click', (event) => {
       const tool = event.target.closest('[data-tool]')?.getAttribute('data-tool')

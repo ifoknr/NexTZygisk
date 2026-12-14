@@ -108,10 +108,13 @@ ssize_t write_fd(int fd, int sendfd) {
 int read_fd(int fd) {
   char cmsgbuf[CMSG_SPACE(sizeof(int))];
 
-  int cnt = 1;
+  /* INFO: The daemon's write_fd sends one byte, with an SCM_RIGHTS fd on success
+             and without one on failure (GetModuleDir). Waiting for sizeof(int)
+             bytes would stall until the socket closed. */
+  char byte = 0;
   struct iovec iov = {
-    .iov_base = &cnt,
-    .iov_len = sizeof(cnt)
+    .iov_base = &byte,
+    .iov_len = 1
   };
 
   struct msghdr msg = {
