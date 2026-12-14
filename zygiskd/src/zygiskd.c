@@ -6,11 +6,9 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <pthread.h>
-#include <sched.h>
 #include <signal.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
-#include <sys/syscall.h>
 #include <sys/wait.h>
 
 #include <linux/limits.h>
@@ -257,44 +255,65 @@ static void set_client_timeout(int fd, time_t seconds) {
 /* INFO: Stop one module's constructor output from growing without bound. */
 #define COMPANION_LOG_MAX ((off_t)256 * 1024)
 
-struct companion_exec {
-  volatile int error;
-  const char *path;
-  char *const *argv;
-  char *const *envp;
-  int socket_fd;
-  int log_fd;
-};
+/* INFO: The short-lived child exits immediately. The grandchild is the companion
+           and does not share the daemon's memory. Sharing it (CLONE_VM) could
+           crash the daemon, after which every other tool reports that Zygisk
+           is missing. */
+static pid_t launch_companion_process(int companion_fd, int log_fd, char *const eargv[]) {
+  int pidpipe[2];
+  if (pipe2(pidpipe, O_CLOEXEC) == -1) return -1;
 
-/* INFO: Runs in the CLONE_VM child. Only syscalls: libc after fork can deadlock
-           on a mutex another thread still owns. Same work as posix_spawn file
-           actions: clear CLOEXEC on the socket, dup the log onto stdout/stderr. */
-static int companion_exec_child(void *raw) {
-  struct companion_exec *ex = raw;
+  pid_t middle = fork();
+  if (middle < 0) {
+    close(pidpipe[0]);
+    close(pidpipe[1]);
 
-  long fl = syscall(SYS_fcntl, ex->socket_fd, F_GETFD);
-  if (fl < 0 || syscall(SYS_fcntl, ex->socket_fd, F_SETFD, (int)(fl & ~(long)FD_CLOEXEC)) == -1) {
-    ex->error = errno;
-
-    syscall(SYS_exit, 127);
+    return -1;
   }
 
-  if (ex->log_fd >= 0) {
-    if (ex->log_fd != STDOUT_FILENO)
-      (void)syscall(SYS_dup3, ex->log_fd, STDOUT_FILENO, 0);
+  if (middle == 0) {
+    close(pidpipe[0]);
 
-    if (ex->log_fd != STDERR_FILENO)
-      (void)syscall(SYS_dup3, ex->log_fd, STDERR_FILENO, 0);
+    pid_t child = fork();
+    if (child < 0) _exit(127);
+    if (child == 0) {
+      close(pidpipe[1]);
 
-    if (ex->log_fd != STDOUT_FILENO && ex->log_fd != STDERR_FILENO)
-      (void)syscall(SYS_close, ex->log_fd);
+      if (fcntl(companion_fd, F_SETFD, 0) == -1) _exit(127);
+      if (log_fd >= 0) {
+        if (dup2(log_fd, STDOUT_FILENO) == -1 || dup2(log_fd, STDERR_FILENO) == -1) _exit(127);
+        if (log_fd != STDOUT_FILENO && log_fd != STDERR_FILENO) close(log_fd);
+      }
+
+      execv(ZYGISKD_PATH, eargv);
+      _exit(127);
+    }
+
+    char buf[16];
+    int len = snprintf(buf, sizeof(buf), "%d", (int)child);
+    if (len > 0) {
+      ssize_t wrote = write(pidpipe[1], buf, (size_t)len);
+      (void)wrote;
+    }
+    close(pidpipe[1]);
+    _exit(0);
   }
 
-  syscall(SYS_execve, ex->path, ex->argv, ex->envp);
-  ex->error = errno;
-  syscall(SYS_exit, 127);
+  close(pidpipe[1]);
 
-  return 127;
+  int status = 0;
+  pid_t reaped;
+  do {
+    reaped = waitpid(middle, &status, 0);
+  } while (reaped == -1 && errno == EINTR);
+
+  char buf[16] = { 0 };
+  ssize_t got = read(pidpipe[0], buf, sizeof(buf) - 1);
+  close(pidpipe[0]);
+
+  if (reaped != middle || !WIFEXITED(status) || WEXITSTATUS(status) != 0 || got <= 0) return -1;
+
+  return (pid_t)atoi(buf);
 }
 
 static void reap_failed_companion(pid_t pid) {
@@ -380,31 +399,10 @@ static int spawn_companion(char *restrict argv[], char *restrict name, int lib_f
   char companion[] = "companion";
   char *eargv[] = { process_name, companion, companion_fd_str, NULL };
 
-  /* INFO: Open the log here. The child only dup2s it, so it never calls open. */
+  /* INFO: Open the log here. The grandchild only dup2s it. */
   int log_fd = open_companion_log(name);
 
-  /* INFO: Bind these before clone. The child shares this mapping and must not
-             enter the dynamic linker. */
-  (void)errno;
-  (void)syscall(SYS_getpid);
-
-  struct companion_exec ex = {
-    .error = 0,
-    .path = ZYGISKD_PATH,
-    .argv = eargv,
-    .envp = environ,
-    .socket_fd = companion_fd,
-    .log_fd = log_fd
-  };
-
-  /* INFO: bionic posix_spawn fork()s when file actions are set, then calls
-             sigaction before exec. That child can deadlock on a mutex held by
-             another thread. CLONE_VM|CLONE_VFORK copies the fd table and shares
-             memory only until exec; the child issues syscalls and nothing else.
-             There is no intermediate process to wait for. This child is the
-             companion, so a successful spawn is not waited on. */
-  __attribute__((aligned(16))) char stack[8192];
-  pid_t pid = clone(companion_exec_child, stack + sizeof(stack), CLONE_VM | CLONE_VFORK | SIGCHLD, &ex);
+  pid_t pid = launch_companion_process(companion_fd, log_fd, eargv);
 
   if (log_fd >= 0) close(log_fd);
   close(companion_fd);
@@ -412,15 +410,6 @@ static int spawn_companion(char *restrict argv[], char *restrict name, int lib_f
   if (pid < 0) {
     LOGE("Failed spawning companion: %s", strerror(errno));
 
-    close(daemon_fd);
-
-    return -1;
-  }
-
-  if (ex.error != 0) {
-    LOGE("Failed executing companion: %s", strerror(ex.error));
-
-    abandon_companion(pid);
     close(daemon_fd);
 
     return -1;
