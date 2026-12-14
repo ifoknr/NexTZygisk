@@ -98,9 +98,8 @@ void *entry_thread(void *arg) {
 
 /* WARNING: Dynamic memory based */
 void companion_entry(int fd) {
-  /* INFO: stdout is a pipe nobody reads once ReZygiskd's helper exits, so any output
-             (our logs, or a module's constructor printing during dlopen) would raise
-             SIGPIPE and kill the companion. Ignore it before anything can print. */
+  /* INFO: stdout is the companion log. Ignore SIGPIPE so a write after that
+             descriptor is closed cannot kill the process during dlopen. */
   struct sigaction sa = { .sa_handler = SIG_IGN };
   sigaction(SIGPIPE, &sa, NULL);
 

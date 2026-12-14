@@ -6,8 +6,11 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <pthread.h>
+#include <sched.h>
+#include <signal.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
+#include <sys/syscall.h>
 #include <sys/wait.h>
 
 #include <linux/limits.h>
@@ -25,6 +28,7 @@ struct Module {
   char *name;
   int lib_fd;
   int companion;
+  pid_t companion_pid;
   /* INFO: Set while a worker is spawning this module's companion. Not a condvar:
              the struct is memmove'd when a module is removed. */
   int spawning;
@@ -196,6 +200,7 @@ static void load_modules(struct Context *restrict context) {
 
     context->modules[context->len].lib_fd = lib_fd;
     context->modules[context->len].companion = -1;
+    context->modules[context->len].companion_pid = 0;
     context->modules[context->len].spawning = 0;
     context->len++;
   }
@@ -211,6 +216,15 @@ static void free_modules(struct Context *restrict context) {
   for (size_t i = 0; i < context->len; i++) {
     free(context->modules[i].name);
     if (context->modules[i].companion >= 0) close(context->modules[i].companion);
+    if (context->modules[i].companion_pid > 0) {
+      kill(context->modules[i].companion_pid, SIGKILL);
+
+      int status = 0;
+      pid_t reaped;
+      do {
+        reaped = waitpid(context->modules[i].companion_pid, &status, 0);
+      } while (reaped == -1 && errno == EINTR);
+    }
     if (context->modules[i].lib_fd >= 0) close(context->modules[i].lib_fd);
   }
 
@@ -240,153 +254,67 @@ static void set_client_timeout(int fd, time_t seconds) {
            timeout stays on the socket, so later fd hand-offs can't block forever either. */
 #define COMPANION_IO_TIMEOUT_SEC 5
 
-static int open_companion_log(const char *name);
+/* INFO: Stop one module's constructor output from growing without bound. */
+#define COMPANION_LOG_MAX ((off_t)256 * 1024)
 
-static int spawn_companion(char *restrict argv[], char *restrict name, int lib_fd) {
-  int sockets[2];
-  /* INFO: CLOEXEC so sibling companions don't hold each other's sockets. The
-             companion end has the flag cleared right before exec. */
-  if (socketpair(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0, sockets) == -1) {
-    LOGE("Failed creating socket pair.");
+struct companion_exec {
+  volatile int error;
+  const char *path;
+  char *const *argv;
+  char *const *envp;
+  int socket_fd;
+  int log_fd;
+};
 
-    return -1;
+/* INFO: Runs in the CLONE_VM child. Only syscalls: libc after fork can deadlock
+           on a mutex another thread still owns. Same work as posix_spawn file
+           actions: clear CLOEXEC on the socket, dup the log onto stdout/stderr. */
+static int companion_exec_child(void *raw) {
+  struct companion_exec *ex = raw;
+
+  long fl = syscall(SYS_fcntl, ex->socket_fd, F_GETFD);
+  if (fl < 0 || syscall(SYS_fcntl, ex->socket_fd, F_SETFD, (int)(fl & ~(long)FD_CLOEXEC)) == -1) {
+    ex->error = errno;
+
+    syscall(SYS_exit, 127);
   }
 
-  int daemon_fd = sockets[0];
-  int companion_fd = sockets[1];
+  if (ex->log_fd >= 0) {
+    if (ex->log_fd != STDOUT_FILENO)
+      (void)syscall(SYS_dup3, ex->log_fd, STDOUT_FILENO, 0);
 
-  pid_t pid = fork();
-  if (pid < 0) {
-    LOGE("Failed forking companion: %s", strerror(errno));
+    if (ex->log_fd != STDERR_FILENO)
+      (void)syscall(SYS_dup3, ex->log_fd, STDERR_FILENO, 0);
 
-    close(companion_fd);
-    close(daemon_fd);
-
-    return -1;
+    if (ex->log_fd != STDOUT_FILENO && ex->log_fd != STDERR_FILENO)
+      (void)syscall(SYS_close, ex->log_fd);
   }
 
-  if (pid > 0) {
-    close(companion_fd);
+  syscall(SYS_execve, ex->path, ex->argv, ex->envp);
+  ex->error = errno;
+  syscall(SYS_exit, 127);
 
-    set_client_timeout(daemon_fd, COMPANION_IO_TIMEOUT_SEC);
+  return 127;
+}
 
-    int status = 0;
-    waitpid(pid, &status, 0);
+static void reap_failed_companion(pid_t pid) {
+  int status = 0;
+  pid_t reaped;
 
-    if (!WIFEXITED(status) || WEXITSTATUS(status) != 0) {
-      LOGE("Exited with status %d", status);
+  do {
+    reaped = waitpid(pid, &status, 0);
+  } while (reaped == -1 && errno == EINTR);
 
-      close(daemon_fd);
+  (void)status;
+}
 
-      return -1;
-    }
+/* INFO: The companion is our child. Close its socket and take the process with
+           it, or a failed handshake leaves a zombie until the next boot. */
+static void abandon_companion(pid_t pid) {
+  if (pid <= 0) return;
 
-    if (write_string(daemon_fd, name) == -1) {
-      LOGE("Failed writing module name.");
-
-      close(daemon_fd);
-
-      return -1;
-    }
-
-    if (write_fd(daemon_fd, lib_fd) == -1) {
-      LOGE("Failed sending library fd.");
-
-      close(daemon_fd);
-
-      return -1;
-    }
-
-    uint8_t response = 0;
-    ssize_t ret = read_uint8_t(daemon_fd, &response);
-    if (ret <= 0) {
-      LOGE("Failed reading companion response.");
-
-      close(daemon_fd);
-
-      return -1;
-    }
-
-    switch (response) {
-      /* INFO: Even without any entry, we should still just deal with it */
-      case 0: {
-        close(daemon_fd);
-
-        return -2;
-      }
-      case 1: { return daemon_fd; }
-      /* INFO: Unknown response, the companion is unusable, so release the socket. */
-      default: {
-        close(daemon_fd);
-
-        return -1;
-      }
-    }
-  /* INFO: if pid == 0: */
-  }
-
-  close(daemon_fd);
-
-  /* INFO: There is no case where this will fail with a valid fd. */
-  /* INFO: Remove FD_CLOEXEC flag to avoid closing upon exec */
-  if (fcntl(companion_fd, F_SETFD, 0) == -1) {
-    LOGE("Failed removing FD_CLOEXEC flag: %s", strerror(errno));
-
-    close(companion_fd);
-
-    exit(1);
-  }
-
-  char *process = argv[0];
-  char nice_name[256];
-  char *last = strrchr(process, '/');
-  if (last == NULL) {
-    snprintf(nice_name, sizeof(nice_name), "%s", process);
-  } else {
-    snprintf(nice_name, sizeof(nice_name), "%s", last + 1);
-  }
-
-  char process_name[256];
-  snprintf(process_name, sizeof(process_name), "%s-%s", nice_name, name);
-
-  char companion_fd_str[32];
-  snprintf(companion_fd_str, sizeof(companion_fd_str), "%d", companion_fd);
-
-  char companion[] = "companion";
-  char *eargv[] = { process_name, companion, companion_fd_str, NULL };
-
-  /* INFO: non_blocking_execv dup2s stdout onto a pipe and returns the read end to
-             this process, which then exits. The companion would be left writing to
-             a pipe nobody reads, so a constructor that prints dies with SIGPIPE.
-             Fork once more, point stdio at a log file, and exec. Logcat still works:
-             LOG* uses __android_log_print, not this fd. non_blocking_execv is unchanged
-             for any other caller. */
-  pid_t exec_pid = fork();
-  if (exec_pid < 0) {
-    LOGE("Failed forking companion exec: %s", strerror(errno));
-
-    close(companion_fd);
-
-    exit(1);
-  }
-
-  if (exec_pid == 0) {
-    int log_fd = open_companion_log(name);
-    if (log_fd >= 0) {
-      if (dup2(log_fd, STDOUT_FILENO) == -1 || dup2(log_fd, STDERR_FILENO) == -1)
-        LOGW("Failed redirecting companion stdio: %s", strerror(errno));
-
-      if (log_fd != STDOUT_FILENO && log_fd != STDERR_FILENO) close(log_fd);
-    }
-
-    execv(ZYGISKD_PATH, eargv);
-
-    LOGE("Failed executing companion: %s", strerror(errno));
-
-    _exit(1);
-  }
-
-  exit(0);
+  kill(pid, SIGKILL);
+  reap_failed_companion(pid);
 }
 
 static int open_companion_log(const char *name) {
@@ -406,7 +334,162 @@ static int open_companion_log(const char *name) {
   int written = snprintf(path, sizeof(path), "%s/companion-%s.log", TMP_PATH, safe);
   if (written < 0 || (size_t)written >= sizeof(path)) return -1;
 
-  return open(path, O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC, (mode_t)0644);
+  int fd = open(path, O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC, (mode_t)0644);
+  if (fd < 0) return -1;
+
+  struct stat st;
+  if (fstat(fd, &st) == 0 && st.st_size >= COMPANION_LOG_MAX) {
+    close(fd);
+
+    fd = open(path, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, (mode_t)0644);
+  }
+
+  return fd;
+}
+
+static int spawn_companion(char *restrict argv[], char *restrict name, int lib_fd, pid_t *out_pid) {
+  if (out_pid) *out_pid = 0;
+
+  int sockets[2];
+  /* INFO: CLOEXEC so sibling companions don't hold each other's sockets. The
+             child clears the flag on its copy before exec. */
+  if (socketpair(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0, sockets) == -1) {
+    LOGE("Failed creating socket pair.");
+
+    return -1;
+  }
+
+  int daemon_fd = sockets[0];
+  int companion_fd = sockets[1];
+
+  char *process = argv[0];
+  char nice_name[256];
+  char *last = strrchr(process, '/');
+  if (last == NULL) {
+    snprintf(nice_name, sizeof(nice_name), "%s", process);
+  } else {
+    snprintf(nice_name, sizeof(nice_name), "%s", last + 1);
+  }
+
+  char process_name[256];
+  snprintf(process_name, sizeof(process_name), "%s-%s", nice_name, name);
+
+  char companion_fd_str[32];
+  snprintf(companion_fd_str, sizeof(companion_fd_str), "%d", companion_fd);
+
+  char companion[] = "companion";
+  char *eargv[] = { process_name, companion, companion_fd_str, NULL };
+
+  /* INFO: Open the log here. The child only dup2s it, so it never calls open. */
+  int log_fd = open_companion_log(name);
+
+  /* INFO: Bind these before clone. The child shares this mapping and must not
+             enter the dynamic linker. */
+  (void)errno;
+  (void)syscall(SYS_getpid);
+
+  struct companion_exec ex = {
+    .error = 0,
+    .path = ZYGISKD_PATH,
+    .argv = eargv,
+    .envp = environ,
+    .socket_fd = companion_fd,
+    .log_fd = log_fd
+  };
+
+  /* INFO: bionic posix_spawn fork()s when file actions are set, then calls
+             sigaction before exec. That child can deadlock on a mutex held by
+             another thread. CLONE_VM|CLONE_VFORK copies the fd table and shares
+             memory only until exec; the child issues syscalls and nothing else.
+             There is no intermediate process to wait for. This child is the
+             companion, so a successful spawn is not waited on. */
+  __attribute__((aligned(16))) char stack[8192];
+  pid_t pid = clone(companion_exec_child, stack + sizeof(stack), CLONE_VM | CLONE_VFORK | SIGCHLD, &ex);
+
+  if (log_fd >= 0) close(log_fd);
+  close(companion_fd);
+
+  if (pid < 0) {
+    LOGE("Failed spawning companion: %s", strerror(errno));
+
+    close(daemon_fd);
+
+    return -1;
+  }
+
+  if (ex.error != 0) {
+    LOGE("Failed executing companion: %s", strerror(ex.error));
+
+    abandon_companion(pid);
+    close(daemon_fd);
+
+    return -1;
+  }
+
+  set_client_timeout(daemon_fd, COMPANION_IO_TIMEOUT_SEC);
+
+  if (write_string(daemon_fd, name) == -1) {
+    LOGE("Failed writing module name.");
+
+    close(daemon_fd);
+    abandon_companion(pid);
+
+    return -1;
+  }
+
+  if (write_fd(daemon_fd, lib_fd) == -1) {
+    LOGE("Failed sending library fd.");
+
+    close(daemon_fd);
+    abandon_companion(pid);
+
+    return -1;
+  }
+
+  uint8_t response = 0;
+  ssize_t ret = read_uint8_t(daemon_fd, &response);
+  if (ret <= 0) {
+    LOGE("Failed reading companion response.");
+
+    close(daemon_fd);
+    abandon_companion(pid);
+
+    return -1;
+  }
+
+  switch (response) {
+    /* INFO: Even without any entry, we should still just deal with it */
+    case 0: {
+      close(daemon_fd);
+      abandon_companion(pid);
+
+      return -2;
+    }
+    case 1: {
+      if (out_pid) *out_pid = pid;
+
+      return daemon_fd;
+    }
+    /* INFO: Unknown response, the companion is unusable, so release the socket. */
+    default: {
+      close(daemon_fd);
+      abandon_companion(pid);
+
+      return -1;
+    }
+  }
+}
+
+static void drop_companion(struct Module *module) {
+  if (!module) return;
+
+  if (module->companion >= 0) {
+    close(module->companion);
+    module->companion = -1;
+  }
+
+  abandon_companion(module->companion_pid);
+  module->companion_pid = 0;
 }
 
 static struct Module *find_module_by_name(struct Context *ctx, const char *name) {
@@ -618,8 +701,7 @@ static void *companion_request_thread(void *arg) {
     set_client_timeout(req->client_fd, 0);
     if (write_fd(module->companion, req->client_fd) == -1) {
       write_uint8_t(req->client_fd, 0);
-      close(module->companion);
-      module->companion = -1;
+      drop_companion(module);
     }
 
     pthread_mutex_unlock(&modules_lock);
@@ -627,21 +709,21 @@ static void *companion_request_thread(void *arg) {
     goto out;
   }
 
-  if (module->companion >= 0) {
-    close(module->companion);
-    module->companion = -1;
-  }
+  if (module->companion >= 0) drop_companion(module);
 
   module->spawning = 1;
   pthread_mutex_unlock(&modules_lock);
 
-  int companion = spawn_companion(daemon_argv, req->name, req->lib_fd);
+  pid_t child = 0;
+  int companion = spawn_companion(daemon_argv, req->name, req->lib_fd, &child);
 
   pthread_mutex_lock(&modules_lock);
   module = find_module_by_name(live_context, req->name);
   if (module && zygote_generation == req->generation && module->companion < 0) {
     module->companion = companion;
+    module->companion_pid = child;
     companion = -1;
+    child = 0;
   }
 
   if (module) module->spawning = 0;
@@ -652,8 +734,7 @@ static void *companion_request_thread(void *arg) {
     set_client_timeout(req->client_fd, 0);
     if (write_fd(send_fd, req->client_fd) == -1) {
       write_uint8_t(req->client_fd, 0);
-      close(send_fd);
-      if (module) module->companion = -1;
+      if (module) drop_companion(module);
     }
   } else {
     write_uint8_t(req->client_fd, 0);
@@ -662,6 +743,7 @@ static void *companion_request_thread(void *arg) {
   pthread_mutex_unlock(&modules_lock);
 
   if (companion >= 0) close(companion);
+  abandon_companion(child);
 
   out:
     close(req->client_fd);
@@ -817,12 +899,7 @@ void zygiskd_start(char *restrict argv[]) {
       case ZygoteRestart: {
         pthread_mutex_lock(&modules_lock);
         zygote_generation++;
-        for (size_t i = 0; i < context.len; i++) {
-          if (context.modules[i].companion <= -1) continue;
-
-          close(context.modules[i].companion);
-          context.modules[i].companion = -1;
-        }
+        for (size_t i = 0; i < context.len; i++) drop_companion(&context.modules[i]);
         pthread_cond_broadcast(&modules_cv);
         pthread_mutex_unlock(&modules_lock);
 
