@@ -21,23 +21,23 @@
         }
       },
       "rootImpls": {
-        "multiple": "Multiple"
+        "multiple": "多个"
       },
       "hero": {
-        "injected": "{working} of {expected} Zygotes injected",
-        "module": "1 module",
-        "modules": "{count} modules",
-        "noState": "No state reported yet. The monitor may not be running.",
+        "injected": "已注入 {working}/{expected} 个 Zygotes",
+        "module": "1 个模块",
+        "modules": "{count} 个模块",
+        "noState": "尚未报告状态。监视器可能未在运行。",
         "zygotes": "Zygotes",
-        "query": "Query daemon",
-        "logs": "Live logs"
+        "query": "查询守护进程",
+        "logs": "实时日志"
       },
       "issues": {
-        "monitor": "Monitor is not tracing",
-        "daemon": "NextZygiskd {bits}-bit",
-        "modules": "{count} Zygisk modules not working",
-        "umountOff": "Root unmount is off",
-        "umountOffBody": "Apps on the denylist can see root mounts unless another module hides them.",
+        "monitor": "监视器未在跟踪",
+        "daemon": "NextZygiskd {bits} 位",
+        "modules": "{count} 个 Zygisk 模块未正常工作",
+        "umountOff": "未卸载 root",
+        "umountOffBody": "排除列表中的应用可以看到 root 挂载，除非其他模块将其隐藏。",
         "cacheFallback": "Magisk 缓存已关闭",
         "cacheFallbackBody": "数据库缓存加载失败，NextZygisk 正在直接询问 magisk。缓存重新加载成功后，此提示会消失。",
         "failedLoad": "加载失败",
@@ -45,53 +45,53 @@
         "slowBody": "{count} 个请求超过了 20 毫秒。最近一次：{name}"
       },
       "components": {
-        "title": "Components",
-        "monitor": "Monitor",
-        "daemon": "NextZygiskd {bits}-bit",
-        "running": "Running",
-        "notRunning": "Not running",
-        "tracing": "Tracing",
-        "stopping": "Stopping",
-        "stopped": "Stopped",
-        "exited": "Exited",
-        "modules": "Zygisk modules",
-        "viewAll": "View all",
-        "modulesWorking": "{count} working"
+        "title": "组件",
+        "monitor": "监视器",
+        "daemon": "NextZygiskd {bits} 位",
+        "running": "运行中",
+        "notRunning": "未运行",
+        "tracing": "跟踪中",
+        "stopping": "正在停止",
+        "stopped": "已停止",
+        "exited": "已退出",
+        "modules": "Zygisk 模块",
+        "viewAll": "查看全部",
+        "modulesWorking": "{count} 个正常"
       },
       "hiding": {
-        "title": "Hiding",
-        "active": "Active",
-        "notLoaded": "Not loaded",
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "none": "No hiding module detected",
-        "noneHint": "Root hiding modules such as Treat Wheel, Shamiko or Zygisk Assistant will show up here with their live status.",
-        "activeUntilRestart": "Active until restart",
-        "removed": "Removed",
-        "removedHint": "Removed, but still loaded. Restart to unload it.",
-        "disabledHint": "Disabled, but still loaded. Restart to unload it.",
-        "updateHint": "An update is waiting and will be installed at restart.",
-        "reinstallHint": "A newer copy is waiting and will reinstall it at restart. Remove it again after restarting.",
+        "title": "隐藏",
+        "active": "生效中",
+        "notLoaded": "未加载",
+        "enabled": "已启用",
+        "disabled": "已禁用",
+        "none": "未检测到隐藏模块",
+        "noneHint": "Treat Wheel、Shamiko 或 Zygisk Assistant 等 root 隐藏模块会带着实时状态显示在这里。",
+        "activeUntilRestart": "重启前仍然有效",
+        "removed": "已移除",
+        "removedHint": "已移除，但仍处于加载状态。重启以卸载。",
+        "disabledHint": "已禁用，但仍处于加载状态。重启以卸载。",
+        "updateHint": "有更新在等待，将在重启时安装。",
+        "reinstallHint": "有更新的副本在等待，重启时会重新安装。重启后再移除一次。",
         "roles": {
-          "treatwheel": "Hides the Zygisk and root environment",
-          "shamiko": "Hides root and Zygisk",
-          "assistant": "Hides root and Zygisk",
-          "nohello": "Hides root and Zygisk",
-          "tricky": "Keystore and attestation",
-          "pif": "Play Integrity verdicts",
-          "susfs": "Kernel level traces"
+          "treatwheel": "隐藏 Zygisk 与 root 环境",
+          "shamiko": "隐藏 root 和 Zygisk",
+          "assistant": "隐藏 root 和 Zygisk",
+          "nohello": "隐藏 root 和 Zygisk",
+          "tricky": "Keystore 与证明",
+          "pif": "Play Integrity 判定",
+          "susfs": "内核级跟踪"
         }
       },
       "device": {
-        "title": "Device",
-        "model": "Device",
+        "title": "设备",
+        "model": "设备",
         "sdk": "SDK {sdk}",
-        "patch": "Security patch",
-        "build": "Build",
+        "patch": "安全补丁",
+        "build": "构建",
         "selinux": "SELinux",
         "abi": "ABI",
-        "uptime": "Uptime",
-        "pids": "Processes"
+        "uptime": "运行时间",
+        "pids": "进程"
       }
     },
     "actions": {
@@ -110,115 +110,115 @@
           "stop": "停止",
           "pause": "暂停"
         },
-        "description": "Traces init to inject Zygote on every (re)start.",
-        "reason": "Reason",
-        "failed": "Failed to reach the monitor. Is it running?",
+        "description": "跟踪 init，以便在每次启动和重启时注入 Zygote。",
+        "reason": "原因",
+        "failed": "无法连接监视器。它在运行吗？",
         "slowNone": "没有较慢的标志请求",
         "slowSome": "{count} 个较慢的标志请求。最近一次：{name}",
         "failedLoad": "加载失败：{names}",
         "cacheFallback": "Magisk 数据库缓存已回退到 magisk --sqlite",
         "confirmExit": {
-          "title": "Stop the monitor?",
-          "message": "The monitor will exit and cannot be started again until reboot. Already injected Zygotes keep working."
+          "title": "停止监视器？",
+          "message": "监视器将退出，重启前无法再次启动。已经注入的 Zygotes 会继续工作。"
         }
       },
       "daemon": {
-        "title": "Daemon",
-        "run": "Query",
-        "description": "Query NextZygiskd for its PID, root implementation and loaded modules.",
-        "notRunning": "NextZygiskd is not responding."
+        "title": "守护进程",
+        "run": "查询",
+        "description": "向 NextZygiskd 查询 PID、root 实现和已加载模块。",
+        "notRunning": "NextZygiskd 没有响应。"
       },
       "tools": {
-        "title": "Tools",
+        "title": "工具",
         "logs": {
-          "title": "Live logs",
-          "desc": "Stream NextZygisk logcat with filters"
+          "title": "实时日志",
+          "desc": "带筛选地查看 NextZygisk 的 logcat"
         },
         "export": {
-          "title": "Export diagnostics",
-          "desc": "Save a full report to Download/NextZygisk",
-          "working": "Collecting diagnostics…",
-          "done": "Saved to {path}",
-          "failed": "Failed to export diagnostics"
+          "title": "导出诊断",
+          "desc": "将完整报告保存到 Download/NextZygisk",
+          "working": "正在收集诊断信息…",
+          "done": "已保存到 {path}",
+          "failed": "导出诊断失败"
         },
         "copyState": {
-          "title": "Copy state",
-          "desc": "Copy state.json to clipboard",
-          "failed": "state.json is not available"
+          "title": "复制状态",
+          "desc": "将 state.json 复制到剪贴板",
+          "failed": "state.json 不可用"
         },
         "copyReport": {
           "title": "复制诊断信息",
           "desc": "复制状态、Root 实现、模块、慢请求和警告"
         },
         "restart": {
-          "title": "Soft reboot",
-          "desc": "Restart Zygote and the Android framework",
-          "confirmTitle": "Restart Zygote?",
-          "confirmMessage": "All apps will close and the Android framework will restart.",
-          "confirm": "Restart"
+          "title": "软重启",
+          "desc": "重启 Zygote 和 Android 框架",
+          "confirmTitle": "重启 Zygote？",
+          "confirmMessage": "所有应用将关闭，Android 框架将重启。",
+          "confirm": "重新启动"
         },
         "reboot": {
-          "title": "Reboot",
-          "desc": "Reboot the device",
-          "confirmTitle": "Reboot device?",
-          "confirmMessage": "Your device will reboot now.",
-          "confirm": "Reboot"
+          "title": "重启",
+          "desc": "重启设备",
+          "confirmTitle": "重启设备？",
+          "confirmMessage": "设备即将重启。",
+          "confirm": "重启"
         }
       },
       "umount": {
-        "section": "Hiding",
-        "title": "Root unmount",
-        "on": "On: NextZygisk unmounts root for apps on the denylist. Recommended.",
-        "off": "Off: apps on the denylist can see root mounts unless another module hides them. Applies after reboot.",
-        "confirmTitle": "Turn off root unmount?",
-        "confirmMessage": "Apps on the denylist will be able to see root mounts unless another module unmounts them. Only do this if another module handles unmounting. Takes effect after reboot.",
-        "confirm": "Turn off",
-        "reboot": "Saved. Reboot to apply.",
-        "failed": "Failed to change the setting"
+        "section": "隐藏",
+        "title": "卸载 root",
+        "on": "开：NextZygisk 会为排除列表中的应用卸载 root。推荐。",
+        "off": "关：排除列表中的应用可以看到 root 挂载，除非其他模块将其隐藏。重启后生效。",
+        "confirmTitle": "关闭 root 卸载？",
+        "confirmMessage": "除非其他模块卸载挂载，否则排除列表中的应用将能看到 root 挂载。仅当其他模块负责卸载时才关闭。重启后生效。",
+        "confirm": "关掉",
+        "reboot": "已保存。重启以应用。",
+        "failed": "未能更改设置"
       }
     },
     "modules": {
       "title": "模块",
       "notAvaliable": "目前没有模块使用 Zygisk",
-      "count": "{count} Zygisk modules",
-      "search": "Search modules",
-      "noResults": "No modules match your search.",
-      "emptyHint": "Install a Zygisk module and reboot to see it here.",
-      "disabled": "Disabled",
-      "pendingRemoval": "Removal pending",
-      "by": "by",
-      "versionCode": "Version code",
-      "path": "Path",
-      "copyId": "Copy ID",
-      "countWorking": "{count} working",
-      "countIssues": "{count} with issues",
+      "count": "{count} 个 Zygisk 模块",
+      "search": "搜索模块",
+      "noResults": "没有符合搜索的模块。",
+      "emptyHint": "安装 Zygisk 模块并重启后即可在此查看。",
+      "disabled": "已禁用",
+      "pendingRemoval": "待移除",
+      "by": "由",
+      "versionCode": "版本号",
+      "path": "路径",
+      "copyId": "复制 ID",
+      "countWorking": "{count} 个正常",
+      "countIssues": "{count} 个有问题",
       "filter": {
-        "all": "All",
-        "working": "Working",
-        "issues": "Issues"
+        "all": "全部",
+        "working": "正常",
+        "issues": "问题"
       },
       "status": {
-        "working": "Working",
-        "partial": "Partial",
-        "notLoaded": "Not working",
-        "disabled": "Disabled",
-        "removal": "Removing",
-        "unknown": "Unknown",
-        "pending": "Reboot needed"
+        "working": "正常",
+        "partial": "部分",
+        "notLoaded": "未正常工作",
+        "disabled": "已禁用",
+        "removal": "正在移除",
+        "unknown": "未知",
+        "pending": "需要重启"
       },
       "reasons": {
-        "noLib": "No Zygisk library for this device ({abi}). The module does not support your architecture.",
-        "daemonDown": "NextZygiskd {bits}-bit is not running, so it could not load this module.",
-        "update": "An update is pending. Reboot to apply it.",
-        "failed": "Not loaded in {bits}-bit. It failed to load, was installed after boot, or was rejected. Reboot, then check the logs.",
-        "installed": "Installed. Reboot to activate it."
+        "noLib": "此设备没有 Zygisk 库（{abi}）。该模块不支持你的架构。",
+        "daemonDown": "NextZygiskd {bits} 位未在运行，因此未能加载此模块。",
+        "update": "有待应用的更新。重启以应用。",
+        "failed": "未在 {bits} 位加载。加载失败、在开机后安装，或被拒绝。请重启，然后查看日志。",
+        "installed": "已安装。重启以启用。"
       },
       "lib": {
-        "missing": "Missing",
-        "loaded": "Loaded",
-        "notLoaded": "Not loaded"
+        "missing": "缺失",
+        "loaded": "已加载",
+        "notLoaded": "未加载"
       },
-      "updatePending": "Update pending"
+      "updatePending": "待更新"
     },
     "settings": {
       "title": "设置",
@@ -242,32 +242,32 @@
       "WebUIDevelopers": "WebUI 开发者",
       "orginalDevelopers": "原始模块开发者",
       "moduleLicense": "模块许可证",
-      "basedOn": "Based on",
+      "basedOn": "基于",
       "accent": {
-        "title": "Accent color",
-        "description": "Pick the highlight color used across the WebUI."
+        "title": "强调色",
+        "description": "选择整个 WebUI 使用的高亮颜色。"
       },
       "refresh": {
-        "title": "Auto refresh",
-        "description": "How often live pages re-read NextZygisk's state.",
-        "off": "Off"
+        "title": "自动刷新",
+        "description": "实时页面重新读取 NextZygisk 状态的频率。",
+        "off": "关"
       },
-      "appearance": "Appearance",
-      "general": "General",
-      "about": "About",
-      "version": "Version",
-      "developer": "Developer",
+      "appearance": "外观",
+      "general": "常规",
+      "about": "关于",
+      "version": "版本",
+      "developer": "开发者",
       "mode": {
-        "title": "Mode",
-        "light": "Light",
-        "dark": "Dark",
+        "title": "模式",
+        "light": "浅色",
+        "dark": "深色",
         "amoled": "AMOLED",
-        "system": "System"
+        "system": "跟随系统"
       },
       "colors": {
-        "colors": "Colors",
-        "mine": "From your palettes",
-        "soft": "Soft"
+        "colors": "颜色",
+        "mine": "来自你的调色板",
+        "soft": "柔和"
       }
     },
     "mini_settings_language": {
@@ -281,43 +281,43 @@
         "amoled": "Amoled 主题",
         "system_based": "跟随系统"
       },
-      "section": "Appearance",
+      "section": "外观",
       "description": {
-        "system_based": "Follows your device's dark mode setting",
-        "dark": "Soft dark grey, easy on the eyes",
-        "amoled": "Pure black, saves battery on OLED screens",
-        "light": "Bright and clean"
+        "system_based": "跟随设备的深色模式",
+        "dark": "柔和深灰，看着不累",
+        "amoled": "纯黑，在 OLED 屏幕上更省电",
+        "light": "明亮干净"
       }
     },
     "mini_actions_logs": {
-      "title": "Live logs",
-      "live": "Live",
-      "paused": "Paused",
-      "pause": "Pause",
-      "clear": "Clear",
-      "save": "Save",
-      "search": "Filter logs",
-      "all": "All",
-      "empty": "No NextZygisk logs right now. Release builds log only when something happens (an app starts with a module, a warning, an error), and Android drops old log lines after a while. An empty list does not mean NextZygisk stopped: the Home page shows whether it works.",
-      "saved": "Saved to {path}",
-      "saveFailed": "Failed to save logs",
-      "resume": "Resume"
+      "title": "实时日志",
+      "live": "实时",
+      "paused": "已暂停",
+      "pause": "暂停",
+      "clear": "清空",
+      "save": "保存",
+      "search": "筛选日志",
+      "all": "全部",
+      "empty": "目前没有 NextZygisk 日志。正式版只在有情况时记录（应用带着模块启动、出现警告或错误），Android 过一段时间会丢掉旧日志。列表为空并不表示 NextZygisk 已停止：主页会显示它是否在工作。",
+      "saved": "已保存到 {path}",
+      "saveFailed": "保存日志失败",
+      "resume": "继续"
     }
   },
   "globals": {
     "unknown": "未知",
-    "copy": "Copy",
-    "copied": "Copied to clipboard",
-    "cancel": "Cancel",
-    "updated": "Updated {time}",
-    "justNow": "just now",
-    "secondsAgo": "{n} ago",
-    "toggleMode": "Switch between light and dark",
-    "close": "Close",
-    "refreshNow": "Refresh",
-    "errorLoadingPage": "Error loading page",
-    "errorChangingPage": "Error while changing page.",
-    "errorSeeLog": "An error occurred. See log file.",
-    "errorLanguageList": "Error getting language list!"
+    "copy": "复制",
+    "copied": "已复制到剪贴板",
+    "cancel": "取消",
+    "updated": "更新于 {time}",
+    "justNow": "刚刚",
+    "secondsAgo": "{n}前",
+    "toggleMode": "在浅色和深色之间切换",
+    "close": "关闭",
+    "refreshNow": "刷新",
+    "errorLoadingPage": "页面加载出错",
+    "errorChangingPage": "切换页面时出错。",
+    "errorSeeLog": "发生错误。请查看日志文件。",
+    "errorLanguageList": "获取语言列表失败！"
   }
 }

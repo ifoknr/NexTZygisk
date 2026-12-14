@@ -21,23 +21,23 @@
         }
       },
       "rootImpls": {
-        "multiple": "Multiple"
+        "multiple": "Più di uno"
       },
       "hero": {
-        "injected": "{working} of {expected} Zygotes injected",
-        "module": "1 module",
-        "modules": "{count} modules",
-        "noState": "No state reported yet. The monitor may not be running.",
+        "injected": "{working} di {expected} Zygotes iniettati",
+        "module": "1 modulo",
+        "modules": "{count} moduli",
+        "noState": "Nessuno stato ancora. Il monitor potrebbe non essere in esecuzione.",
         "zygotes": "Zygotes",
-        "query": "Query daemon",
-        "logs": "Live logs"
+        "query": "Interroga il demone",
+        "logs": "Log live"
       },
       "issues": {
-        "monitor": "Monitor is not tracing",
-        "daemon": "NextZygiskd {bits}-bit",
-        "modules": "{count} Zygisk modules not working",
-        "umountOff": "Root unmount is off",
-        "umountOffBody": "Apps on the denylist can see root mounts unless another module hides them.",
+        "monitor": "Il monitor non sta tracciando",
+        "daemon": "NextZygiskd a {bits} bit",
+        "modules": "{count} moduli Zygisk non funzionano",
+        "umountOff": "Lo smontaggio di root è disattivato",
+        "umountOffBody": "Le app nella denylist vedono i mount root, a meno che un altro modulo non li nasconda.",
         "cacheFallback": "Cache di Magisk disattivata",
         "cacheFallbackBody": "La cache del database non si è caricata, quindi NextZygisk interroga magisk direttamente. L'avviso sparisce dopo un ricaricamento riuscito.",
         "failedLoad": "Caricamento non riuscito",
@@ -45,53 +45,53 @@
         "slowBody": "{count} hanno impiegato più di 20 ms. Ultima: {name}"
       },
       "components": {
-        "title": "Components",
+        "title": "Componenti",
         "monitor": "Monitor",
-        "daemon": "NextZygiskd {bits}-bit",
-        "running": "Running",
-        "notRunning": "Not running",
-        "tracing": "Tracing",
-        "stopping": "Stopping",
-        "stopped": "Stopped",
-        "exited": "Exited",
-        "modules": "Zygisk modules",
-        "viewAll": "View all",
-        "modulesWorking": "{count} working"
+        "daemon": "NextZygiskd a {bits} bit",
+        "running": "In esecuzione",
+        "notRunning": "Non in esecuzione",
+        "tracing": "Tracciamento",
+        "stopping": "Arresto",
+        "stopped": "Arrestato",
+        "exited": "Uscito",
+        "modules": "Moduli Zygisk",
+        "viewAll": "Vedi tutto",
+        "modulesWorking": "{count} funzionano"
       },
       "hiding": {
-        "title": "Hiding",
-        "active": "Active",
-        "notLoaded": "Not loaded",
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "none": "No hiding module detected",
-        "noneHint": "Root hiding modules such as Treat Wheel, Shamiko or Zygisk Assistant will show up here with their live status.",
-        "activeUntilRestart": "Active until restart",
-        "removed": "Removed",
-        "removedHint": "Removed, but still loaded. Restart to unload it.",
-        "disabledHint": "Disabled, but still loaded. Restart to unload it.",
-        "updateHint": "An update is waiting and will be installed at restart.",
-        "reinstallHint": "A newer copy is waiting and will reinstall it at restart. Remove it again after restarting.",
+        "title": "Nascondere",
+        "active": "Attivo",
+        "notLoaded": "Non caricato",
+        "enabled": "Attivato",
+        "disabled": "Disattivato",
+        "none": "Nessun modulo di nascondimento rilevato",
+        "noneHint": "I moduli che nascondono root, come Treat Wheel, Shamiko o Zygisk Assistant, compaiono qui con lo stato live.",
+        "activeUntilRestart": "Attivo fino al riavvio",
+        "removed": "Rimosso",
+        "removedHint": "Rimosso, ma ancora caricato. Riavvia per scaricarlo.",
+        "disabledHint": "Disattivato, ma ancora caricato. Riavvia per scaricarlo.",
+        "updateHint": "Un aggiornamento è in attesa e verrà installato al riavvio.",
+        "reinstallHint": "Una copia più recente è in attesa e lo reinstallerà al riavvio. Rimuovilo di nuovo dopo il riavvio.",
         "roles": {
-          "treatwheel": "Hides the Zygisk and root environment",
-          "shamiko": "Hides root and Zygisk",
-          "assistant": "Hides root and Zygisk",
-          "nohello": "Hides root and Zygisk",
-          "tricky": "Keystore and attestation",
-          "pif": "Play Integrity verdicts",
-          "susfs": "Kernel level traces"
+          "treatwheel": "Nasconde l'ambiente Zygisk e root",
+          "shamiko": "Nasconde root e Zygisk",
+          "assistant": "Nasconde root e Zygisk",
+          "nohello": "Nasconde root e Zygisk",
+          "tricky": "Keystore e attestazione",
+          "pif": "Verdetti di Play Integrity",
+          "susfs": "Tracce a livello di kernel"
         }
       },
       "device": {
-        "title": "Device",
-        "model": "Device",
+        "title": "Dispositivo",
+        "model": "Dispositivo",
         "sdk": "SDK {sdk}",
-        "patch": "Security patch",
-        "build": "Build",
+        "patch": "Patch di sicurezza",
+        "build": "Compilazione",
         "selinux": "SELinux",
         "abi": "ABI",
-        "uptime": "Uptime",
-        "pids": "Processes"
+        "uptime": "Tempo di attività",
+        "pids": "Processi"
       }
     },
     "actions": {
@@ -110,115 +110,115 @@
           "stop": "Arresto",
           "pause": "Pausa"
         },
-        "description": "Traces init to inject Zygote on every (re)start.",
-        "reason": "Reason",
-        "failed": "Failed to reach the monitor. Is it running?",
+        "description": "Traccia init per iniettare Zygote a ogni avvio e riavvio.",
+        "reason": "Motivo",
+        "failed": "Impossibile raggiungere il monitor. È in esecuzione?",
         "slowNone": "Nessuna richiesta flag lenta",
         "slowSome": "{count} richieste flag lente. Ultima: {name}",
         "failedLoad": "Caricamento non riuscito: {names}",
         "cacheFallback": "La cache del database Magisk usa magisk --sqlite",
         "confirmExit": {
-          "title": "Stop the monitor?",
-          "message": "The monitor will exit and cannot be started again until reboot. Already injected Zygotes keep working."
+          "title": "Arrestare il monitor?",
+          "message": "Il monitor uscirà e non potrà essere riavviato fino al riavvio. Gli Zygotes già iniettati continuano a funzionare."
         }
       },
       "daemon": {
-        "title": "Daemon",
-        "run": "Query",
-        "description": "Query NextZygiskd for its PID, root implementation and loaded modules.",
-        "notRunning": "NextZygiskd is not responding."
+        "title": "Demone",
+        "run": "Interroga",
+        "description": "Interroga NextZygiskd per PID, implementazione root e moduli caricati.",
+        "notRunning": "NextZygiskd non risponde."
       },
       "tools": {
-        "title": "Tools",
+        "title": "Strumenti",
         "logs": {
-          "title": "Live logs",
-          "desc": "Stream NextZygisk logcat with filters"
+          "title": "Log live",
+          "desc": "Stream del logcat di NextZygisk con filtri"
         },
         "export": {
-          "title": "Export diagnostics",
-          "desc": "Save a full report to Download/NextZygisk",
-          "working": "Collecting diagnostics…",
-          "done": "Saved to {path}",
-          "failed": "Failed to export diagnostics"
+          "title": "Esporta diagnostica",
+          "desc": "Salva un report completo in Download/NextZygisk",
+          "working": "Raccolta della diagnostica…",
+          "done": "Salvato in {path}",
+          "failed": "Impossibile esportare la diagnostica"
         },
         "copyState": {
-          "title": "Copy state",
-          "desc": "Copy state.json to clipboard",
-          "failed": "state.json is not available"
+          "title": "Copia stato",
+          "desc": "Copia state.json negli appunti",
+          "failed": "state.json non è disponibile"
         },
         "copyReport": {
           "title": "Copia diagnostica",
           "desc": "Copia stato, root, moduli, richieste lente e avvisi"
         },
         "restart": {
-          "title": "Soft reboot",
-          "desc": "Restart Zygote and the Android framework",
-          "confirmTitle": "Restart Zygote?",
-          "confirmMessage": "All apps will close and the Android framework will restart.",
-          "confirm": "Restart"
+          "title": "Riavvio leggero",
+          "desc": "Riavvia Zygote e il framework Android",
+          "confirmTitle": "Riavviare Zygote?",
+          "confirmMessage": "Tutte le app si chiuderanno e il framework Android si riavvierà.",
+          "confirm": "Riavvia"
         },
         "reboot": {
-          "title": "Reboot",
-          "desc": "Reboot the device",
-          "confirmTitle": "Reboot device?",
-          "confirmMessage": "Your device will reboot now.",
-          "confirm": "Reboot"
+          "title": "Riavvia",
+          "desc": "Riavvia il dispositivo",
+          "confirmTitle": "Riavviare il dispositivo?",
+          "confirmMessage": "Il dispositivo si riavvierà ora.",
+          "confirm": "Riavvia"
         }
       },
       "umount": {
-        "section": "Hiding",
-        "title": "Root unmount",
-        "on": "On: NextZygisk unmounts root for apps on the denylist. Recommended.",
-        "off": "Off: apps on the denylist can see root mounts unless another module hides them. Applies after reboot.",
-        "confirmTitle": "Turn off root unmount?",
-        "confirmMessage": "Apps on the denylist will be able to see root mounts unless another module unmounts them. Only do this if another module handles unmounting. Takes effect after reboot.",
-        "confirm": "Turn off",
-        "reboot": "Saved. Reboot to apply.",
-        "failed": "Failed to change the setting"
+        "section": "Nascondere",
+        "title": "Smontaggio root",
+        "on": "Attivo: NextZygisk smonta root per le app nella denylist. Consigliato.",
+        "off": "Spento: le app nella denylist vedono i mount root, a meno che un altro modulo non li nasconda. Vale dopo il riavvio.",
+        "confirmTitle": "Disattivare lo smontaggio di root?",
+        "confirmMessage": "Le app nella denylist potranno vedere i mount root, a meno che un altro modulo non li smonti. Fallo solo se un altro modulo gestisce lo smontaggio. Vale dopo il riavvio.",
+        "confirm": "Disattiva",
+        "reboot": "Salvato. Riavvia per applicarlo.",
+        "failed": "Impossibile cambiare l'impostazione"
       }
     },
     "modules": {
       "title": "Moduli",
       "notAvaliable": "Nessun modulo che utilizza Zygisk qui.",
-      "count": "{count} Zygisk modules",
-      "search": "Search modules",
-      "noResults": "No modules match your search.",
-      "emptyHint": "Install a Zygisk module and reboot to see it here.",
-      "disabled": "Disabled",
-      "pendingRemoval": "Removal pending",
-      "by": "by",
-      "versionCode": "Version code",
-      "path": "Path",
-      "copyId": "Copy ID",
-      "countWorking": "{count} working",
-      "countIssues": "{count} with issues",
+      "count": "{count} moduli Zygisk",
+      "search": "Cerca moduli",
+      "noResults": "Nessun modulo corrisponde alla ricerca.",
+      "emptyHint": "Installa un modulo Zygisk e riavvia per vederlo qui.",
+      "disabled": "Disattivato",
+      "pendingRemoval": "Rimozione in sospeso",
+      "by": "di",
+      "versionCode": "Codice versione",
+      "path": "Percorso",
+      "copyId": "Copia ID",
+      "countWorking": "{count} funzionano",
+      "countIssues": "{count} con problemi",
       "filter": {
-        "all": "All",
-        "working": "Working",
-        "issues": "Issues"
+        "all": "Tutti",
+        "working": "Funziona",
+        "issues": "Problemi"
       },
       "status": {
-        "working": "Working",
-        "partial": "Partial",
-        "notLoaded": "Not working",
-        "disabled": "Disabled",
-        "removal": "Removing",
-        "unknown": "Unknown",
-        "pending": "Reboot needed"
+        "working": "Funziona",
+        "partial": "Parziale",
+        "notLoaded": "Non funziona",
+        "disabled": "Disattivato",
+        "removal": "Rimozione",
+        "unknown": "Sconosciuto",
+        "pending": "Serve un riavvio"
       },
       "reasons": {
-        "noLib": "No Zygisk library for this device ({abi}). The module does not support your architecture.",
-        "daemonDown": "NextZygiskd {bits}-bit is not running, so it could not load this module.",
-        "update": "An update is pending. Reboot to apply it.",
-        "failed": "Not loaded in {bits}-bit. It failed to load, was installed after boot, or was rejected. Reboot, then check the logs.",
-        "installed": "Installed. Reboot to activate it."
+        "noLib": "Nessuna libreria Zygisk per questo dispositivo ({abi}). Il modulo non supporta la tua architettura.",
+        "daemonDown": "NextZygiskd a {bits} bit non è in esecuzione, quindi non ha potuto caricare questo modulo.",
+        "update": "C'è un aggiornamento in sospeso. Riavvia per applicarlo.",
+        "failed": "Non caricato a {bits} bit. Caricamento non riuscito, installato dopo l'avvio o rifiutato. Riavvia, poi controlla i log.",
+        "installed": "Installato. Riavvia per attivarlo."
       },
       "lib": {
-        "missing": "Missing",
-        "loaded": "Loaded",
-        "notLoaded": "Not loaded"
+        "missing": "Mancante",
+        "loaded": "Caricato",
+        "notLoaded": "Non caricato"
       },
-      "updatePending": "Update pending"
+      "updatePending": "Aggiornamento in sospeso"
     },
     "settings": {
       "title": "Impostazioni",
@@ -242,32 +242,32 @@
       "WebUIDevelopers": "Sviluppatore(i) WebUI",
       "orginalDevelopers": "Sviluppatore(i) originale del modulo",
       "moduleLicense": "Licenza del Modulo",
-      "basedOn": "Based on",
+      "basedOn": "Basato su",
       "accent": {
-        "title": "Accent color",
-        "description": "Pick the highlight color used across the WebUI."
+        "title": "Colore in evidenza",
+        "description": "Scegli il colore di evidenziazione usato in tutta la WebUI."
       },
       "refresh": {
-        "title": "Auto refresh",
-        "description": "How often live pages re-read NextZygisk's state.",
-        "off": "Off"
+        "title": "Aggiornamento automatico",
+        "description": "Ogni quanto le pagine live rileggono lo stato di NextZygisk.",
+        "off": "Spento"
       },
-      "appearance": "Appearance",
-      "general": "General",
-      "about": "About",
-      "version": "Version",
-      "developer": "Developer",
+      "appearance": "Aspetto",
+      "general": "Generale",
+      "about": "Informazioni",
+      "version": "Versione",
+      "developer": "Sviluppatore",
       "mode": {
-        "title": "Mode",
-        "light": "Light",
-        "dark": "Dark",
+        "title": "Modalità",
+        "light": "Chiaro",
+        "dark": "Scuro",
         "amoled": "AMOLED",
-        "system": "System"
+        "system": "Sistema"
       },
       "colors": {
-        "colors": "Colors",
-        "mine": "From your palettes",
-        "soft": "Soft"
+        "colors": "Colori",
+        "mine": "Dalle tue tavolozze",
+        "soft": "Morbido"
       }
     },
     "mini_settings_language": {
@@ -281,43 +281,43 @@
         "amoled": "Tema Amoled",
         "system_based": "Tema basato sul sistema"
       },
-      "section": "Appearance",
+      "section": "Aspetto",
       "description": {
-        "system_based": "Follows your device's dark mode setting",
-        "dark": "Soft dark grey, easy on the eyes",
-        "amoled": "Pure black, saves battery on OLED screens",
-        "light": "Bright and clean"
+        "system_based": "Segue l'impostazione della modalità scura del dispositivo",
+        "dark": "Grigio scuro morbido, riposa gli occhi",
+        "amoled": "Nero puro, risparmia batteria sugli schermi OLED",
+        "light": "Luminoso e pulito"
       }
     },
     "mini_actions_logs": {
-      "title": "Live logs",
+      "title": "Log live",
       "live": "Live",
-      "paused": "Paused",
-      "pause": "Pause",
-      "clear": "Clear",
-      "save": "Save",
-      "search": "Filter logs",
-      "all": "All",
-      "empty": "No NextZygisk logs right now. Release builds log only when something happens (an app starts with a module, a warning, an error), and Android drops old log lines after a while. An empty list does not mean NextZygisk stopped: the Home page shows whether it works.",
-      "saved": "Saved to {path}",
-      "saveFailed": "Failed to save logs",
-      "resume": "Resume"
+      "paused": "In pausa",
+      "pause": "Pausa",
+      "clear": "Svuota",
+      "save": "Salva",
+      "search": "Filtra i log",
+      "all": "Tutti",
+      "empty": "Nessun log di NextZygisk al momento. Le build di release registrano solo quando succede qualcosa (un'app si avvia con un modulo, un avviso, un errore) e Android scarta le righe vecchie dopo un po'. Un elenco vuoto non significa che NextZygisk si sia fermato: la pagina iniziale mostra se funziona.",
+      "saved": "Salvato in {path}",
+      "saveFailed": "Impossibile salvare i log",
+      "resume": "Riprendi"
     }
   },
   "globals": {
     "unknown": "Sconosciuto",
-    "copy": "Copy",
-    "copied": "Copied to clipboard",
-    "cancel": "Cancel",
-    "updated": "Updated {time}",
-    "justNow": "just now",
-    "secondsAgo": "{n} ago",
-    "toggleMode": "Switch between light and dark",
-    "close": "Close",
-    "refreshNow": "Refresh",
-    "errorLoadingPage": "Error loading page",
-    "errorChangingPage": "Error while changing page.",
-    "errorSeeLog": "An error occurred. See log file.",
-    "errorLanguageList": "Error getting language list!"
+    "copy": "Copia",
+    "copied": "Copiato negli appunti",
+    "cancel": "Annulla",
+    "updated": "Aggiornato {time}",
+    "justNow": "proprio ora",
+    "secondsAgo": "{n} fa",
+    "toggleMode": "Passa tra chiaro e scuro",
+    "close": "Chiudi",
+    "refreshNow": "Aggiorna",
+    "errorLoadingPage": "Errore nel caricamento della pagina",
+    "errorChangingPage": "Errore durante il cambio pagina.",
+    "errorSeeLog": "Si è verificato un errore. Vedi il file di log.",
+    "errorLanguageList": "Errore nel recupero dell'elenco delle lingue!"
   }
 }

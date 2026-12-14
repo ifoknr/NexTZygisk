@@ -21,23 +21,23 @@
         }
       },
       "rootImpls": {
-        "multiple": "Multiple"
+        "multiple": "여러 개"
       },
       "hero": {
-        "injected": "{working} of {expected} Zygotes injected",
-        "module": "1 module",
-        "modules": "{count} modules",
-        "noState": "No state reported yet. The monitor may not be running.",
+        "injected": "Zygotes {expected}개 중 {working}개 주입됨",
+        "module": "모듈 1개",
+        "modules": "모듈 {count}개",
+        "noState": "아직 상태가 없습니다. 모니터가 실행 중이 아닐 수 있습니다.",
         "zygotes": "Zygotes",
-        "query": "Query daemon",
-        "logs": "Live logs"
+        "query": "데몬 조회",
+        "logs": "실시간 로그"
       },
       "issues": {
-        "monitor": "Monitor is not tracing",
-        "daemon": "NextZygiskd {bits}-bit",
-        "modules": "{count} Zygisk modules not working",
-        "umountOff": "Root unmount is off",
-        "umountOffBody": "Apps on the denylist can see root mounts unless another module hides them.",
+        "monitor": "모니터가 추적하고 있지 않습니다",
+        "daemon": "NextZygiskd {bits}비트",
+        "modules": "작동하지 않는 Zygisk 모듈 {count}개",
+        "umountOff": "루트 언마운트가 꺼져 있습니다",
+        "umountOffBody": "거부 목록의 앱은 다른 모듈이 숨기지 않으면 루트 마운트를 볼 수 있습니다.",
         "cacheFallback": "Magisk 캐시가 꺼져 있습니다",
         "cacheFallbackBody": "데이터베이스 캐시를 불러오지 못해 NextZygisk가 magisk에 직접 묻고 있습니다. 캐시가 다시 로드되면 이 경고는 사라집니다.",
         "failedLoad": "불러오기 실패",
@@ -45,53 +45,53 @@
         "slowBody": "{count}개가 20ms를 넘겼습니다. 마지막: {name}"
       },
       "components": {
-        "title": "Components",
-        "monitor": "Monitor",
-        "daemon": "NextZygiskd {bits}-bit",
-        "running": "Running",
-        "notRunning": "Not running",
-        "tracing": "Tracing",
-        "stopping": "Stopping",
-        "stopped": "Stopped",
-        "exited": "Exited",
-        "modules": "Zygisk modules",
-        "viewAll": "View all",
-        "modulesWorking": "{count} working"
+        "title": "구성 요소",
+        "monitor": "모니터",
+        "daemon": "NextZygiskd {bits}비트",
+        "running": "실행 중",
+        "notRunning": "실행 중이 아님",
+        "tracing": "추적 중",
+        "stopping": "중지 중",
+        "stopped": "중지됨",
+        "exited": "종료됨",
+        "modules": "Zygisk 모듈",
+        "viewAll": "모두 보기",
+        "modulesWorking": "{count}개 정상"
       },
       "hiding": {
-        "title": "Hiding",
-        "active": "Active",
-        "notLoaded": "Not loaded",
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "none": "No hiding module detected",
-        "noneHint": "Root hiding modules such as Treat Wheel, Shamiko or Zygisk Assistant will show up here with their live status.",
-        "activeUntilRestart": "Active until restart",
-        "removed": "Removed",
-        "removedHint": "Removed, but still loaded. Restart to unload it.",
-        "disabledHint": "Disabled, but still loaded. Restart to unload it.",
-        "updateHint": "An update is waiting and will be installed at restart.",
-        "reinstallHint": "A newer copy is waiting and will reinstall it at restart. Remove it again after restarting.",
+        "title": "숨김",
+        "active": "활성",
+        "notLoaded": "로드되지 않음",
+        "enabled": "사용",
+        "disabled": "사용 안 함",
+        "none": "숨김 모듈이 없습니다",
+        "noneHint": "Treat Wheel, Shamiko, Zygisk Assistant 같은 루트 숨김 모듈이 실시간 상태와 함께 여기에 표시됩니다.",
+        "activeUntilRestart": "다시 시작할 때까지 활성",
+        "removed": "제거됨",
+        "removedHint": "제거되었지만 아직 로드되어 있습니다. 언로드하려면 다시 시작하세요.",
+        "disabledHint": "사용 안 함이지만 아직 로드되어 있습니다. 언로드하려면 다시 시작하세요.",
+        "updateHint": "업데이트가 대기 중이며 다시 시작할 때 설치됩니다.",
+        "reinstallHint": "더 새 복사본이 대기 중이며 다시 시작할 때 재설치됩니다. 다시 시작한 뒤 한 번 더 제거하세요.",
         "roles": {
-          "treatwheel": "Hides the Zygisk and root environment",
-          "shamiko": "Hides root and Zygisk",
-          "assistant": "Hides root and Zygisk",
-          "nohello": "Hides root and Zygisk",
-          "tricky": "Keystore and attestation",
-          "pif": "Play Integrity verdicts",
-          "susfs": "Kernel level traces"
+          "treatwheel": "Zygisk와 루트 환경을 숨김",
+          "shamiko": "루트와 Zygisk를 숨김",
+          "assistant": "루트와 Zygisk를 숨김",
+          "nohello": "루트와 Zygisk를 숨김",
+          "tricky": "Keystore 및 증명",
+          "pif": "Play Integrity 판정",
+          "susfs": "커널 수준 추적"
         }
       },
       "device": {
-        "title": "Device",
-        "model": "Device",
+        "title": "기기",
+        "model": "기기",
         "sdk": "SDK {sdk}",
-        "patch": "Security patch",
-        "build": "Build",
+        "patch": "보안 패치",
+        "build": "빌드",
         "selinux": "SELinux",
         "abi": "ABI",
-        "uptime": "Uptime",
-        "pids": "Processes"
+        "uptime": "가동 시간",
+        "pids": "프로세스"
       }
     },
     "actions": {
@@ -110,115 +110,115 @@
           "stop": "중지",
           "pause": "일시 중지"
         },
-        "description": "Traces init to inject Zygote on every (re)start.",
-        "reason": "Reason",
-        "failed": "Failed to reach the monitor. Is it running?",
+        "description": "시작과 재시작마다 Zygote를 주입하도록 init을 추적합니다.",
+        "reason": "이유",
+        "failed": "모니터에 연결하지 못했습니다. 실행 중인가요?",
         "slowNone": "느린 플래그 요청 없음",
         "slowSome": "느린 플래그 요청 {count}개. 마지막: {name}",
         "failedLoad": "불러오기 실패: {names}",
         "cacheFallback": "Magisk 데이터베이스 캐시가 magisk --sqlite로 되돌아갔습니다",
         "confirmExit": {
-          "title": "Stop the monitor?",
-          "message": "The monitor will exit and cannot be started again until reboot. Already injected Zygotes keep working."
+          "title": "모니터를 중지할까요?",
+          "message": "모니터가 종료되며 재부팅할 때까지 다시 시작할 수 없습니다. 이미 주입된 Zygotes는 계속 작동합니다."
         }
       },
       "daemon": {
-        "title": "Daemon",
-        "run": "Query",
-        "description": "Query NextZygiskd for its PID, root implementation and loaded modules.",
-        "notRunning": "NextZygiskd is not responding."
+        "title": "데몬",
+        "run": "조회",
+        "description": "NextZygiskd에 PID, 루트 구현, 로드된 모듈을 조회합니다.",
+        "notRunning": "NextZygiskd가 응답하지 않습니다."
       },
       "tools": {
-        "title": "Tools",
+        "title": "도구",
         "logs": {
-          "title": "Live logs",
-          "desc": "Stream NextZygisk logcat with filters"
+          "title": "실시간 로그",
+          "desc": "필터와 함께 NextZygisk logcat 스트림"
         },
         "export": {
-          "title": "Export diagnostics",
-          "desc": "Save a full report to Download/NextZygisk",
-          "working": "Collecting diagnostics…",
-          "done": "Saved to {path}",
-          "failed": "Failed to export diagnostics"
+          "title": "진단 내보내기",
+          "desc": "전체 보고서를 Download/NextZygisk에 저장",
+          "working": "진단 정보를 모으는 중…",
+          "done": "{path}에 저장됨",
+          "failed": "진단을 내보내지 못했습니다"
         },
         "copyState": {
-          "title": "Copy state",
-          "desc": "Copy state.json to clipboard",
-          "failed": "state.json is not available"
+          "title": "상태 복사",
+          "desc": "state.json을 클립보드에 복사",
+          "failed": "state.json을 사용할 수 없습니다"
         },
         "copyReport": {
           "title": "진단 복사",
           "desc": "상태, 루트, 모듈, 느린 요청, 경고를 복사합니다"
         },
         "restart": {
-          "title": "Soft reboot",
-          "desc": "Restart Zygote and the Android framework",
-          "confirmTitle": "Restart Zygote?",
-          "confirmMessage": "All apps will close and the Android framework will restart.",
-          "confirm": "Restart"
+          "title": "소프트 재부팅",
+          "desc": "Zygote와 Android 프레임워크를 다시 시작",
+          "confirmTitle": "Zygote를 다시 시작할까요?",
+          "confirmMessage": "모든 앱이 종료되고 Android 프레임워크가 다시 시작됩니다.",
+          "confirm": "다시 시작"
         },
         "reboot": {
-          "title": "Reboot",
-          "desc": "Reboot the device",
-          "confirmTitle": "Reboot device?",
-          "confirmMessage": "Your device will reboot now.",
-          "confirm": "Reboot"
+          "title": "재부팅",
+          "desc": "기기 재부팅",
+          "confirmTitle": "기기를 재부팅할까요?",
+          "confirmMessage": "지금 기기를 재부팅합니다.",
+          "confirm": "재부팅"
         }
       },
       "umount": {
-        "section": "Hiding",
-        "title": "Root unmount",
-        "on": "On: NextZygisk unmounts root for apps on the denylist. Recommended.",
-        "off": "Off: apps on the denylist can see root mounts unless another module hides them. Applies after reboot.",
-        "confirmTitle": "Turn off root unmount?",
-        "confirmMessage": "Apps on the denylist will be able to see root mounts unless another module unmounts them. Only do this if another module handles unmounting. Takes effect after reboot.",
-        "confirm": "Turn off",
-        "reboot": "Saved. Reboot to apply.",
-        "failed": "Failed to change the setting"
+        "section": "숨김",
+        "title": "루트 언마운트",
+        "on": "켜기: NextZygisk가 거부 목록의 앱에서 루트를 언마운트합니다. 권장.",
+        "off": "꺼짐: 거부 목록의 앱은 다른 모듈이 숨기지 않으면 루트 마운트를 볼 수 있습니다. 재부팅 후 적용됩니다.",
+        "confirmTitle": "루트 언마운트를 끌까요?",
+        "confirmMessage": "다른 모듈이 언마운트하지 않으면 거부 목록의 앱이 루트 마운트를 볼 수 있습니다. 언마운트를 다른 모듈이 처리할 때만 끄세요. 재부팅 후 적용됩니다.",
+        "confirm": "끄기",
+        "reboot": "저장됨. 적용하려면 재부팅하세요.",
+        "failed": "설정을 바꾸지 못했습니다"
       }
     },
     "modules": {
       "title": "모듈",
       "notAvaliable": "Zygisk를 사용하는 모듈이 없습니다.",
-      "count": "{count} Zygisk modules",
-      "search": "Search modules",
-      "noResults": "No modules match your search.",
-      "emptyHint": "Install a Zygisk module and reboot to see it here.",
-      "disabled": "Disabled",
-      "pendingRemoval": "Removal pending",
-      "by": "by",
-      "versionCode": "Version code",
-      "path": "Path",
-      "copyId": "Copy ID",
-      "countWorking": "{count} working",
-      "countIssues": "{count} with issues",
+      "count": "Zygisk 모듈 {count}개",
+      "search": "모듈 검색",
+      "noResults": "검색과 일치하는 모듈이 없습니다.",
+      "emptyHint": "Zygisk 모듈을 설치하고 재부팅하면 여기에 보입니다.",
+      "disabled": "사용 안 함",
+      "pendingRemoval": "제거 대기 중",
+      "by": "제작",
+      "versionCode": "버전 코드",
+      "path": "경로",
+      "copyId": "ID 복사",
+      "countWorking": "{count}개 정상",
+      "countIssues": "문제 {count}개",
       "filter": {
-        "all": "All",
-        "working": "Working",
-        "issues": "Issues"
+        "all": "전체",
+        "working": "정상",
+        "issues": "문제"
       },
       "status": {
-        "working": "Working",
-        "partial": "Partial",
-        "notLoaded": "Not working",
-        "disabled": "Disabled",
-        "removal": "Removing",
-        "unknown": "Unknown",
-        "pending": "Reboot needed"
+        "working": "정상",
+        "partial": "일부",
+        "notLoaded": "작동 안 함",
+        "disabled": "사용 안 함",
+        "removal": "제거 중",
+        "unknown": "알 수 없음",
+        "pending": "재부팅 필요"
       },
       "reasons": {
-        "noLib": "No Zygisk library for this device ({abi}). The module does not support your architecture.",
-        "daemonDown": "NextZygiskd {bits}-bit is not running, so it could not load this module.",
-        "update": "An update is pending. Reboot to apply it.",
-        "failed": "Not loaded in {bits}-bit. It failed to load, was installed after boot, or was rejected. Reboot, then check the logs.",
-        "installed": "Installed. Reboot to activate it."
+        "noLib": "이 기기용 Zygisk 라이브러리가 없습니다({abi}). 이 모듈은 아키텍처를 지원하지 않습니다.",
+        "daemonDown": "NextZygiskd {bits}비트가 실행 중이 아니라 이 모듈을 로드할 수 없었습니다.",
+        "update": "업데이트가 대기 중입니다. 적용하려면 재부팅하세요.",
+        "failed": "{bits}비트에서 로드되지 않았습니다. 로드에 실패했거나, 부팅 후에 설치되었거나, 거부되었습니다. 재부팅한 뒤 로그를 확인하세요.",
+        "installed": "설치됨. 활성화하려면 재부팅하세요."
       },
       "lib": {
-        "missing": "Missing",
-        "loaded": "Loaded",
-        "notLoaded": "Not loaded"
+        "missing": "없음",
+        "loaded": "로드됨",
+        "notLoaded": "로드되지 않음"
       },
-      "updatePending": "Update pending"
+      "updatePending": "업데이트 대기 중"
     },
     "settings": {
       "title": "설정",
@@ -242,32 +242,32 @@
       "WebUIDevelopers": "WebUI 개발자",
       "orginalDevelopers": "원작 모듈 개발자",
       "moduleLicense": "모듈 라이선스",
-      "basedOn": "Based on",
+      "basedOn": "기반",
       "accent": {
-        "title": "Accent color",
-        "description": "Pick the highlight color used across the WebUI."
+        "title": "강조색",
+        "description": "WebUI 전체에서 쓸 강조색을 고릅니다."
       },
       "refresh": {
-        "title": "Auto refresh",
-        "description": "How often live pages re-read NextZygisk's state.",
-        "off": "Off"
+        "title": "자동 새로고침",
+        "description": "실시간 페이지가 NextZygisk 상태를 다시 읽는 간격입니다.",
+        "off": "꺼짐"
       },
-      "appearance": "Appearance",
-      "general": "General",
-      "about": "About",
-      "version": "Version",
-      "developer": "Developer",
+      "appearance": "모양",
+      "general": "일반",
+      "about": "정보",
+      "version": "버전",
+      "developer": "개발자",
       "mode": {
-        "title": "Mode",
-        "light": "Light",
-        "dark": "Dark",
+        "title": "모드",
+        "light": "밝게",
+        "dark": "어둡게",
         "amoled": "AMOLED",
-        "system": "System"
+        "system": "시스템"
       },
       "colors": {
-        "colors": "Colors",
-        "mine": "From your palettes",
-        "soft": "Soft"
+        "colors": "색",
+        "mine": "내 팔레트에서",
+        "soft": "부드럽게"
       }
     },
     "mini_settings_language": {
@@ -281,43 +281,43 @@
         "amoled": "AMOLED 테마",
         "system_based": "시스템 기반 테마"
       },
-      "section": "Appearance",
+      "section": "모양",
       "description": {
-        "system_based": "Follows your device's dark mode setting",
-        "dark": "Soft dark grey, easy on the eyes",
-        "amoled": "Pure black, saves battery on OLED screens",
-        "light": "Bright and clean"
+        "system_based": "기기의 다크 모드 설정을 따릅니다",
+        "dark": "부드러운 어두운 회색, 눈이 편합니다",
+        "amoled": "순흑. OLED 화면에서 배터리를 아낍니다",
+        "light": "밝고 깔끔하게"
       }
     },
     "mini_actions_logs": {
-      "title": "Live logs",
-      "live": "Live",
-      "paused": "Paused",
-      "pause": "Pause",
-      "clear": "Clear",
-      "save": "Save",
-      "search": "Filter logs",
-      "all": "All",
-      "empty": "No NextZygisk logs right now. Release builds log only when something happens (an app starts with a module, a warning, an error), and Android drops old log lines after a while. An empty list does not mean NextZygisk stopped: the Home page shows whether it works.",
-      "saved": "Saved to {path}",
-      "saveFailed": "Failed to save logs",
-      "resume": "Resume"
+      "title": "실시간 로그",
+      "live": "실시간",
+      "paused": "일시중지됨",
+      "pause": "일시중지",
+      "clear": "지우기",
+      "save": "저장",
+      "search": "로그 필터",
+      "all": "전체",
+      "empty": "지금은 NextZygisk 로그가 없습니다. 릴리스 빌드는 무언가 일어날 때만 기록합니다(모듈과 함께 앱이 시작되거나, 경고나 오류가 날 때). Android는 오래된 줄을 잠시 후 버립니다. 목록이 비어 있어도 NextZygisk가 멈춘 것은 아닙니다. 홈에서 동작 여부를 확인할 수 있습니다.",
+      "saved": "{path}에 저장됨",
+      "saveFailed": "로그를 저장하지 못했습니다",
+      "resume": "재개"
     }
   },
   "globals": {
     "unknown": "알 수 없음",
-    "copy": "Copy",
-    "copied": "Copied to clipboard",
-    "cancel": "Cancel",
-    "updated": "Updated {time}",
-    "justNow": "just now",
-    "secondsAgo": "{n} ago",
-    "toggleMode": "Switch between light and dark",
-    "close": "Close",
-    "refreshNow": "Refresh",
-    "errorLoadingPage": "Error loading page",
-    "errorChangingPage": "Error while changing page.",
-    "errorSeeLog": "An error occurred. See log file.",
-    "errorLanguageList": "Error getting language list!"
+    "copy": "복사",
+    "copied": "클립보드에 복사됨",
+    "cancel": "취소",
+    "updated": "{time}에 업데이트됨",
+    "justNow": "방금",
+    "secondsAgo": "{n} 전",
+    "toggleMode": "라이트와 다크 전환",
+    "close": "닫기",
+    "refreshNow": "새로고침",
+    "errorLoadingPage": "페이지를 불러오지 못했습니다",
+    "errorChangingPage": "페이지를 바꾸는 중 오류가 났습니다.",
+    "errorSeeLog": "오류가 발생했습니다. 로그 파일을 확인하세요.",
+    "errorLanguageList": "언어 목록을 가져오지 못했습니다!"
   }
 }

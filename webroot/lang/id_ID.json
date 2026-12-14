@@ -21,23 +21,23 @@
         }
       },
       "rootImpls": {
-        "multiple": "Multiple"
+        "multiple": "Beberapa"
       },
       "hero": {
-        "injected": "{working} of {expected} Zygotes injected",
-        "module": "1 module",
-        "modules": "{count} modules",
-        "noState": "No state reported yet. The monitor may not be running.",
+        "injected": "{working} dari {expected} Zygotes terinjeksi",
+        "module": "1 modul",
+        "modules": "{count} modul",
+        "noState": "Belum ada status. Monitor mungkin tidak berjalan.",
         "zygotes": "Zygotes",
-        "query": "Query daemon",
-        "logs": "Live logs"
+        "query": "Kueri daemon",
+        "logs": "Log langsung"
       },
       "issues": {
-        "monitor": "Monitor is not tracing",
+        "monitor": "Monitor tidak melacak",
         "daemon": "NextZygiskd {bits}-bit",
-        "modules": "{count} Zygisk modules not working",
-        "umountOff": "Root unmount is off",
-        "umountOffBody": "Apps on the denylist can see root mounts unless another module hides them.",
+        "modules": "{count} modul Zygisk tidak berfungsi",
+        "umountOff": "Cabut root nonaktif",
+        "umountOffBody": "Aplikasi di daftar tolak dapat melihat mount root, kecuali modul lain menyembunyikannya.",
         "cacheFallback": "Cache Magisk mati",
         "cacheFallbackBody": "Cache basis data gagal dimuat, jadi NextZygisk menanyakan magisk secara langsung. Peringatan ini hilang setelah pemuatan ulang berhasil.",
         "failedLoad": "Gagal memuat",
@@ -45,53 +45,53 @@
         "slowBody": "{count} membutuhkan lebih dari 20 ms. Terakhir: {name}"
       },
       "components": {
-        "title": "Components",
+        "title": "Komponen",
         "monitor": "Monitor",
         "daemon": "NextZygiskd {bits}-bit",
-        "running": "Running",
-        "notRunning": "Not running",
-        "tracing": "Tracing",
-        "stopping": "Stopping",
-        "stopped": "Stopped",
-        "exited": "Exited",
-        "modules": "Zygisk modules",
-        "viewAll": "View all",
-        "modulesWorking": "{count} working"
+        "running": "Berjalan",
+        "notRunning": "Tidak berjalan",
+        "tracing": "Melacak",
+        "stopping": "Menghentikan",
+        "stopped": "Dihentikan",
+        "exited": "Keluar",
+        "modules": "Modul Zygisk",
+        "viewAll": "Lihat semua",
+        "modulesWorking": "{count} berfungsi"
       },
       "hiding": {
-        "title": "Hiding",
-        "active": "Active",
-        "notLoaded": "Not loaded",
-        "enabled": "Enabled",
-        "disabled": "Disabled",
-        "none": "No hiding module detected",
-        "noneHint": "Root hiding modules such as Treat Wheel, Shamiko or Zygisk Assistant will show up here with their live status.",
-        "activeUntilRestart": "Active until restart",
-        "removed": "Removed",
-        "removedHint": "Removed, but still loaded. Restart to unload it.",
-        "disabledHint": "Disabled, but still loaded. Restart to unload it.",
-        "updateHint": "An update is waiting and will be installed at restart.",
-        "reinstallHint": "A newer copy is waiting and will reinstall it at restart. Remove it again after restarting.",
+        "title": "Penyembunyian",
+        "active": "Aktif",
+        "notLoaded": "Tidak dimuat",
+        "enabled": "Diaktifkan",
+        "disabled": "Nonaktif",
+        "none": "Tidak ada modul penyembunyi yang terdeteksi",
+        "noneHint": "Modul penyembunyi root seperti Treat Wheel, Shamiko, atau Zygisk Assistant muncul di sini dengan status langsungnya.",
+        "activeUntilRestart": "Aktif sampai mulai ulang",
+        "removed": "Dihapus",
+        "removedHint": "Dihapus, tetapi masih dimuat. Mulai ulang untuk melepasnya.",
+        "disabledHint": "Nonaktif, tetapi masih dimuat. Mulai ulang untuk melepasnya.",
+        "updateHint": "Pembaruan sedang menunggu dan akan dipasang saat mulai ulang.",
+        "reinstallHint": "Salinan yang lebih baru sedang menunggu dan akan memasangnya ulang saat mulai ulang. Hapus lagi setelah mulai ulang.",
         "roles": {
-          "treatwheel": "Hides the Zygisk and root environment",
-          "shamiko": "Hides root and Zygisk",
-          "assistant": "Hides root and Zygisk",
-          "nohello": "Hides root and Zygisk",
-          "tricky": "Keystore and attestation",
-          "pif": "Play Integrity verdicts",
-          "susfs": "Kernel level traces"
+          "treatwheel": "Menyembunyikan lingkungan Zygisk dan root",
+          "shamiko": "Menyembunyikan root dan Zygisk",
+          "assistant": "Menyembunyikan root dan Zygisk",
+          "nohello": "Menyembunyikan root dan Zygisk",
+          "tricky": "Keystore dan atestasi",
+          "pif": "Putusan Play Integrity",
+          "susfs": "Jejak tingkat kernel"
         }
       },
       "device": {
-        "title": "Device",
-        "model": "Device",
+        "title": "Perangkat",
+        "model": "Perangkat",
         "sdk": "SDK {sdk}",
-        "patch": "Security patch",
+        "patch": "Patch keamanan",
         "build": "Build",
         "selinux": "SELinux",
         "abi": "ABI",
-        "uptime": "Uptime",
-        "pids": "Processes"
+        "uptime": "Waktu aktif",
+        "pids": "Proses"
       }
     },
     "actions": {
@@ -110,115 +110,115 @@
           "stop": "Berhenti",
           "start": "Mulai"
         },
-        "description": "Traces init to inject Zygote on every (re)start.",
-        "reason": "Reason",
-        "failed": "Failed to reach the monitor. Is it running?",
+        "description": "Melacak init untuk menginjeksi Zygote pada setiap mulai dan mulai ulang.",
+        "reason": "Alasan",
+        "failed": "Gagal menghubungi monitor. Apakah sedang berjalan?",
         "slowNone": "Tidak ada permintaan flag yang lambat",
         "slowSome": "{count} permintaan flag yang lambat. Terakhir: {name}",
         "failedLoad": "Gagal memuat: {names}",
         "cacheFallback": "Cache basis data Magisk kembali ke magisk --sqlite",
         "confirmExit": {
-          "title": "Stop the monitor?",
-          "message": "The monitor will exit and cannot be started again until reboot. Already injected Zygotes keep working."
+          "title": "Hentikan monitor?",
+          "message": "Monitor akan keluar dan tidak dapat dimulai lagi sampai mulai ulang. Zygotes yang sudah terinjeksi tetap berfungsi."
         }
       },
       "daemon": {
         "title": "Daemon",
-        "run": "Query",
-        "description": "Query NextZygiskd for its PID, root implementation and loaded modules.",
-        "notRunning": "NextZygiskd is not responding."
+        "run": "Kueri",
+        "description": "Menanyakan PID, implementasi root, dan modul yang dimuat ke NextZygiskd.",
+        "notRunning": "NextZygiskd tidak merespons."
       },
       "tools": {
-        "title": "Tools",
+        "title": "Alat",
         "logs": {
-          "title": "Live logs",
-          "desc": "Stream NextZygisk logcat with filters"
+          "title": "Log langsung",
+          "desc": "Alirkan logcat NextZygisk dengan filter"
         },
         "export": {
-          "title": "Export diagnostics",
-          "desc": "Save a full report to Download/NextZygisk",
-          "working": "Collecting diagnostics…",
-          "done": "Saved to {path}",
-          "failed": "Failed to export diagnostics"
+          "title": "Ekspor diagnostik",
+          "desc": "Simpan laporan lengkap ke Download/NextZygisk",
+          "working": "Mengumpulkan diagnostik…",
+          "done": "Disimpan ke {path}",
+          "failed": "Gagal mengekspor diagnostik"
         },
         "copyState": {
-          "title": "Copy state",
-          "desc": "Copy state.json to clipboard",
-          "failed": "state.json is not available"
+          "title": "Salin status",
+          "desc": "Salin state.json ke papan klip",
+          "failed": "state.json tidak tersedia"
         },
         "copyReport": {
           "title": "Salin diagnostik",
           "desc": "Salin status, root, modul, permintaan lambat, dan peringatan"
         },
         "restart": {
-          "title": "Soft reboot",
-          "desc": "Restart Zygote and the Android framework",
-          "confirmTitle": "Restart Zygote?",
-          "confirmMessage": "All apps will close and the Android framework will restart.",
-          "confirm": "Restart"
+          "title": "Mulai ulang ringan",
+          "desc": "Mulai ulang Zygote dan framework Android",
+          "confirmTitle": "Mulai ulang Zygote?",
+          "confirmMessage": "Semua aplikasi akan tertutup dan framework Android akan mulai ulang.",
+          "confirm": "Mulai ulang"
         },
         "reboot": {
-          "title": "Reboot",
-          "desc": "Reboot the device",
-          "confirmTitle": "Reboot device?",
-          "confirmMessage": "Your device will reboot now.",
-          "confirm": "Reboot"
+          "title": "Mulai ulang",
+          "desc": "Mulai ulang perangkat",
+          "confirmTitle": "Mulai ulang perangkat?",
+          "confirmMessage": "Perangkat akan mulai ulang sekarang.",
+          "confirm": "Mulai ulang"
         }
       },
       "umount": {
-        "section": "Hiding",
-        "title": "Root unmount",
-        "on": "On: NextZygisk unmounts root for apps on the denylist. Recommended.",
-        "off": "Off: apps on the denylist can see root mounts unless another module hides them. Applies after reboot.",
-        "confirmTitle": "Turn off root unmount?",
-        "confirmMessage": "Apps on the denylist will be able to see root mounts unless another module unmounts them. Only do this if another module handles unmounting. Takes effect after reboot.",
-        "confirm": "Turn off",
-        "reboot": "Saved. Reboot to apply.",
-        "failed": "Failed to change the setting"
+        "section": "Penyembunyian",
+        "title": "Cabut root",
+        "on": "Nyala: NextZygisk melepas mount root untuk aplikasi di daftar tolak. Disarankan.",
+        "off": "Mati: aplikasi di daftar tolak dapat melihat mount root, kecuali modul lain menyembunyikannya. Berlaku setelah mulai ulang.",
+        "confirmTitle": "Nonaktifkan cabut root?",
+        "confirmMessage": "Aplikasi di daftar tolak akan dapat melihat mount root, kecuali modul lain melepasnya. Lakukan hanya jika modul lain yang menangani pelepasan. Berlaku setelah mulai ulang.",
+        "confirm": "Matikan",
+        "reboot": "Tersimpan. Mulai ulang untuk menerapkan.",
+        "failed": "Gagal mengubah pengaturan"
       }
     },
     "modules": {
       "title": "Modul",
       "notAvaliable": "Tidak ada modul yang menggunakan Zygisk.",
-      "count": "{count} Zygisk modules",
-      "search": "Search modules",
-      "noResults": "No modules match your search.",
-      "emptyHint": "Install a Zygisk module and reboot to see it here.",
-      "disabled": "Disabled",
-      "pendingRemoval": "Removal pending",
-      "by": "by",
-      "versionCode": "Version code",
-      "path": "Path",
-      "copyId": "Copy ID",
-      "countWorking": "{count} working",
-      "countIssues": "{count} with issues",
+      "count": "{count} modul Zygisk",
+      "search": "Cari modul",
+      "noResults": "Tidak ada modul yang cocok dengan pencarian.",
+      "emptyHint": "Pasang modul Zygisk lalu mulai ulang untuk melihatnya di sini.",
+      "disabled": "Nonaktif",
+      "pendingRemoval": "Menunggu penghapusan",
+      "by": "oleh",
+      "versionCode": "Kode versi",
+      "path": "Jalur",
+      "copyId": "Salin ID",
+      "countWorking": "{count} berfungsi",
+      "countIssues": "{count} bermasalah",
       "filter": {
-        "all": "All",
-        "working": "Working",
-        "issues": "Issues"
+        "all": "Semua",
+        "working": "Berfungsi",
+        "issues": "Masalah"
       },
       "status": {
-        "working": "Working",
-        "partial": "Partial",
-        "notLoaded": "Not working",
-        "disabled": "Disabled",
-        "removal": "Removing",
-        "unknown": "Unknown",
-        "pending": "Reboot needed"
+        "working": "Berfungsi",
+        "partial": "Sebagian",
+        "notLoaded": "Tidak berfungsi",
+        "disabled": "Nonaktif",
+        "removal": "Menghapus",
+        "unknown": "Tidak diketahui",
+        "pending": "Perlu mulai ulang"
       },
       "reasons": {
-        "noLib": "No Zygisk library for this device ({abi}). The module does not support your architecture.",
-        "daemonDown": "NextZygiskd {bits}-bit is not running, so it could not load this module.",
-        "update": "An update is pending. Reboot to apply it.",
-        "failed": "Not loaded in {bits}-bit. It failed to load, was installed after boot, or was rejected. Reboot, then check the logs.",
-        "installed": "Installed. Reboot to activate it."
+        "noLib": "Tidak ada pustaka Zygisk untuk perangkat ini ({abi}). Modul ini tidak mendukung arsitektur Anda.",
+        "daemonDown": "NextZygiskd {bits}-bit tidak berjalan, jadi tidak dapat memuat modul ini.",
+        "update": "Ada pembaruan tertunda. Mulai ulang untuk menerapkannya.",
+        "failed": "Tidak dimuat di {bits}-bit. Gagal dimuat, dipasang setelah boot, atau ditolak. Mulai ulang, lalu periksa log.",
+        "installed": "Terpasang. Mulai ulang untuk mengaktifkannya."
       },
       "lib": {
-        "missing": "Missing",
-        "loaded": "Loaded",
-        "notLoaded": "Not loaded"
+        "missing": "Tidak ada",
+        "loaded": "Dimuat",
+        "notLoaded": "Tidak dimuat"
       },
-      "updatePending": "Update pending"
+      "updatePending": "Pembaruan tertunda"
     },
     "settings": {
       "title": "Pengaturan",
@@ -242,32 +242,32 @@
       "WebUIDevelopers": "Pengembang WebUI",
       "orginalDevelopers": "Pengembang Modul Asli",
       "moduleLicense": "Lisensi Modul",
-      "basedOn": "Based on",
+      "basedOn": "Berdasarkan",
       "accent": {
-        "title": "Accent color",
-        "description": "Pick the highlight color used across the WebUI."
+        "title": "Warna aksen",
+        "description": "Pilih warna sorotan yang dipakai di seluruh WebUI."
       },
       "refresh": {
-        "title": "Auto refresh",
-        "description": "How often live pages re-read NextZygisk's state.",
-        "off": "Off"
+        "title": "Segarkan otomatis",
+        "description": "Seberapa sering halaman langsung membaca ulang status NextZygisk.",
+        "off": "Mati"
       },
-      "appearance": "Appearance",
-      "general": "General",
-      "about": "About",
-      "version": "Version",
-      "developer": "Developer",
+      "appearance": "Tampilan",
+      "general": "Umum",
+      "about": "Tentang",
+      "version": "Versi",
+      "developer": "Pengembang",
       "mode": {
         "title": "Mode",
-        "light": "Light",
-        "dark": "Dark",
+        "light": "Terang",
+        "dark": "Gelap",
         "amoled": "AMOLED",
-        "system": "System"
+        "system": "Sistem"
       },
       "colors": {
-        "colors": "Colors",
-        "mine": "From your palettes",
-        "soft": "Soft"
+        "colors": "Warna",
+        "mine": "Dari palet Anda",
+        "soft": "Lembut"
       }
     },
     "mini_settings_language": {
@@ -281,43 +281,43 @@
         "amoled": "Mode Amoled",
         "system_based": "Mengikuti Tema Sistem"
       },
-      "section": "Appearance",
+      "section": "Tampilan",
       "description": {
-        "system_based": "Follows your device's dark mode setting",
-        "dark": "Soft dark grey, easy on the eyes",
-        "amoled": "Pure black, saves battery on OLED screens",
-        "light": "Bright and clean"
+        "system_based": "Mengikuti pengaturan mode gelap perangkat",
+        "dark": "Abu gelap lembut, nyaman di mata",
+        "amoled": "Hitam murni, menghemat baterai di layar OLED",
+        "light": "Terang dan bersih"
       }
     },
     "mini_actions_logs": {
-      "title": "Live logs",
-      "live": "Live",
-      "paused": "Paused",
-      "pause": "Pause",
-      "clear": "Clear",
-      "save": "Save",
-      "search": "Filter logs",
-      "all": "All",
-      "empty": "No NextZygisk logs right now. Release builds log only when something happens (an app starts with a module, a warning, an error), and Android drops old log lines after a while. An empty list does not mean NextZygisk stopped: the Home page shows whether it works.",
-      "saved": "Saved to {path}",
-      "saveFailed": "Failed to save logs",
-      "resume": "Resume"
+      "title": "Log langsung",
+      "live": "Langsung",
+      "paused": "Dijeda",
+      "pause": "Jeda",
+      "clear": "Bersihkan",
+      "save": "Simpan",
+      "search": "Filter log",
+      "all": "Semua",
+      "empty": "Belum ada log NextZygisk. Build rilis hanya mencatat saat sesuatu terjadi (aplikasi dimulai dengan modul, peringatan, atau kesalahan), dan Android membuang baris log lama setelah beberapa saat. Daftar kosong bukan berarti NextZygisk berhenti: halaman Beranda menunjukkan apakah ia berfungsi.",
+      "saved": "Disimpan ke {path}",
+      "saveFailed": "Gagal menyimpan log",
+      "resume": "Lanjutkan"
     }
   },
   "globals": {
     "unknown": "Tidak diketahui",
-    "copy": "Copy",
-    "copied": "Copied to clipboard",
-    "cancel": "Cancel",
-    "updated": "Updated {time}",
-    "justNow": "just now",
-    "secondsAgo": "{n} ago",
-    "toggleMode": "Switch between light and dark",
-    "close": "Close",
-    "refreshNow": "Refresh",
-    "errorLoadingPage": "Error loading page",
-    "errorChangingPage": "Error while changing page.",
-    "errorSeeLog": "An error occurred. See log file.",
-    "errorLanguageList": "Error getting language list!"
+    "copy": "Salin",
+    "copied": "Disalin ke papan klip",
+    "cancel": "Batal",
+    "updated": "Diperbarui {time}",
+    "justNow": "baru saja",
+    "secondsAgo": "{n} lalu",
+    "toggleMode": "Beralih antara terang dan gelap",
+    "close": "Tutup",
+    "refreshNow": "Segarkan",
+    "errorLoadingPage": "Gagal memuat halaman",
+    "errorChangingPage": "Kesalahan saat berganti halaman.",
+    "errorSeeLog": "Terjadi kesalahan. Lihat file log.",
+    "errorLanguageList": "Gagal mengambil daftar bahasa!"
   }
 }
